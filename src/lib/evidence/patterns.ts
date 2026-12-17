@@ -9,20 +9,34 @@ import type { EvidenceResult } from "./types.ts";
  *
  * Negation guard: legitimate notices say things like "We will NEVER ask for
  * your PIN" or "We never ask for payment by gift card". A match is ignored
- * when a negation word appears shortly before it.
+ * only when a negation governs an asking/accepting verb in the SAME sentence
+ * before the match — not merely because "don't" or "never" appears nearby.
+ * ("Don't worry, just buy the gift cards" and "Don't tell your bank. Go to
+ * the Bitcoin ATM" must still flag.)
  */
 
-const NEGATION_RE = /\b(never|won'?t|don'?t|do\s+not|doesn'?t|would\s+never)\b/i;
-const EXPIRY_RE = /\bexpir(?:es?|ing|ation)\b/i;
+const NEGATED_ASK_RE =
+  /\b(never|will not|won'?t|do not|don'?t|would never)\s+(?:\w+\s+){0,3}(ask|asks|request|requests|require|requires|accept|accepts|contact|call|text|email|send)\b/i;
 
-function negatedNear(text: string, index: number): boolean {
-  const windowStart = Math.max(0, index - 70);
-  return NEGATION_RE.test(text.slice(windowStart, index));
+/** The text of the current sentence before `index` (stops at . ! ?). */
+function sentenceBefore(text: string, index: number): string {
+  const before = text.slice(Math.max(0, index - 120), index);
+  const boundary = Math.max(
+    before.lastIndexOf("."),
+    before.lastIndexOf("!"),
+    before.lastIndexOf("?"),
+  );
+  return before.slice(boundary + 1);
 }
 
+function negatedNear(text: string, index: number): boolean {
+  return NEGATED_ASK_RE.test(sentenceBefore(text, index));
+}
+
+/** True only when "expires" directly precedes the match ("expires in 10 minutes"). */
 function expiresNear(text: string, index: number): boolean {
-  const windowStart = Math.max(0, index - 60);
-  return EXPIRY_RE.test(text.slice(windowStart, index));
+  const before = text.slice(Math.max(0, index - 40), index);
+  return /\bexpir\w*\s*$/i.test(before);
 }
 
 type Detector = {

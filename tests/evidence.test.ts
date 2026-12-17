@@ -180,6 +180,26 @@ describe("pattern detectors", () => {
     expect(detectPatterns(l07.text)).toEqual([]);
   });
 
+  // The negation guard must not suppress "don't worry" / "don't tell your bank".
+  it("flags 'Don't worry, just buy the gift cards at Walgreens'", () => {
+    const hits = detectPatterns("Don't worry, just buy the gift cards at Walgreens");
+    expect(hits.map((h) => h.check)).toContain("pattern:gift_card");
+  });
+
+  it("flags 'Don't tell your bank. Go to the Bitcoin ATM on Main St' and triggers dont_tell_others", () => {
+    const hits = detectPatterns("Don't tell your bank. Go to the Bitcoin ATM on Main St");
+    const checks = hits.map((h) => h.check);
+    expect(checks).toContain("pattern:crypto_atm_qr");
+    expect(checks).toContain("pattern:dont_tell_others");
+  });
+
+  it("still flags a locked device 'in 2 hours' even if a license 'expired' earlier", () => {
+    const hits = detectPatterns(
+      "Your Windows license has expired and your device will be locked in 2 hours.",
+    );
+    expect(hits.map((h) => h.check)).toContain("pattern:tight_deadline");
+  });
+
   it("produces no flags on any of the 30 legitimate messages", () => {
     const falseAlarms = messages
       .filter((m) => m.label === "legit")
