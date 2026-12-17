@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import {
@@ -6,6 +6,7 @@ import {
   collectDomains,
   extractDomainCandidates,
   registrableDomain,
+  resetRdapBootstrapCache,
   type FetchLike,
 } from "../src/lib/evidence/domain.ts";
 import { DETECTORS, detectPatterns } from "../src/lib/evidence/patterns.ts";
@@ -42,9 +43,22 @@ function rdapResponse(registrationDate: string): Response {
   );
 }
 
+const IANA_BOOTSTRAP = {
+  services: [[["example", "com", "org"], ["https://rdap.registry.test/v1/"]]],
+};
+
 function fakeFetch(handler: (url: string) => Promise<Response> | Response): FetchLike {
-  return vi.fn(async (url: string) => handler(url));
+  return vi.fn(async (url: string) => {
+    if (url === "https://data.iana.org/rdap/dns.json") {
+      return new Response(JSON.stringify(IANA_BOOTSTRAP), { status: 200 });
+    }
+    return handler(url);
+  });
 }
+
+beforeEach(() => {
+  resetRdapBootstrapCache();
+});
 
 describe("domain extraction", () => {
   it("finds domains and URLs in raw text", () => {
@@ -68,18 +82,20 @@ describe("domain extraction", () => {
   });
 });
 
-describe("checkDomainAge (RDAP, fake fetch)", () => {
-  it("flags a domain registered under 90 days ago", async () => {
+describe("checkDomainAge (RDAP via IANA bootstrap, fake fetch)", () => {
+  it("flags a domain registered under 90 days ago and queries the registry directly", async () => {
     const fetchFn = fakeFetch(() => rdapResponse("2026-12-10T00:00:00Z"));
     const result = await checkDomainAge("new-site.example", { fetch: fetchFn, now: () => NOW });
     expect(result.status).toBe("flag");
     expect(result.check).toBe("domain_age:new-site.example");
     expect(result.source).toBe("RDAP registration date");
     expect(result.detail).toContain("7 days ago");
-    expect(fetchFn).toHaveBeenCalledWith(
-      "https://rdap.org/domain/new-site.example",
-      expect.objectContaining({ redirect: "follow" }),
-    );
+    // Bootstrap first, then the registry server for the TLD — not rdap.org.
+    const urls = (fetchFn as unknown as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0]);
+    expect(urls[0]).toBe("https://data.iana.org/rdap/dns.json");
+    expect(urls[1]).toBe("https://rdap.registry.test/v1/domain/new-site.example");
+    const init = (fetchFn as unknown as ReturnType<typeof vi.fn>).mock.calls[1][1] as RequestInit;
+    expect(String((init.headers as Record<string, string>)["User-Agent"])).toContain("SecondLook/0.1");
   });
 
   it("returns ok for a domain older than 90 days", async () => {
@@ -89,24 +105,49 @@ describe("checkDomainAge (RDAP, fake fetch)", () => {
     expect(result.detail).toContain("2020-01-01");
   });
 
-  it("returns unknown (never a flag) on 404", async () => {
+  it("returns unknown (never a flag) on 404 with human wording and technical source", async () => {
     const fetchFn = fakeFetch(() => new Response("{}", { status: 404 }));
     const result = await checkDomainAge("missing.example", { fetch: fetchFn, now: () => NOW });
     expect(result.status).toBe("unknown");
-    expect(result.detail).toContain("Couldn't verify");
+    expect(result.detail).toBe("No registration record found for missing.example");
+    expect(result.source).toBe("RDAP: HTTP 404");
   });
 
   it("returns unknown (never a flag) on timeout / network error", async () => {
     const fetchFn = fakeFetch(() => Promise.reject(new DOMException("timeout", "TimeoutError")));
     const result = await checkDomainAge("slow.example", { fetch: fetchFn, now: () => NOW });
     expect(result.status).toBe("unknown");
-    expect(result.detail).toContain("Couldn't verify");
+    expect(result.detail).toBe("Couldn't check slow.example right now");
+    expect(result.source).toContain("RDAP");
   });
 
   it("returns unknown when RDAP has no registration event", async () => {
     const fetchFn = fakeFetch(() => new Response(JSON.stringify({ events: [] }), { status: 200 }));
     const result = await checkDomainAge("nodate.example", { fetch: fetchFn, now: () => NOW });
     expect(result.status).toBe("unknown");
+    expect(result.detail).toBe("Couldn't check nodate.example right now");
+  });
+
+  it("returns unknown for a TLD with no registry server in the bootstrap", async () => {
+    const fetchFn = fakeFetch(() => rdapResponse("2026-12-10T00:00:00Z"));
+    const result = await checkDomainAge("foo.unknowntld", { fetch: fetchFn, now: () => NOW });
+    expect(result.status).toBe("unknown");
+    expect(result.detail).toBe("Couldn't check foo.unknowntld right now");
+  });
+
+  it("returns unknown when the bootstrap itself is unreachable", async () => {
+    const fetchFn: FetchLike = vi.fn(async () => Promise.reject(new Error("offline")));
+    const result = await checkDomainAge("new-site.example", { fetch: fetchFn, now: () => NOW });
+    expect(result.status).toBe("unknown");
+    expect(result.detail).toBe("Couldn't check new-site.example right now");
+  });
+
+  it("caches the bootstrap across calls", async () => {
+    const fetchFn = fakeFetch(() => rdapResponse("2020-01-01T00:00:00Z"));
+    await checkDomainAge("a.example", { fetch: fetchFn, now: () => NOW });
+    await checkDomainAge("b.example", { fetch: fetchFn, now: () => NOW });
+    const urls = (fetchFn as unknown as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0]);
+    expect(urls.filter((u) => u === "https://data.iana.org/rdap/dns.json")).toHaveLength(1);
   });
 });
 

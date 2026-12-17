@@ -5,6 +5,7 @@ import type { CheckResponse } from "../src/lib/check-flow.ts";
 import { getDict, reasonText, type Lang } from "../src/lib/i18n.ts";
 import type { VerdictRule } from "../src/lib/verdict.ts";
 import { buildShareText } from "../src/lib/share.ts";
+import { formatSeconds } from "../src/lib/format.ts";
 import { Stamp } from "./Stamp.tsx";
 import { MarkedMessage, type MarkNote } from "./MarkedMessage.tsx";
 import { ScriptTracker } from "./ScriptTracker.tsx";
@@ -52,7 +53,7 @@ export function ResultView({
     notes.push({ quote: e.matched, why: reasonText(lang, rule) });
   }
 
-  const seconds = (result.timings.total_ms / 1000).toFixed(1);
+  const seconds = formatSeconds(result.timings.total_ms);
 
   async function share() {
     const text = buildShareText({
@@ -163,8 +164,10 @@ export function ResultView({
         </span>
       </div>
 
-      {/* g. Quiet footer line */}
-      <p className="result-footer">{ui.footer.replace("{seconds}", seconds)}</p>
+      {/* g. Quiet footer line — the model line only when the model answered */}
+      <p className="result-footer">
+        {(result.verdict.partial ? ui.footerPartial : ui.footer).replace("{seconds}", seconds)}
+      </p>
     </article>
   );
 }

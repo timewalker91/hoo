@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runCheck } from "../src/lib/check-flow.ts";
 import type { ChatClient, ChatRequestBody } from "../src/lib/read.ts";
-import type { FetchLike } from "../src/lib/evidence/domain.ts";
+import { resetRdapBootstrapCache, type FetchLike } from "../src/lib/evidence/domain.ts";
 import type { Reading } from "../src/lib/schema.ts";
 
 const NOW = new Date("2026-12-17T00:00:00Z");
@@ -13,7 +13,27 @@ function rdap(registrationDate: string): Response {
   );
 }
 
-const oldFetch: FetchLike = vi.fn(async () => rdap("2015-01-01T00:00:00Z"));
+const IANA_BOOTSTRAP = {
+  services: [[["example", "com", "org"], ["https://rdap.registry.test/v1/"]]],
+};
+
+/** Fake fetch that serves the IANA bootstrap and delegates the rest. */
+function registryFetch(
+  handler: (url: string) => Response | Promise<Response> = () => rdap("2015-01-01T00:00:00Z"),
+): FetchLike {
+  return vi.fn(async (url: string) => {
+    if (url === "https://data.iana.org/rdap/dns.json") {
+      return new Response(JSON.stringify(IANA_BOOTSTRAP), { status: 200 });
+    }
+    return handler(url);
+  });
+}
+
+const oldFetch: FetchLike = registryFetch();
+
+beforeEach(() => {
+  resetRdapBootstrapCache();
+});
 
 function fakeClient(content: unknown, calls?: ChatRequestBody[]): ChatClient {
   return async (body) => {
@@ -129,7 +149,7 @@ describe("runCheck", () => {
   });
 
   it("checks extra domains the model found that the raw-text regex missed", async () => {
-    const fetchFn: FetchLike = vi.fn(async (url: string) =>
+    const fetchFn: FetchLike = registryFetch((url) =>
       url.includes("hidden-site.example") ? rdap("2026-12-10T00:00:00Z") : rdap("2015-01-01T00:00:00Z"),
     );
     const reading: Reading = {
