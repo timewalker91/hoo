@@ -22,6 +22,9 @@ next-env.d.ts
 # local notes
 .remember/
 
+# measurement outputs (local only)
+results/
+
 # misc
 .DS_Store
 *.pem

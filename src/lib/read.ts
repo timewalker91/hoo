@@ -93,16 +93,30 @@ const READING_JSON_SCHEMA = {
   additionalProperties: false,
 };
 
+export type ChatContentPart =
+  | { type: "text"; text: string }
+  | { type: "image_url"; image_url: { url: string } };
+
+export type ChatMessage = {
+  role: "system" | "user";
+  content: string | ChatContentPart[];
+};
+
 export type ChatRequestBody = {
   model: string;
-  messages: { role: "system" | "user"; content: string }[];
+  messages: ChatMessage[];
   temperature: number;
   max_tokens: number;
   response_format?: unknown;
 };
 
+export type TokenUsage = {
+  prompt_tokens: number;
+  completion_tokens: number;
+};
+
 export type ChatClientResult =
-  | { ok: true; content: string }
+  | { ok: true; content: string; usage?: TokenUsage }
   | { ok: false; status: number; message: string };
 
 /** Injectable client: takes the chat-completions request body, returns the assistant content. */
@@ -130,12 +144,19 @@ export function fireworksClient(apiKey: string): ChatClient {
     }
     const json = (await res.json().catch(() => null)) as {
       choices?: { message?: { content?: string } }[];
+      usage?: { prompt_tokens?: number; completion_tokens?: number };
     } | null;
     const content = json?.choices?.[0]?.message?.content;
     if (typeof content !== "string") {
       return { ok: false, status: 502, message: "No content in API response" };
     }
-    return { ok: true, content };
+    const usage: TokenUsage | undefined = json?.usage
+      ? {
+          prompt_tokens: json.usage.prompt_tokens ?? 0,
+          completion_tokens: json.usage.completion_tokens ?? 0,
+        }
+      : undefined;
+    return { ok: true, content, usage };
   };
 }
 
@@ -158,11 +179,11 @@ export type ReadError =
   | { kind: "http_error"; message: string };
 
 export type ReadResult =
-  | { ok: true; reading: Reading; ms: number }
+  | { ok: true; reading: Reading; ms: number; usage?: TokenUsage }
   | { ok: false; error: ReadError };
 
 type AttemptOutcome =
-  | { kind: "ok"; reading: Reading }
+  | { kind: "ok"; reading: Reading; usage?: TokenUsage }
   | { kind: "invalid_output"; detail: string }
   | { kind: "http_error"; status: number; message: string };
 
@@ -233,7 +254,9 @@ export async function readMessage(text: string, deps: ReadDeps = {}): Promise<Re
     if (!res.ok) {
       return { kind: "http_error", status: res.status, message: res.message };
     }
-    return parseContent(res.content);
+    const parsed = parseContent(res.content);
+    if (parsed.kind === "ok") return { ...parsed, usage: res.usage };
+    return parsed;
   };
 
   let outcome = await run(structuredBody);
@@ -247,7 +270,7 @@ export async function readMessage(text: string, deps: ReadDeps = {}): Promise<Re
   const ms = Date.now() - started;
 
   if (outcome.kind === "ok") {
-    return { ok: true, reading: outcome.reading, ms };
+    return { ok: true, reading: outcome.reading, ms, usage: outcome.usage };
   }
   if (outcome.kind === "http_error") {
     return {

@@ -43,6 +43,9 @@ export type UiKey =
   | "errorEmpty"
   | "errorTooLong"
   | "errorGeneric"
+  | "errorImageTooBig"
+  | "errorImageType"
+  | "errorVisionFailed"
   | "noFlags"
   | "statusFlag"
   | "statusOk"
@@ -168,6 +171,9 @@ const EN: Dict = {
     errorEmpty: "Paste a message first.",
     errorTooLong: "That message is too long (max 8,000 characters).",
     errorGeneric: "Something went wrong. Please try again.",
+    errorImageTooBig: "That image is too big (max 5 MB).",
+    errorImageType: "Please use a PNG or JPEG screenshot.",
+    errorVisionFailed: "Couldn't read the screenshot. Please paste the text instead.",
     noFlags: "No red flags were found in the message text.",
     statusFlag: "Flag",
     statusOk: "Checked",
@@ -305,6 +311,9 @@ const ZH: Dict = {
     errorEmpty: "请先粘贴一条消息。",
     errorTooLong: "消息太长了（最多 8,000 个字符）。",
     errorGeneric: "出了点问题，请再试一次。",
+    errorImageTooBig: "图片太大了（最大 5 MB）。",
+    errorImageType: "请使用 PNG 或 JPEG 格式的截图。",
+    errorVisionFailed: "无法读取截图，请改为粘贴文字。",
     noFlags: "消息原文中没有发现危险信号。",
     statusFlag: "可疑",
     statusOk: "已核查",
@@ -447,6 +456,9 @@ const ES: Dict = {
     errorEmpty: "Primero pegue un mensaje.",
     errorTooLong: "El mensaje es demasiado largo (máximo 8,000 caracteres).",
     errorGeneric: "Algo salió mal. Inténtelo de nuevo.",
+    errorImageTooBig: "La imagen es demasiado grande (máximo 5 MB).",
+    errorImageType: "Use una captura de pantalla PNG o JPEG.",
+    errorVisionFailed: "No se pudo leer la captura. Pegue el texto en su lugar.",
     noFlags: "No se encontraron señales de alerta en el texto del mensaje.",
     statusFlag: "Alerta",
     statusOk: "Verificado",

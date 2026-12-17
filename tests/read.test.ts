@@ -150,7 +150,8 @@ describe("readMessage", () => {
         expect(m.content).not.toContain("UNIQUE-PROBE-7f3k");
       }
     }
-    expect((userTurn?.content.match(/<message>/g) ?? []).length).toBe(1);
+    expect(typeof userTurn?.content).toBe("string");
+    expect((String(userTurn?.content).match(/<message>/g) ?? []).length).toBe(1);
   });
 
   it("never includes the API key in the request body", async () => {

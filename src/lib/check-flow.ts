@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { readMessage, type ChatClient } from "./read.ts";
+import { readMessage, MISSING_KEY_MESSAGE, type ChatClient } from "./read.ts";
+import { detectImageKind, MAX_IMAGE_BYTES, transcribeImage } from "./vision.ts";
 import type { Reading } from "./schema.ts";
 import { verifyQuotes } from "./quotes.ts";
 import { gatherEvidence, type EvidenceResult } from "./evidence/index.ts";
@@ -16,19 +17,30 @@ import { actionsFor, getDict, reasonText, verdictText, type Lang, LANGS } from "
 
 export const MAX_TEXT_LENGTH = 8000;
 
-export const CheckRequestSchema = z.object({
-  text: z
-    .string()
-    .trim()
-    .min(1, "Message text is required")
-    .max(MAX_TEXT_LENGTH, `Message is too long (max ${MAX_TEXT_LENGTH} characters)`),
-  lang: z.enum(LANGS).optional().default("en"),
-});
+export const CheckRequestSchema = z
+  .object({
+    text: z
+      .string()
+      .trim()
+      .min(1, "Message text is required")
+      .max(MAX_TEXT_LENGTH, `Message is too long (max ${MAX_TEXT_LENGTH} characters)`)
+      .optional(),
+    /** PNG or JPEG screenshot: base64 or a data: URL, max 5 MB decoded. */
+    image: z.string().min(1).optional(),
+    lang: z.enum(LANGS).optional().default("en"),
+  })
+  .refine((d) => Boolean(d.text) || Boolean(d.image), {
+    message: "Send text or an image",
+  });
 
 export type CheckDeps = {
+  /** Text-reading model client (injectable for tests). */
   client?: ChatClient;
+  /** Vision transcription client for screenshots (injectable for tests). */
+  visionClient?: ChatClient;
   apiKey?: string;
   model?: string;
+  visionModel?: string;
   fetch?: FetchLike;
   now?: () => Date;
   dfpiSnapshot?: DfpiEntry[];
@@ -53,7 +65,10 @@ export type CheckResponse = {
   } | null;
   actions: string[];
   lang: Lang;
+  /** Present only when the input was a screenshot: the text the vision model read. */
+  transcribed_text?: string;
   timings: {
+    vision_ms?: number;
     reading_ms: number | null;
     evidence_ms: number;
     extra_domains_ms: number;
@@ -63,7 +78,33 @@ export type CheckResponse = {
 
 export type CheckOutcome =
   | { status: 200; body: CheckResponse }
-  | { status: 400; body: { error: string } };
+  | { status: 400 | 413 | 502 | 503; body: { error: string } };
+
+type DecodedImage =
+  | { ok: true; dataUrl: string; kind: "png" | "jpeg" }
+  | { ok: false; status: 400 | 413; error: string };
+
+function decodeImage(image: string): DecodedImage {
+  const match = image.match(/^data:(image\/[a-z0-9.+-]+);base64,(.*)$/is);
+  const b64 = match ? match[2] : image;
+  let buf: Buffer;
+  try {
+    buf = Buffer.from(b64.replace(/\s+/g, ""), "base64");
+  } catch {
+    return { ok: false, status: 400, error: "Image must be base64 PNG or JPEG" };
+  }
+  if (buf.length === 0) {
+    return { ok: false, status: 400, error: "Image must be base64 PNG or JPEG" };
+  }
+  if (buf.length > MAX_IMAGE_BYTES) {
+    return { ok: false, status: 413, error: "Image is too large (max 5 MB)" };
+  }
+  const kind = detectImageKind(buf);
+  if (!kind) {
+    return { ok: false, status: 400, error: "Image must be a PNG or JPEG" };
+  }
+  return { ok: true, dataUrl: `data:image/${kind};base64,${buf.toString("base64")}`, kind };
+}
 
 const EMPTY_READING: Reading = {
   scam_type: "none",
@@ -86,8 +127,38 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
       },
     };
   }
-  const { text, lang } = parsed.data;
+  const { lang } = parsed.data;
   const started = Date.now();
+
+  // 0. Screenshot input: transcribe it first (transcription only), then run
+  //    the normal flow on the transcribed text.
+  let text = parsed.data.text ?? "";
+  let transcribedText: string | undefined;
+  let visionMs: number | undefined;
+  if (parsed.data.image) {
+    const decoded = decodeImage(parsed.data.image);
+    if (!decoded.ok) return { status: decoded.status, body: { error: decoded.error } };
+    const transcribed = await transcribeImage(decoded.dataUrl, {
+      client: deps.visionClient,
+      apiKey: deps.apiKey,
+      model: deps.visionModel,
+    });
+    if (!transcribed.ok) {
+      if (transcribed.error.kind === "missing_key") {
+        return { status: 503, body: { error: MISSING_KEY_MESSAGE } };
+      }
+      return { status: 502, body: { error: transcribed.error.message } };
+    }
+    text = transcribed.text;
+    transcribedText = transcribed.text;
+    visionMs = transcribed.ms;
+    if (text.length > MAX_TEXT_LENGTH) {
+      return {
+        status: 400,
+        body: { error: `Transcribed message is too long (max ${MAX_TEXT_LENGTH} characters)` },
+      };
+    }
+  }
 
   // 1. Model reading and evidence checks on the raw text run in parallel.
   const evidencePromise = gatherEvidence(
@@ -164,7 +235,9 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
       tracker,
       actions: actionsFor(lang, verdict.level),
       lang,
+      ...(transcribedText !== undefined ? { transcribed_text: transcribedText } : {}),
       timings: {
+        ...(visionMs !== undefined ? { vision_ms: visionMs } : {}),
         reading_ms: readResult.ok ? readResult.ms : null,
         evidence_ms: evidenceResult.ms,
         extra_domains_ms: extraDomainsMs,

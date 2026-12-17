@@ -10,7 +10,8 @@
     "check": "node scripts/check.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "measure": "node scripts/measure.ts"
   },
   "dependencies": {
     "next": "^16.5.3",
