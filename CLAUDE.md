@@ -29,7 +29,7 @@ A user pastes a suspicious message (later also a screenshot or a link). In about
 Next.js (App Router) + TypeScript, Vitest, zod. Fireworks through its OpenAI-compatible API (base URL https://api.fireworks.ai/inference/v1). The model ID comes from env FIREWORKS_MODEL so it can be swapped; default to the DeepSeek V4.1 Flash Ultra-fast router (confirm the exact ID).
 
 ## Plan
-0 Scaffold · 1 Test set · 2 Model reading + quote check · 3 Evidence checks · 4 Verdict rules + actions · 5 Web page (large text, paste box, screenshot upload) · 6 Measure on the test set · 7 README · 8 Video + submit
+0 Scaffold · 1 Test set · 2 Model reading · 3 Evidence · 4 Verdict, tracker, languages, API · 5 Web page · 6 Live wiring + measurement on a held-out set · 7 Real data (Jack's messages, DFPI entries) · 8 README + deploy · 9 Video + submit
 
 ## How we work
 - One step at a time. After each step: run the tests, show what changed, commit with a clear message, then stop and wait for Jack's OK.

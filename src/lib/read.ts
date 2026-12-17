@@ -1,4 +1,5 @@
 import { ReadingSchema, type Reading } from "./schema.ts";
+import { LANG_NAMES, type Lang } from "./i18n.ts";
 
 export const FIREWORKS_BASE_URL = "https://api.fireworks.ai/inference/v1";
 export const DEFAULT_MODEL =
@@ -142,7 +143,14 @@ export type ReadDeps = {
   client?: ChatClient;
   apiKey?: string;
   model?: string;
+  /** Language for each red flag's "why". Quotes stay in the original language. */
+  lang?: Lang;
 };
+
+function systemPromptFor(lang?: Lang): string {
+  if (!lang) return SYSTEM_PROMPT;
+  return `${SYSTEM_PROMPT}\n\nLanguage: write each red flag's "why" in ${LANG_NAMES[lang]}. The "quote" field must stay exactly as in the original message, in its original language.`;
+}
 
 export type ReadError =
   | { kind: "missing_key"; message: string }
@@ -184,19 +192,20 @@ function parseContent(content: string): AttemptOutcome {
  * The pasted text is never logged or stored.
  */
 export async function readMessage(text: string, deps: ReadDeps = {}): Promise<ReadResult> {
+  // An injected client needs no key (tests); the default Fireworks client does.
   const apiKey = deps.apiKey ?? process.env.FIREWORKS_API_KEY;
-  if (!apiKey) {
+  const client = deps.client ?? (apiKey ? fireworksClient(apiKey) : null);
+  if (!client) {
     return { ok: false, error: { kind: "missing_key", message: MISSING_KEY_MESSAGE } };
   }
   // `||` (not `??`) so an empty FIREWORKS_MODEL= copied from .env.example
   // falls back to the default instead of sending model "".
   const model = deps.model || process.env.FIREWORKS_MODEL || DEFAULT_MODEL;
-  const client = deps.client ?? fireworksClient(apiKey);
 
   const baseBody = {
     model,
     messages: [
-      { role: "system" as const, content: SYSTEM_PROMPT },
+      { role: "system" as const, content: systemPromptFor(deps.lang) },
       {
         role: "user" as const,
         // Wrap the pasted text so instructions inside it read as data, not commands.

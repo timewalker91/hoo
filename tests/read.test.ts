@@ -161,4 +161,15 @@ describe("readMessage", () => {
     const body = (client as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as ChatRequestBody;
     expect(JSON.stringify(body)).not.toContain("secret-key-value");
   });
+
+  it("asks the model to write each 'why' in the requested language and keep quotes original", async () => {
+    const client = vi
+      .fn()
+      .mockResolvedValue(ok(JSON.stringify(CANNED))) as unknown as ChatClient;
+    await readMessage("a message", { client, apiKey: "test-key", lang: "es" });
+    const body = (client as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as ChatRequestBody;
+    const system = body.messages.find((m) => m.role === "system")!;
+    expect(system.content).toContain("Spanish");
+    expect(system.content).toContain("original language");
+  });
 });

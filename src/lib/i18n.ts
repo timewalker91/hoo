@@ -1,0 +1,342 @@
+import { SCRIPTS } from "./scripts.ts";
+import type { VerdictLevel, VerdictRule } from "./verdict.ts";
+
+export const LANGS = ["en", "zh", "es"] as const;
+export type Lang = (typeof LANGS)[number];
+
+export function isLang(value: unknown): value is Lang {
+  return typeof value === "string" && (LANGS as readonly string[]).includes(value);
+}
+
+export const LANG_NAMES: Record<Lang, string> = {
+  en: "English",
+  zh: "Simplified Chinese (简体中文)",
+  es: "Spanish (Español)",
+};
+
+export type VerdictText = { title: string; explanation: string };
+export type TrackerStageText = { label: string; next: string };
+
+export type Dict = {
+  verdict: Record<VerdictLevel, VerdictText>;
+  reasons: Record<VerdictRule, string>;
+  actions: Record<VerdictLevel, string[]>;
+  tracker: { heading: string; current: string; next: string };
+  scriptNames: Record<string, string>;
+  trackerStages: Record<string, TrackerStageText>;
+  share: { heading: string; verdict: string; quotes: string; actions: string; footer: string };
+};
+
+const EN_STAGES: Record<string, TrackerStageText> = Object.fromEntries(
+  Object.values(SCRIPTS).flatMap((s) => s.stages.map((st) => [st.id, { label: st.label, next: st.next }])),
+);
+const EN_SCRIPT_NAMES: Record<string, string> = Object.fromEntries(
+  Object.values(SCRIPTS).map((s) => [s.scam_type, s.name]),
+);
+
+const EN: Dict = {
+  verdict: {
+    reported: {
+      title: "Reported scam",
+      explanation: "This matches a scam that has already been reported. Do not pay or reply.",
+    },
+    high_risk: {
+      title: "High risk",
+      explanation: "Strong signs of a scam. Stop now and check before you pay anything.",
+    },
+    careful: {
+      title: "Be careful",
+      explanation: "Some warning signs. Don't click, call, or pay until you check another way.",
+    },
+    no_signs: {
+      title: "No scam signs found",
+      explanation: "No scam signs found. If unsure, call your bank.",
+    },
+  },
+  reasons: {
+    dfpi_match: "Matches a company listed on the California DFPI Crypto Scam Tracker.",
+    "pattern:gift_card": "The message asks for gift cards.",
+    "pattern:crypto_atm_qr": "The message points to a Bitcoin or crypto ATM, or a QR-code deposit.",
+    "pattern:wire_transfer": "The message asks for a wire transfer.",
+    "pattern:withdrawal_fee": "The message asks for a fee or tax before you can withdraw money.",
+    "pattern:safe_account": "The message asks you to move money to another account.",
+    "pattern:remote_access_app": "The message asks you to install remote-access software.",
+    "pattern:code_request": "The message asks for a one-time or verification code.",
+    "pattern:dont_tell_others": "The message asks you not to tell your bank or family.",
+    "pattern:tight_deadline": "The message uses a tight deadline to rush you.",
+    two_or_more_red_flags: "The message has 2 or more verified red flags.",
+    new_domain_with_scam_type:
+      "A website in the message was registered in the last 90 days, and the message shows scam signs.",
+    model_claim_only: "The message shows possible scam signs, but there is no strong proof yet.",
+    new_domain_only: "A website in the message was registered in the last 90 days.",
+    wrong_number_opener:
+      "This looks like the opening of a 'wrong number' scam — a friendly stranger trying to start a conversation.",
+    no_signs: "No scam signs found. If unsure, call your bank.",
+  },
+  actions: {
+    reported: [
+      "Stop all payments and replies.",
+      "Call your bank using the number on the back of your card.",
+      "Report it at ic3.gov and reportfraud.ftc.gov.",
+      "Free help: AARP Fraud Watch Network Helpline, 877-908-3360 (also for non-members).",
+    ],
+    high_risk: [
+      "Stop all payments and replies.",
+      "Call your bank using the number on the back of your card.",
+      "Report it at ic3.gov and reportfraud.ftc.gov.",
+      "Free help: AARP Fraud Watch Network Helpline, 877-908-3360 (also for non-members).",
+    ],
+    careful: [
+      "Don't click links or call numbers in the message.",
+      "Contact the company yourself using a number you already trust.",
+      "Ask someone you trust before you pay or reply.",
+    ],
+    no_signs: ["No scam signs found. If unsure, call your bank."],
+  },
+  tracker: {
+    heading: "Scam script progress",
+    current: "This message",
+    next: "What they usually ask for next",
+  },
+  scriptNames: EN_SCRIPT_NAMES,
+  trackerStages: EN_STAGES,
+  share: {
+    heading: "Second Look summary",
+    verdict: "Verdict",
+    quotes: "Red flags found in the message",
+    actions: "What to do now",
+    footer: "Checked with Second Look. This is information, not legal or financial advice.",
+  },
+};
+
+const ZH: Dict = {
+  verdict: {
+    reported: {
+      title: "已举报的骗局",
+      explanation: "这条消息与已经举报过的骗局相符。不要付款，也不要回复。",
+    },
+    high_risk: {
+      title: "高风险",
+      explanation: "有明显的诈骗迹象。请立即停下，付款前先核实。",
+    },
+    careful: {
+      title: "请小心",
+      explanation: "有一些可疑迹象。在换一种方式核实之前，不要点击链接、打电话或付款。",
+    },
+    no_signs: {
+      title: "未发现诈骗迹象",
+      explanation: "未发现诈骗迹象。如果不确定，请打电话给您的银行。",
+    },
+  },
+  reasons: {
+    dfpi_match: "与加州 DFPI 加密货币诈骗追踪名单上的公司相符。",
+    "pattern:gift_card": "消息要求用礼品卡付款。",
+    "pattern:crypto_atm_qr": "消息让您去比特币或加密货币 ATM，或扫码存款。",
+    "pattern:wire_transfer": "消息要求您电汇转账。",
+    "pattern:withdrawal_fee": "消息要求先交手续费或税费才能提现。",
+    "pattern:safe_account": "消息要求您把钱转到另一个账户。",
+    "pattern:remote_access_app": "消息要求您安装远程控制软件。",
+    "pattern:code_request": "消息索要一次性验证码或验证码。",
+    "pattern:dont_tell_others": "消息让您不要告诉银行或家人。",
+    "pattern:tight_deadline": "消息用很紧的期限催促您。",
+    two_or_more_red_flags: "消息中有 2 个或以上经核实的危险信号。",
+    new_domain_with_scam_type: "消息中的网站在最近 90 天内注册，而且消息有诈骗迹象。",
+    model_claim_only: "消息显示出可能的诈骗迹象，但还没有强有力的证据。",
+    new_domain_only: "消息中的网站在最近 90 天内注册。",
+    wrong_number_opener: "这看起来是“发错号码”骗局的开场——一个友好的陌生人想和您聊天。",
+    no_signs: "未发现诈骗迹象。如果不确定，请打电话给您的银行。",
+  },
+  actions: {
+    reported: [
+      "停止一切付款和回复。",
+      "拨打您银行卡背面的电话号码，联系您的银行。",
+      "在 ic3.gov 和 reportfraud.ftc.gov 上举报。",
+      "免费求助：AARP 反诈骗观察网络热线 877-908-3360（非会员也可拨打）。",
+    ],
+    high_risk: [
+      "停止一切付款和回复。",
+      "拨打您银行卡背面的电话号码，联系您的银行。",
+      "在 ic3.gov 和 reportfraud.ftc.gov 上举报。",
+      "免费求助：AARP 反诈骗观察网络热线 877-908-3360（非会员也可拨打）。",
+    ],
+    careful: [
+      "不要点击消息中的链接，也不要拨打其中的电话。",
+      "请用您自己信任的号码，主动联系那家公司。",
+      "在付款或回复之前，先问问您信任的人。",
+    ],
+    no_signs: ["未发现诈骗迹象。如果不确定，请打电话给您的银行。"],
+  },
+  tracker: {
+    heading: "骗局剧本进度",
+    current: "这条消息",
+    next: "他们接下来通常会要什么",
+  },
+  scriptNames: {
+    pig_butchering: "杀猪盘（投资骗局）",
+    fake_toll_delivery: "虚假过路费或快递费",
+    bank_impersonation: "冒充银行",
+    tech_support: "技术支持诈骗",
+    romance: "恋爱诈骗",
+    crypto_recovery: "加密货币“追回”服务",
+    gift_card: "礼品卡请求",
+    crypto_atm: "加密货币 ATM",
+  },
+  trackerStages: {
+    wrong_number_opener: { label: "发错号码开场", next: "友好聊天，建立信任" },
+    friendship: { label: "建立友谊与信任", next: "投资应用或加密货币平台" },
+    investment_app: { label: "投资应用", next: "虚假的提现手续费或税费" },
+    withdrawal_fee: { label: "提现手续费或税费", next: "更多费用，或虚假的“追回”服务" },
+    more_fees_or_recovery: { label: "更多费用或虚假“追回”", next: "停止付款——再付钱也拿不回本金" },
+    text: { label: "紧急收费短信", next: "一个付款链接" },
+    link: { label: "付款链接", next: "在假网站上填写银行卡信息" },
+    card_details: { label: "索要银行卡信息", next: "不要从链接填写银行卡信息——请自己打电话给公司核实" },
+    alert: { label: "欺诈警报", next: "索要您的一次性验证码" },
+    code: { label: "索要一次性验证码", next: "让您把钱转到另一个账户" },
+    account_transfer: { label: "要求转账", next: "挂断电话，拨打银行卡背面的号码联系银行" },
+    popup_call: { label: "弹窗或电话称电脑有病毒", next: "远程控制您的电脑" },
+    remote_access: { label: "远程控制", next: "您的网银登录信息或付款" },
+    bank_login: { label: "网银登录或付款", next: "断开连接，自己打电话给公司核实" },
+    affection: { label: "表达爱意、建立信任", next: "借口遇到急事或需要路费" },
+    emergency: { label: "急事或要钱", next: "继续要钱" },
+    money: { label: "要钱", next: "停止付款，和您信任的人谈谈" },
+    promise: { label: "承诺追回损失", next: "先付一笔手续费" },
+    upfront_fee: { label: "预付手续费", next: "停止付款——真正的追回不会先收费" },
+    urgent_favor: { label: "熟人紧急求助", next: "让您买礼品卡并把卡号发过去" },
+    codes: { label: "索要礼品卡卡号", next: "停止——礼品卡卡号无法追回" },
+    instructions: { label: "指示您去存款", next: "要求更多存款" },
+    more_deposits: { label: "要求更多存款", next: "停止，并打电话给您的银行" },
+  },
+  share: {
+    heading: "Second Look 检查结果",
+    verdict: "结论",
+    quotes: "消息中发现的危险信号",
+    actions: "现在该怎么做",
+    footer: "由 Second Look 检查。以上是信息参考，不是法律或财务建议。",
+  },
+};
+
+const ES: Dict = {
+  verdict: {
+    reported: {
+      title: "Estafa reportada",
+      explanation: "Esto coincide con una estafa ya reportada. No pague ni responda.",
+    },
+    high_risk: {
+      title: "Riesgo alto",
+      explanation: "Hay señales claras de estafa. Deténgase ahora y verifique antes de pagar.",
+    },
+    careful: {
+      title: "Tenga cuidado",
+      explanation: "Hay algunas señales de alerta. No haga clic, no llame ni pague hasta verificarlo de otra manera.",
+    },
+    no_signs: {
+      title: "No se encontraron señales de estafa",
+      explanation: "No se encontraron señales de estafa. Si tiene dudas, llame a su banco.",
+    },
+  },
+  reasons: {
+    dfpi_match: "Coincide con una empresa de la lista Crypto Scam Tracker del DFPI de California.",
+    "pattern:gift_card": "El mensaje pide tarjetas de regalo.",
+    "pattern:crypto_atm_qr": "El mensaje lo dirige a un cajero de Bitcoin o criptomonedas, o a un depósito con código QR.",
+    "pattern:wire_transfer": "El mensaje pide una transferencia bancaria (wire).",
+    "pattern:withdrawal_fee": "El mensaje pide una comisión o impuesto antes de poder retirar.",
+    "pattern:safe_account": "El mensaje le pide mover dinero a otra cuenta.",
+    "pattern:remote_access_app": "El mensaje le pide instalar software de acceso remoto.",
+    "pattern:code_request": "El mensaje pide un código de un solo uso o de verificación.",
+    "pattern:dont_tell_others": "El mensaje le pide no contarle a su banco ni a su familia.",
+    "pattern:tight_deadline": "El mensaje usa un plazo muy corto para apurarlo.",
+    two_or_more_red_flags: "El mensaje tiene 2 o más señales de alerta verificadas.",
+    new_domain_with_scam_type:
+      "Un sitio web del mensaje se registró en los últimos 90 días y el mensaje muestra señales de estafa.",
+    model_claim_only: "El mensaje muestra posibles señales de estafa, pero aún no hay prueba fuerte.",
+    new_domain_only: "Un sitio web del mensaje se registró en los últimos 90 días.",
+    wrong_number_opener:
+      "Parece el inicio de una estafa de 'número equivocado': un desconocido amable intenta entablar conversación.",
+    no_signs: "No se encontraron señales de estafa. Si tiene dudas, llame a su banco.",
+  },
+  actions: {
+    reported: [
+      "Detenga todos los pagos y no responda.",
+      "Llame a su banco usando el número que aparece al reverso de su tarjeta.",
+      "Repórtelo en ic3.gov y reportfraud.ftc.gov.",
+      "Ayuda gratuita: línea de ayuda de AARP Fraud Watch Network, 877-908-3360 (también para no socios).",
+    ],
+    high_risk: [
+      "Detenga todos los pagos y no responda.",
+      "Llame a su banco usando el número que aparece al reverso de su tarjeta.",
+      "Repórtelo en ic3.gov y reportfraud.ftc.gov.",
+      "Ayuda gratuita: línea de ayuda de AARP Fraud Watch Network, 877-908-3360 (también para no socios).",
+    ],
+    careful: [
+      "No haga clic en enlaces ni llame a los números del mensaje.",
+      "Comuníquese con la empresa usted mismo usando un número de confianza.",
+      "Pregunte a alguien de confianza antes de pagar o responder.",
+    ],
+    no_signs: ["No se encontraron señales de estafa. Si tiene dudas, llame a su banco."],
+  },
+  tracker: {
+    heading: "Progreso del guion de la estafa",
+    current: "Este mensaje",
+    next: "Lo que suelen pedir después",
+  },
+  scriptNames: {
+    pig_butchering: "Estafa de inversión (pig butchering)",
+    fake_toll_delivery: "Falsa comisión de peaje o entrega",
+    bank_impersonation: "Suplantación de banco",
+    tech_support: "Soporte técnico falso",
+    romance: "Estafa romántica",
+    crypto_recovery: "Falso servicio de 'recuperación' de criptomonedas",
+    gift_card: "Petición de tarjetas de regalo",
+    crypto_atm: "Cajero de criptomonedas",
+  },
+  trackerStages: {
+    wrong_number_opener: { label: "Mensaje de número equivocado", next: "Charlar amablemente para ganar confianza" },
+    friendship: { label: "Amistad y confianza", next: "Una app de inversión o plataforma de criptomonedas" },
+    investment_app: { label: "App de inversión", next: "Una falsa comisión o impuesto para retirar" },
+    withdrawal_fee: { label: "Comisión o impuesto para retirar", next: "Más comisiones, o un falso servicio de 'recuperación'" },
+    more_fees_or_recovery: { label: "Más comisiones o falsa 'recuperación'", next: "Deje de pagar: pagar más no recuperará el dinero" },
+    text: { label: "Mensaje urgente de una comisión", next: "Un enlace para pagar" },
+    link: { label: "Enlace para pagar", next: "Los datos de su tarjeta en una página falsa" },
+    card_details: { label: "Piden datos de la tarjeta", next: "Nunca escriba datos de tarjeta desde un enlace: llame a la empresa usted mismo" },
+    alert: { label: "Alerta de fraude", next: "Una petición de su código de un solo uso" },
+    code: { label: "Piden código de un solo uso", next: "Mover dinero a otra cuenta" },
+    account_transfer: { label: "Piden una transferencia", next: "Cuelgue y llame a su banco al número de su tarjeta" },
+    popup_call: { label: "Aviso o llamada sobre un virus", next: "Acceso remoto a su computadora" },
+    remote_access: { label: "Acceso remoto", next: "Su clave bancaria o un pago" },
+    bank_login: { label: "Clave bancaria o pago", next: "Desconecte y llame a la empresa usted mismo" },
+    affection: { label: "Afecto y confianza", next: "Una emergencia o un gasto de viaje" },
+    emergency: { label: "Emergencia o petición de dinero", next: "Más peticiones de dinero" },
+    money: { label: "Peticiones de dinero", next: "Deje de pagar y hable con alguien de confianza" },
+    promise: { label: "Promesa de recuperar su dinero", next: "Una tarifa por adelantado" },
+    upfront_fee: { label: "Tarifa por adelantado", next: "Deje de pagar: la recuperación real no cobra por adelantado" },
+    urgent_favor: { label: "Favor urgente de alguien conocido", next: "Comprar tarjetas de regalo y compartir los códigos" },
+    codes: { label: "Códigos de tarjetas de regalo", next: "Alto: los códigos de tarjetas de regalo no se pueden revertir" },
+    instructions: { label: "Instrucciones para depositar", next: "Más depósitos" },
+    more_deposits: { label: "Piden más depósitos", next: "Deténgase y llame a su banco" },
+  },
+  share: {
+    heading: "Resumen de Second Look",
+    verdict: "Veredicto",
+    quotes: "Señales de alerta encontradas en el mensaje",
+    actions: "Qué hacer ahora",
+    footer: "Revisado con Second Look. Esta es información, no asesoría legal ni financiera.",
+  },
+};
+
+export const DICTS: Record<Lang, Dict> = { en: EN, zh: ZH, es: ES };
+
+export function getDict(lang: Lang): Dict {
+  return DICTS[lang] ?? EN;
+}
+
+export function verdictText(lang: Lang, level: VerdictLevel): VerdictText {
+  return getDict(lang).verdict[level];
+}
+
+export function reasonText(lang: Lang, rule: VerdictRule): string {
+  return getDict(lang).reasons[rule];
+}
+
+export function actionsFor(lang: Lang, level: VerdictLevel): string[] {
+  return getDict(lang).actions[level];
+}
