@@ -126,6 +126,7 @@ export function detectPatterns(text: string): EvidenceResult[] {
         detail: `Matched "${matched}": ${detector.why}`,
         source: `Rule: ${detector.rule}`,
         ms: 0,
+        matched,
       });
     }
   }

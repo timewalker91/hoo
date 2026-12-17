@@ -1,0 +1,170 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { CheckResponse } from "../src/lib/check-flow.ts";
+import { getDict, reasonText, type Lang } from "../src/lib/i18n.ts";
+import type { VerdictRule } from "../src/lib/verdict.ts";
+import { buildShareText } from "../src/lib/share.ts";
+import { Stamp } from "./Stamp.tsx";
+import { MarkedMessage, type MarkNote } from "./MarkedMessage.tsx";
+import { ScriptTracker } from "./ScriptTracker.tsx";
+import { ActionText } from "./ActionText.tsx";
+
+function statusLabel(lang: Lang, status: "flag" | "ok" | "unknown"): string {
+  const ui = getDict(lang).ui;
+  if (status === "flag") return ui.statusFlag;
+  if (status === "ok") return ui.statusOk;
+  return ui.statusUnknown;
+}
+
+export function ResultView({
+  result,
+  lang,
+  messageText,
+  stampKey,
+}: {
+  result: CheckResponse;
+  lang: Lang;
+  messageText: string;
+  stampKey?: number;
+}) {
+  const d = getDict(lang);
+  const ui = d.ui;
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+
+  // Red-pen notes: verified model quotes first, then deterministic pattern hits.
+  const notes: MarkNote[] = [];
+  const seen = new Set<string>();
+  for (const f of result.verified_flags) {
+    const k = f.quote.trim().toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    notes.push({ quote: f.quote, why: f.why });
+  }
+  for (const e of result.evidence) {
+    if (!e.check.startsWith("pattern:") || !e.matched) continue;
+    const k = e.matched.trim().toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    const rule = e.check as VerdictRule;
+    notes.push({ quote: e.matched, why: reasonText(lang, rule) });
+  }
+
+  const seconds = (result.timings.total_ms / 1000).toFixed(1);
+
+  async function share() {
+    const text = buildShareText({
+      lang,
+      level: result.verdict.level,
+      quotes: result.verified_flags.map((f) => f.quote),
+      actions: result.actions,
+    });
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        await navigator.share({ text });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // User cancelled the share sheet, or clipboard was blocked: no state change.
+    }
+  }
+
+  return (
+    <article className="result" aria-label={result.verdict.title}>
+      {/* a. The stamp */}
+      <Stamp level={result.verdict.level} title={result.verdict.title} stampKey={stampKey} />
+
+      {/* b. One plain sentence explaining the verdict */}
+      <p className="verdict-explanation">{result.verdict.explanation}</p>
+
+      {result.verdict.partial && (
+        <p className="partial-note" role="note">
+          {ui.partialNote}
+        </p>
+      )}
+
+      {/* c. The marked-up message */}
+      <MarkedMessage
+        text={messageText}
+        notes={notes}
+        heading={ui.markedHeading}
+        notesLabel={ui.notesLabel}
+        noFlagsText={ui.noFlags}
+      />
+
+      {/* d. Where this script goes next */}
+      {result.tracker && (
+        <ScriptTracker
+          tracker={result.tracker}
+          heading={ui.trackerHeading}
+          currentLabel={d.tracker.current}
+          nextPrefix={ui.trackerNextPrefix}
+        />
+      )}
+
+      {/* e. What to do now */}
+      <section className="section" aria-labelledby="actions-heading">
+        <h2 id="actions-heading" className="section-heading">
+          {ui.actionsHeading}
+        </h2>
+        <ol className="actions">
+          {result.actions.map((a, i) => (
+            <li key={i} className="action">
+              <span className="action-num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span className="action-text">
+                <ActionText text={a} />
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* f. What we checked */}
+      <section className="section" aria-labelledby="evidence-heading">
+        <h2 id="evidence-heading" className="section-heading">
+          {ui.evidenceHeading}
+        </h2>
+        {result.evidence.length === 0 ? (
+          <p className="notes-empty">{ui.noFlags}</p>
+        ) : (
+          <ul className="evidence">
+            {result.evidence.map((e, i) => {
+              const isPattern = e.check.startsWith("pattern:");
+              const detail = isPattern && e.matched
+                ? `“${e.matched}” — ${reasonText(lang, e.check as VerdictRule)}`
+                : e.detail;
+              return (
+                <li key={i} className={`ev ev--${e.status}`}>
+                  <span className="ev-status">{statusLabel(lang, e.status)}</span>
+                  <span className="ev-detail">{detail}</span>
+                  <span className="ev-source">{e.source}</span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      {/* h. Send to family */}
+      <div className="share-row">
+        <button type="button" className="btn btn-secondary" onClick={share}>
+          {ui.shareButton}
+        </button>
+        <span className="copied" role="status" aria-live="polite">
+          {copied ? ui.copied : ""}
+        </span>
+      </div>
+
+      {/* g. Quiet footer line */}
+      <p className="result-footer">{ui.footer.replace("{seconds}", seconds)}</p>
+    </article>
+  );
+}

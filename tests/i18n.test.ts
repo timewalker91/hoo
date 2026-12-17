@@ -63,6 +63,22 @@ describe("i18n", () => {
     }
   });
 
+  it("has the same ui keys in all 3 languages, all non-empty", () => {
+    const enKeys = Object.keys(DICTS.en.ui).sort();
+    for (const lang of LANGS) {
+      expect(Object.keys(DICTS[lang].ui).sort(), lang).toEqual(enKeys);
+      for (const [k, v] of Object.entries(DICTS[lang].ui)) {
+        expect(v.trim().length, `${lang}.ui.${k}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("en partial note matches the required wording", () => {
+    expect(DICTS.en.ui.partialNote).toBe(
+      "The reading model isn't connected yet, so this result uses the rule checks only.",
+    );
+  });
+
   it("en no_signs action is exactly the allowed wording", () => {
     expect(actionsFor("en", "no_signs")).toEqual([
       "No scam signs found. If unsure, call your bank.",

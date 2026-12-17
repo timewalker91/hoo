@@ -17,6 +17,36 @@ export const LANG_NAMES: Record<Lang, string> = {
 export type VerdictText = { title: string; explanation: string };
 export type TrackerStageText = { label: string; next: string };
 
+export type UiKey =
+  | "messageLabel"
+  | "headline"
+  | "placeholder"
+  | "checkButton"
+  | "checking"
+  | "screenshotButton"
+  | "screenshotSoon"
+  | "examplesLabel"
+  | "exampleWithdrawal"
+  | "exampleToll"
+  | "exampleBank"
+  | "markedHeading"
+  | "notesLabel"
+  | "trackerHeading"
+  | "trackerNextPrefix"
+  | "actionsHeading"
+  | "evidenceHeading"
+  | "partialNote"
+  | "shareButton"
+  | "copied"
+  | "footer"
+  | "errorEmpty"
+  | "errorTooLong"
+  | "errorGeneric"
+  | "noFlags"
+  | "statusFlag"
+  | "statusOk"
+  | "statusUnknown";
+
 export type Dict = {
   verdict: Record<VerdictLevel, VerdictText>;
   reasons: Record<VerdictRule, string>;
@@ -25,6 +55,7 @@ export type Dict = {
   scriptNames: Record<string, string>;
   trackerStages: Record<string, TrackerStageText>;
   share: { heading: string; verdict: string; quotes: string; actions: string; footer: string };
+  ui: Record<UiKey, string>;
 };
 
 const EN_STAGES: Record<string, TrackerStageText> = Object.fromEntries(
@@ -106,6 +137,38 @@ const EN: Dict = {
     quotes: "Red flags found in the message",
     actions: "What to do now",
     footer: "Checked with Second Look. This is information, not legal or financial advice.",
+  },
+  ui: {
+    messageLabel: "Message to check",
+    headline: "Got a message that feels off? Let's read it together.",
+    placeholder: "Hi, is this Linda? Sorry, wrong number 😊",
+    checkButton: "Check this message",
+    checking: "Checking…",
+    screenshotButton: "Use a screenshot",
+    screenshotSoon: "coming soon",
+    examplesLabel: "Try an example",
+    exampleWithdrawal: "Fake withdrawal fee",
+    exampleToll: "Fake toll text",
+    exampleBank: "Bank fraud alert",
+    markedHeading: "The message, marked up",
+    notesLabel: "Red-pen notes",
+    trackerHeading: "Where this script goes next",
+    trackerNextPrefix: "Next they'll ask for:",
+    actionsHeading: "What to do now",
+    evidenceHeading: "What we checked",
+    partialNote:
+      "The reading model isn't connected yet, so this result uses the rule checks only.",
+    shareButton: "Send to family",
+    copied: "Copied",
+    footer:
+      "Checked in {seconds} s · read by an open model on Fireworks Ultra-fast · nothing you paste is stored",
+    errorEmpty: "Paste a message first.",
+    errorTooLong: "That message is too long (max 8,000 characters).",
+    errorGeneric: "Something went wrong. Please try again.",
+    noFlags: "No red flags were found in the message text.",
+    statusFlag: "Flag",
+    statusOk: "Checked",
+    statusUnknown: "Couldn't verify",
   },
 };
 
@@ -212,6 +275,36 @@ const ZH: Dict = {
     quotes: "消息中发现的危险信号",
     actions: "现在该怎么做",
     footer: "由 Second Look 检查。以上是信息参考，不是法律或财务建议。",
+  },
+  ui: {
+    messageLabel: "要检查的消息",
+    headline: "收到一条让您觉得不对劲的消息？我们一起看看吧。",
+    placeholder: "你好，请问是琳达吗？不好意思，打错号码了 😊",
+    checkButton: "检查这条消息",
+    checking: "正在检查…",
+    screenshotButton: "使用截图",
+    screenshotSoon: "即将推出",
+    examplesLabel: "试试示例",
+    exampleWithdrawal: "虚假提现手续费",
+    exampleToll: "虚假过路费短信",
+    exampleBank: "银行欺诈警报",
+    markedHeading: "消息原文与批注",
+    notesLabel: "红笔批注",
+    trackerHeading: "这个剧本接下来会怎么走",
+    trackerNextPrefix: "他们接下来通常会要：",
+    actionsHeading: "现在该怎么做",
+    evidenceHeading: "我们核查了什么",
+    partialNote: "阅读模型尚未连接，因此本次结果只使用了规则检查。",
+    shareButton: "发给家人",
+    copied: "已复制",
+    footer: "用时 {seconds} 秒 · 由 Fireworks Ultra-fast 上的开放模型阅读 · 您粘贴的内容不会被保存",
+    errorEmpty: "请先粘贴一条消息。",
+    errorTooLong: "消息太长了（最多 8,000 个字符）。",
+    errorGeneric: "出了点问题，请再试一次。",
+    noFlags: "消息原文中没有发现危险信号。",
+    statusFlag: "可疑",
+    statusOk: "已核查",
+    statusUnknown: "无法核实",
   },
 };
 
@@ -320,6 +413,38 @@ const ES: Dict = {
     quotes: "Señales de alerta encontradas en el mensaje",
     actions: "Qué hacer ahora",
     footer: "Revisado con Second Look. Esta es información, no asesoría legal ni financiera.",
+  },
+  ui: {
+    messageLabel: "Mensaje para revisar",
+    headline: "¿Recibió un mensaje que no le cuadra? Leámoslo juntos.",
+    placeholder: "Hola, ¿hablo con Linda? Perdón, número equivocado 😊",
+    checkButton: "Revisar este mensaje",
+    checking: "Revisando…",
+    screenshotButton: "Usar una captura de pantalla",
+    screenshotSoon: "próximamente",
+    examplesLabel: "Pruebe un ejemplo",
+    exampleWithdrawal: "Falsa comisión de retiro",
+    exampleToll: "Falso mensaje de peaje",
+    exampleBank: "Alerta de fraude bancario",
+    markedHeading: "El mensaje, marcado",
+    notesLabel: "Notas en rojo",
+    trackerHeading: "A dónde va este guion",
+    trackerNextPrefix: "Lo siguiente que pedirán:",
+    actionsHeading: "Qué hacer ahora",
+    evidenceHeading: "Qué revisamos",
+    partialNote:
+      "El modelo de lectura aún no está conectado, así que este resultado usa solo las comprobaciones por reglas.",
+    shareButton: "Enviar a la familia",
+    copied: "Copiado",
+    footer:
+      "Revisado en {seconds} s · leído por un modelo abierto en Fireworks Ultra-fast · nada de lo que escribe se guarda",
+    errorEmpty: "Primero pegue un mensaje.",
+    errorTooLong: "El mensaje es demasiado largo (máximo 8,000 caracteres).",
+    errorGeneric: "Algo salió mal. Inténtelo de nuevo.",
+    noFlags: "No se encontraron señales de alerta en el texto del mensaje.",
+    statusFlag: "Alerta",
+    statusOk: "Verificado",
+    statusUnknown: "No se pudo verificar",
   },
 };
 

@@ -1,0 +1,37 @@
+import { notFound } from "next/navigation";
+import { ResultView } from "../../../components/ResultView.tsx";
+import { PREVIEW_FIXTURES } from "./fixtures.ts";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * Dev-only visual preview: renders each verdict level from fixture results
+ * (including the tracker and a Chinese example). 404 in production.
+ */
+export default function DevPreviewPage() {
+  if (process.env.NODE_ENV === "production") {
+    notFound();
+  }
+  return (
+    <main>
+      <header className="topbar">
+        <span className="wordmark">Second Look</span>
+        <span className="preview-label">/dev/preview</span>
+      </header>
+      <p className="preview-note">
+        Dev-only preview with fixture results. The real page never shows fake model output.
+      </p>
+      {PREVIEW_FIXTURES.map((f) => (
+        <section key={f.key} className="preview-block">
+          <p className="preview-label">{f.label}</p>
+          <ResultView
+            result={f.result}
+            lang={f.lang}
+            messageText={f.messageText}
+            stampKey={1}
+          />
+        </section>
+      ))}
+    </main>
+  );
+}

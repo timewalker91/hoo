@@ -14,4 +14,6 @@ export type EvidenceResult = {
   /** Where the evidence comes from, shown to the user. */
   source: string;
   ms: number;
+  /** For pattern hits: the exact substring matched in the input (used for highlighting). */
+  matched?: string;
 };
