@@ -1,0 +1,16 @@
+[
+  {
+    "name": "VaultPath Trades",
+    "domains": ["vaultpath-invest.example"],
+    "scam_type": "Pig Butchering / Romance Scam",
+    "url": "https://dfpi.ca.gov/crypto-scams/",
+    "captured_on": "2026-12-17"
+  },
+  {
+    "name": "QuickFix Remote Support",
+    "domains": ["quickfix-remote.example"],
+    "scam_type": "Tech Support Scam",
+    "url": "https://dfpi.ca.gov/crypto-scams/",
+    "captured_on": "2026-12-17"
+  }
+]
