@@ -31,7 +31,12 @@ export function verifyQuotes(input: string, red_flags: RedFlag[]): QuoteVerifica
   const dropped: RedFlag[] = [];
   for (const flag of red_flags) {
     const normalizedQuote = normalizeForQuoteMatch(flag.quote);
-    if (normalizedQuote.length > 0 && normalizedInput.includes(normalizedQuote)) {
+    // A quote must be a real, findable phrase: at least 4 characters after
+    // normalization (a 1–2 char "quote" like "$" would match almost anything).
+    if (
+      normalizedQuote.length >= 4 &&
+      normalizedInput.includes(normalizedQuote)
+    ) {
       kept.push(flag);
     } else {
       dropped.push(flag);

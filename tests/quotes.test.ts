@@ -61,4 +61,15 @@ describe("verifyQuotes", () => {
     expect(kept).toHaveLength(0);
     expect(dropped).toHaveLength(1);
   });
+
+  it("drops quotes shorter than 4 characters, even if they appear in the input", () => {
+    const { kept, dropped } = verifyQuotes(input, [flag("$")]);
+    expect(kept).toHaveLength(0);
+    expect(dropped).toHaveLength(1);
+  });
+
+  it("keeps a 4-character quote that appears in the input", () => {
+    const { kept } = verifyQuotes(input, [flag("86,4")]);
+    expect(kept).toHaveLength(1);
+  });
 });
