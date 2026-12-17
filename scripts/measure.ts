@@ -25,11 +25,18 @@ import type { VerdictLevel } from "../src/lib/verdict.ts";
  */
 export const PRICES: { promptPerMillionUSD: number; completionPerMillionUSD: number } | null = null;
 
-export type MeasureItem = { id: string; text: string; label: string };
+export type MeasureItem = {
+  id: string;
+  text: string;
+  label: string;
+  /** Optional dataset field: "reported" | "illustrative" | "template" | "official_sample" ... */
+  example_kind?: string;
+};
 
 export type MeasureRow = {
   id: string;
   label: string;
+  example_kind: string;
   level: VerdictLevel;
   reasons: string[];
   partial: boolean;
@@ -56,6 +63,18 @@ export type MeasureSummary = {
   cost_per_check_usd: number | null;
   misses: string[];
   false_alarms: string[];
+  /** Per example_kind breakdown (e.g. reported-only scam messages). */
+  by_kind: Record<
+    string,
+    {
+      total: number;
+      scams: number;
+      scams_detected: number;
+      scams_high_or_reported: number;
+      legit: number;
+      legit_false_alarms: number;
+    }
+  >;
 };
 
 const DETECTED: VerdictLevel[] = ["reported", "high_risk", "careful"];
@@ -97,6 +116,28 @@ export function summarize(
       : (avgPrompt / 1_000_000) * prices.promptPerMillionUSD +
         (avgCompletion / 1_000_000) * prices.completionPerMillionUSD;
 
+  const by_kind: MeasureSummary["by_kind"] = {};
+  for (const r of rows) {
+    const k = r.example_kind || "unspecified";
+    const bucket = (by_kind[k] ??= {
+      total: 0,
+      scams: 0,
+      scams_detected: 0,
+      scams_high_or_reported: 0,
+      legit: 0,
+      legit_false_alarms: 0,
+    });
+    bucket.total++;
+    if (r.label === "scam") {
+      bucket.scams++;
+      if (DETECTED.includes(r.level)) bucket.scams_detected++;
+      if (HIGH.includes(r.level)) bucket.scams_high_or_reported++;
+    } else if (r.label === "legit") {
+      bucket.legit++;
+      if (r.level !== "no_signs") bucket.legit_false_alarms++;
+    }
+  }
+
   return {
     set: setLabel,
     total: rows.length,
@@ -114,6 +155,7 @@ export function summarize(
     cost_per_check_usd: cost,
     misses: scams.filter((r) => r.level === "no_signs").map((r) => r.id),
     false_alarms: legit.filter((r) => r.level !== "no_signs").map((r) => r.id),
+    by_kind,
   };
 }
 
@@ -146,6 +188,15 @@ export function renderMarkdown(summary: MeasureSummary, model: string, timestamp
     "",
     `- Avg prompt tokens: ${summary.avg_prompt_tokens}, avg completion tokens: ${summary.avg_completion_tokens}`,
     `- Cost per check: ${costLine}`,
+    "",
+    "## By example kind",
+    "",
+    "| example_kind | items | scams | scams detected | scams high_risk+ | legit | legit false alarms |",
+    "| --- | --- | --- | --- | --- | --- | --- |",
+    ...Object.entries(summary.by_kind).map(
+      ([kind, b]) =>
+        `| ${kind} | ${b.total} | ${b.scams} | ${b.scams_detected} | ${b.scams_high_or_reported} | ${b.legit} | ${b.legit_false_alarms} |`,
+    ),
     "",
     "## Misses (scams called no_signs)",
     "",
@@ -186,6 +237,7 @@ export async function runMeasurement(
       return {
         id: item.id,
         label: item.label,
+        example_kind: item.example_kind ?? "unspecified",
         level: "no_signs",
         reasons: [`error:${outcome.status}`],
         partial: true,
@@ -199,6 +251,7 @@ export async function runMeasurement(
     return {
       id: item.id,
       label: item.label,
+      example_kind: item.example_kind ?? "unspecified",
       level: b.verdict.level,
       reasons: b.verdict.reasons.map((r) => r.rule),
       partial: b.verdict.partial,
@@ -220,13 +273,21 @@ export async function runMeasurement(
   return rows;
 }
 
-function parseArgs(argv: string[]): { set?: string; model?: string; concurrency: number } {
-  const out: { set?: string; model?: string; concurrency: number } = { concurrency: 4 };
+function parseArgs(argv: string[]): {
+  set?: string;
+  model?: string;
+  concurrency: number;
+  onlyKind?: string;
+} {
+  const out: { set?: string; model?: string; concurrency: number; onlyKind?: string } = {
+    concurrency: 4,
+  };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--set") out.set = argv[++i];
     else if (a === "--model") out.model = argv[++i];
     else if (a === "--concurrency") out.concurrency = Number(argv[++i]) || 4;
+    else if (a === "--only-kind") out.onlyKind = argv[++i];
   }
   return out;
 }
@@ -235,7 +296,9 @@ async function main() {
   loadEnvLocal();
   const args = parseArgs(process.argv.slice(2));
   if (!args.set) {
-    console.error("Usage: npm run measure -- --set <dataset.json> [--model <id>] [--concurrency 4]");
+    console.error(
+      "Usage: npm run measure -- --set <dataset.json> [--model <id>] [--concurrency 4] [--only-kind <kind>]",
+    );
     process.exit(1);
   }
   const apiKey = process.env.FIREWORKS_API_KEY;
@@ -245,8 +308,17 @@ async function main() {
   }
   const model = args.model || process.env.FIREWORKS_MODEL || DEFAULT_MODEL;
   const setPath = path.resolve(process.cwd(), args.set);
-  const items: MeasureItem[] = JSON.parse(readFileSync(setPath, "utf-8"));
-  const setLabel = path.basename(setPath).replace(/\.json$/i, "");
+  let items: MeasureItem[] = JSON.parse(readFileSync(setPath, "utf-8"));
+  if (args.onlyKind) {
+    items = items.filter((it) => it.example_kind === args.onlyKind);
+    if (items.length === 0) {
+      console.error(`No items with example_kind "${args.onlyKind}" in ${args.set}`);
+      process.exit(1);
+    }
+  }
+  const setLabel =
+    path.basename(setPath).replace(/\.json$/i, "") +
+    (args.onlyKind ? `-only-${args.onlyKind}` : "");
 
   const rows = await runMeasurement(items, {
     client: fireworksClient(apiKey),
@@ -260,7 +332,14 @@ async function main() {
   const outDir = path.resolve(process.cwd(), "results");
   mkdirSync(outDir, { recursive: true });
   const base = path.join(outDir, `measure-${setLabel}-${modelSlug}-${stamp}`);
-  writeFileSync(`${base}.json`, JSON.stringify({ meta: { set: setLabel, model, timestamp, prices: PRICES }, rows, summary }, null, 2));
+  writeFileSync(
+    `${base}.json`,
+    JSON.stringify(
+      { meta: { set: setLabel, model, timestamp, only_kind: args.onlyKind ?? null, prices: PRICES }, rows, summary },
+      null,
+      2,
+    ),
+  );
   writeFileSync(`${base}.md`, renderMarkdown(summary, model, timestamp));
   console.log(renderMarkdown(summary, model, timestamp));
   console.log(`Wrote ${base}.json and ${base}.md`);

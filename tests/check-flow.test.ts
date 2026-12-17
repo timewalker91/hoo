@@ -169,6 +169,31 @@ describe("runCheck", () => {
     expect(outcome.body.verdict.reasons.map((r) => r.rule)).toContain("new_domain_with_scam_type");
   });
 
+  it("returns level reported when the message contains a domain from the real DFPI snapshot", async () => {
+    const harmless: Reading = {
+      scam_type: "none",
+      stage: null,
+      red_flags: [],
+      money_requested: null,
+      payment_method: "none",
+      urls: [],
+      phones: [],
+    };
+    // Uses the real data/dfpi-snapshot.json (no dfpiSnapshot override).
+    const outcome = await runCheck(
+      { text: "Sign up at grokai-network.net today and start trading", lang: "en" },
+      { client: fakeClient(harmless), fetch: registryFetch(), now: () => NOW },
+    );
+    expect(outcome.status).toBe(200);
+    if (outcome.status !== 200) return;
+    expect(outcome.body.verdict.level).toBe("reported");
+    expect(outcome.body.verdict.explanation).toContain("state scam tracker");
+    expect(outcome.body.verdict.reasons.map((r) => r.rule)).toContain("dfpi_match");
+    const dfpiEv = outcome.body.evidence.find((e) => e.check.startsWith("dfpi_tracker:"));
+    expect(dfpiEv?.detail).toContain("Listed in California DFPI's Crypto Scam Tracker (from consumer complaints)");
+    expect(dfpiEv?.source).toMatch(/^https:\/\/dfpi\.ca\.gov\//);
+  });
+
   it("returns no_signs for a harmless message with an old domain", async () => {
     const harmless: Reading = {
       scam_type: "none",

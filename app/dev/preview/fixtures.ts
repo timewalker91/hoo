@@ -119,7 +119,7 @@ export const PREVIEW_FIXTURES: PreviewFixture[] = [
         ev(
           "dfpi_tracker:CoinVault ATM",
           "flag",
-          'Matches California DFPI Crypto Scam Tracker entry "CoinVault ATM" (Crypto ATM Scam)',
+          'Listed in California DFPI\'s Crypto Scam Tracker (from consumer complaints): "CoinVault ATM" (Crypto ATM Scam)',
           "https://dfpi.ca.gov/crypto-scams/",
         ),
         ev(

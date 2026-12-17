@@ -9,8 +9,11 @@ import type { EvidenceResult } from "./types.ts";
  * (https://dfpi.ca.gov/crypto-scams/).
  *
  * The snapshot file is data/dfpi-snapshot.json. Entries are added BY HAND from
- * the official tracker — never invented. Ship it empty until real entries are
- * copied in; an empty snapshot simply produces no results.
+ * the official tracker — never invented.
+ *
+ * Note: the tracker lists consumer complaints that DFPI has not verified, so
+ * matches are worded as "Listed in California DFPI's Crypto Scam Tracker
+ * (from consumer complaints)" — a listing, not a finding of guilt.
  */
 export type DfpiEntry = {
   name: string;
@@ -59,7 +62,7 @@ export function checkDfpi(
     results.push({
       check: `dfpi_tracker:${entry.name}`,
       status: "flag",
-      detail: `Matches California DFPI Crypto Scam Tracker entry "${entry.name}" (${entry.scam_type})`,
+      detail: `Listed in California DFPI's Crypto Scam Tracker (from consumer complaints): "${entry.name}" (${entry.scam_type})`,
       source: entry.url,
       ms: 0,
     });

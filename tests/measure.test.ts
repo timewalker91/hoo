@@ -11,6 +11,7 @@ import { resetRdapBootstrapCache, type FetchLike } from "../src/lib/evidence/dom
 
 function row(over: Partial<MeasureRow> & { id: string; label: string; level: MeasureRow["level"] }): MeasureRow {
   return {
+    example_kind: "reported",
     reasons: [],
     partial: false,
     reading_ms: 500,
@@ -43,6 +44,36 @@ describe("summarize", () => {
     expect(s.legit_high_or_reported).toBe(1);
     expect(s.misses).toEqual(["S4"]);
     expect(s.false_alarms).toEqual(["L2", "L3"]);
+  });
+
+  it("breaks results down by example_kind", () => {
+    const mixed: MeasureRow[] = [
+      row({ id: "S1", label: "scam", example_kind: "reported", level: "high_risk" }),
+      row({ id: "S2", label: "scam", example_kind: "reported", level: "no_signs" }),
+      row({ id: "S3", label: "scam", example_kind: "illustrative", level: "careful" }),
+      row({ id: "L1", label: "legit", example_kind: "official_sample", level: "no_signs" }),
+    ];
+    const s = summarize(mixed, "mixed");
+    expect(s.by_kind.reported).toEqual({
+      total: 2,
+      scams: 2,
+      scams_detected: 1,
+      scams_high_or_reported: 1,
+      legit: 0,
+      legit_false_alarms: 0,
+    });
+    expect(s.by_kind.illustrative.scams_detected).toBe(1);
+    expect(s.by_kind.official_sample).toEqual({
+      total: 1,
+      scams: 0,
+      scams_detected: 0,
+      scams_high_or_reported: 0,
+      legit: 1,
+      legit_false_alarms: 0,
+    });
+    const md = renderMarkdown(s, "model-x", "t");
+    expect(md).toContain("By example kind");
+    expect(md).toContain("| reported | 2 | 2 | 1 | 1 | 0 | 0 |");
   });
 
   it("computes median and p95 total time and median model time", () => {

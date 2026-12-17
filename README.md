@@ -58,7 +58,7 @@ Three rules run through the whole app:
 
 ## Measured results
 
-_To be filled by `npm run measure` on a held-out set of real published messages._
+_To be filled by `npm run measure` on the held-out set (`tests/data/heldout.json`), reported for all items and for the `reported` kind separately (`--only-kind reported`)._
 
 | Metric | Value |
 | --- | --- |
@@ -106,7 +106,8 @@ npm run typecheck
 npm run check -- "Your account shows $86,400. Pay the 10% withdrawal tax of $8,640 to release it."
 
 # Measure on a dataset (writes results/measure-<set>-<model>-<timestamp>.json and .md)
-npm run measure -- --set tests/data/messages.json --concurrency 4
+npm run measure -- --set tests/data/heldout.json --concurrency 4
+npm run measure -- --set tests/data/heldout.json --only-kind reported --concurrency 4
 ```
 
 Without `FIREWORKS_API_KEY`, the app still works in partial mode (rule checks + domain lookups only), `npm run check` prints "Add FIREWORKS_API_KEY to .env.local", and `npm run measure` exits with the same message.
@@ -114,7 +115,8 @@ Without `FIREWORKS_API_KEY`, the app still works in partial mode (rule checks + 
 ## Limitations
 
 - **Development test set is synthetic.** The 60 messages in `tests/data/messages.json` were written for development; they are not real victims' messages.
-- **DFPI snapshot is hand-collected.** `data/dfpi-snapshot.json` ships empty. Entries are added by hand from the California DFPI Crypto Scam Tracker; nothing is invented. Until entries are added, no "Reported scam" verdicts can fire.
+- **The held-out set is small and one-sided.** `tests/data/heldout.json` has 53 published messages collected from IC3, FCC, FTC, CFTC, banks, and USPS pages (verbatim, with source links): 38 scam messages and 15 legitimate ones. Of the scams, only 24 are messages someone actually reported receiving; the rest are agency-written illustrative examples or templates. The legitimate side is only bank fraud-alert samples and USPS texts, so false-alarm results on everyday personal messages (family texts, appointments, 2FA codes) are not covered by it. Scam links and phone numbers were replaced with `[link]`/`[phone]` in the collected examples.
+- **DFPI snapshot is hand-collected and partial.** `data/dfpi-snapshot.json` has 22 of the California DFPI Crypto Scam Tracker's 655 entries, captured on 2026-12-17. Entries are added by hand from the tracker; nothing is invented. A match is shown as "Listed in California DFPI's Crypto Scam Tracker (from consumer complaints)" — the tracker lists consumer complaints that DFPI has not verified, so a match is a listing, not a finding of guilt.
 - **RDAP cannot see everything.** Domain age only checks the registered domain. A brand-new lookalike subdomain of an old domain, or a link shortener, will look old or unknown. "Couldn't check" is never treated as a red flag on its own.
 - **Simplified domain rule.** Registrable domains use a last-two-labels rule, which is wrong for multi-part suffixes like `.co.uk`.
 - **US-centric reporting links.** ic3.gov, reportfraud.ftc.gov, and the AARP helpline are US resources; the Chinese and Spanish versions translate the interface, not the reporting system.

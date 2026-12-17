@@ -257,9 +257,16 @@ describe("pattern detectors", () => {
 });
 
 describe("DFPI snapshot lookup", () => {
-  it("ships with an empty snapshot and loads it", () => {
+  it("loads the real DFPI snapshot (22 hand-collected entries)", () => {
     const snapshot = loadDfpiSnapshot();
     expect(Array.isArray(snapshot)).toBe(true);
+    expect(snapshot.length).toBe(22);
+    for (const e of snapshot) {
+      expect(e.name.length).toBeGreaterThan(0);
+      expect(e.domains.length).toBeGreaterThan(0);
+      expect(e.url).toMatch(/^https:\/\/dfpi\.ca\.gov\//);
+      expect(e.captured_on).toBe("2026-12-17");
+    }
   });
 
   it("flags a domain match with the entry's url as source", () => {

@@ -73,7 +73,7 @@ const EN: Dict = {
   verdict: {
     reported: {
       title: "Reported scam",
-      explanation: "This matches a scam that has already been reported. Do not pay or reply.",
+      explanation: "This matches a site listed in a state scam tracker. Do not pay or reply.",
     },
     high_risk: {
       title: "High risk",
@@ -89,7 +89,7 @@ const EN: Dict = {
     },
   },
   reasons: {
-    dfpi_match: "Matches a company listed on the California DFPI Crypto Scam Tracker.",
+    dfpi_match: "Listed in California DFPI's Crypto Scam Tracker (from consumer complaints).",
     "pattern:gift_card": "The message asks for gift cards.",
     "pattern:crypto_atm_qr": "The message points to a Bitcoin or crypto ATM, or a QR-code deposit.",
     "pattern:wire_transfer": "The message asks for a wire transfer.",
@@ -185,7 +185,7 @@ const ZH: Dict = {
   verdict: {
     reported: {
       title: "已举报的骗局",
-      explanation: "这条消息与已经举报过的骗局相符。不要付款，也不要回复。",
+      explanation: "这与州诈骗追踪名单上的网站相符。不要付款，也不要回复。",
     },
     high_risk: {
       title: "高风险",
@@ -201,7 +201,7 @@ const ZH: Dict = {
     },
   },
   reasons: {
-    dfpi_match: "与加州 DFPI 加密货币诈骗追踪名单上的公司相符。",
+    dfpi_match: "列在加州 DFPI 加密货币诈骗追踪名单上（来自消费者投诉）。",
     "pattern:gift_card": "消息要求用礼品卡付款。",
     "pattern:crypto_atm_qr": "消息让您去比特币或加密货币 ATM，或扫码存款。",
     "pattern:wire_transfer": "消息要求您电汇转账。",
@@ -325,7 +325,7 @@ const ES: Dict = {
   verdict: {
     reported: {
       title: "Estafa reportada",
-      explanation: "Esto coincide con una estafa ya reportada. No pague ni responda.",
+      explanation: "Coincide con un sitio de la lista de estafas de un estado. No pague ni responda.",
     },
     high_risk: {
       title: "Riesgo alto",
@@ -341,7 +341,7 @@ const ES: Dict = {
     },
   },
   reasons: {
-    dfpi_match: "Coincide con una empresa de la lista Crypto Scam Tracker del DFPI de California.",
+    dfpi_match: "Aparece en la lista Crypto Scam Tracker del DFPI de California (según quejas de consumidores).",
     "pattern:gift_card": "El mensaje pide tarjetas de regalo.",
     "pattern:crypto_atm_qr": "El mensaje lo dirige a un cajero de Bitcoin o criptomonedas, o a un depósito con código QR.",
     "pattern:wire_transfer": "El mensaje pide una transferencia bancaria (wire).",
