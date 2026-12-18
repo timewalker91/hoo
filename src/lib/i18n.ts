@@ -66,6 +66,28 @@ export type UiKey =
   | "screenshotIntro"
   | "screenshotApps"
   | "screenshotTip"
+  | "callIntro"
+  | "callWho"
+  | "callWant"
+  | "callHow"
+  | "callPressure"
+  | "callNumber"
+  | "callOther"
+  | "callAtLeastOne"
+  | "callDictationHint"
+  | "callVoicemailHint"
+  | "callerIdFaked"
+  | "callHangUp"
+  | "callLinesHeading"
+  | "sourceCall"
+  | "errorCallEmpty"
+  | "recapHeader"
+  | "recapWho"
+  | "recapWant"
+  | "recapHow"
+  | "recapPressure"
+  | "recapNumber"
+  | "recapOther"
   | "noFlags"
   | "statusFlag"
   | "statusOk"
@@ -225,6 +247,31 @@ const EN: Dict = {
     screenshotApps: "WhatsApp · WeChat · iMessage / Messages · Facebook Messenger · email",
     screenshotTip:
       "Include the sender's name or number at the top if you can. PNG or JPEG, up to 5 MB. We read the words from the picture, then check them; the picture isn't kept.",
+    callIntro:
+      "No recording needed. Answer what you remember; every box is optional, but fill in at least one.",
+    callWho: "1. Who did they say they were?",
+    callWant: "2. What did they want you to do?",
+    callHow:
+      "3. How did they want money or information? (gift cards, wire, crypto or a Bitcoin machine, a code sent to your phone, installing an app, moving money to a \u201csecure\u201d or \u201cprotected\u201d account)",
+    callPressure: "4. Did they tell you to hurry, stay on the line, or keep it secret?",
+    callNumber: "5. What number showed on your phone?",
+    callOther: "6. Anything else they said",
+    callAtLeastOne: "Fill in at least one box.",
+    callDictationHint: "You can tap the microphone on your phone's keyboard and speak instead of typing.",
+    callVoicemailHint:
+      "If they left a voicemail, many phones show a written version. Copy it here, or use the Screenshot option.",
+    callerIdFaked: "Caller ID can be faked. A real bank or government number on your screen proves nothing.",
+    callHangUp: "Hang up and call the number on the back of your card or on the agency's official website.",
+    callLinesHeading: "About phone calls",
+    sourceCall: "Phone call (your own account, from memory)",
+    errorCallEmpty: "Fill in at least one box about the call.",
+    recapHeader: "My own account of a phone call, written from memory (not a recording).",
+    recapWho: "Who they said they were",
+    recapWant: "What they wanted me to do",
+    recapHow: "How they wanted money or information",
+    recapPressure: "Pressure during the call",
+    recapNumber: "Number shown on my phone",
+    recapOther: "Other things they said",
     noFlags: "No red flags were found in the message text.",
     statusFlag: "Flag",
     statusOk: "Checked",
@@ -390,6 +437,29 @@ const ZH: Dict = {
     screenshotIntro: "把消息截个图，然后在这里选择。聊天记录和邮件都可以：",
     screenshotApps: "微信 · WhatsApp · iMessage / 信息 · Facebook Messenger · 电子邮件",
     screenshotTip: "尽量把顶部的发件人名字或号码也截进去。PNG 或 JPEG，最大 5 MB。我们会读出图里的文字再检查；图片不会被保存。",
+    callIntro: "不需要录音。凭记忆填写即可；每一项都可以不填，但至少要填一项。",
+    callWho: "1. 对方说自己是谁？",
+    callWant: "2. 对方要您做什么？",
+    callHow:
+      "3. 对方要您用什么方式给钱或提供信息？（礼品卡、电汇、加密货币或比特币机、发到您手机上的验证码、安装某个应用、把钱转到所谓“安全”或“受保护”的账户）",
+    callPressure: "4. 对方有没有催您快点、让您别挂电话，或者让您保密？",
+    callNumber: "5. 您手机上显示的是什么号码？",
+    callOther: "6. 对方还说了什么",
+    callAtLeastOne: "请至少填写一项。",
+    callDictationHint: "您可以点手机键盘上的麦克风，用说话代替打字。",
+    callVoicemailHint: "如果对方留了语音信箱，很多手机会显示文字版。把它复制到这里，或者用“截图”选项。",
+    callerIdFaked: "来电显示可以伪造。屏幕上显示真的银行或政府号码，什么也证明不了。",
+    callHangUp: "挂断电话，然后拨打您银行卡背面的号码，或政府机构官方网站上的号码。",
+    callLinesHeading: "关于电话",
+    sourceCall: "电话（您凭记忆写下的经过）",
+    errorCallEmpty: "请至少填写一项关于这通电话的内容。",
+    recapHeader: "我凭记忆写下的一通电话的经过（不是录音）。",
+    recapWho: "对方自称",
+    recapWant: "对方要我做的事",
+    recapHow: "对方要的付款或信息方式",
+    recapPressure: "通话中的催促",
+    recapNumber: "我手机上显示的号码",
+    recapOther: "对方说的其他内容",
     noFlags: "消息原文中没有发现危险信号。",
     statusFlag: "可疑",
     statusOk: "已核查",
@@ -566,6 +636,32 @@ const ES: Dict = {
     screenshotApps: "WhatsApp · WeChat · iMessage / Mensajes · Facebook Messenger · correo",
     screenshotTip:
       "Si puede, incluya arriba el nombre o número de quien lo envía. PNG o JPEG, hasta 5 MB. Leemos las palabras de la imagen y luego las revisamos; la imagen no se guarda.",
+    callIntro:
+      "No hace falta grabar. Responda lo que recuerde; cada casilla es opcional, pero llene al menos una.",
+    callWho: "1. ¿Quién dijeron que eran?",
+    callWant: "2. ¿Qué querían que hiciera?",
+    callHow:
+      "3. ¿Cómo querían el dinero o la información? (tarjetas de regalo, transferencia bancaria, cripto o un cajero de Bitcoin, un código enviado a su teléfono, instalar una aplicación, mover dinero a una cuenta \u201cprotegida\u201d o \u201csegura\u201d)",
+    callPressure: "4. ¿Le dijeron que se apurara, que no colgara o que lo mantuviera en secreto?",
+    callNumber: "5. ¿Qué número apareció en su teléfono?",
+    callOther: "6. Cualquier otra cosa que dijeron",
+    callAtLeastOne: "Llene al menos una casilla.",
+    callDictationHint: "Puede tocar el micrófono del teclado de su teléfono y hablar en vez de escribir.",
+    callVoicemailHint:
+      "Si dejaron un mensaje de voz, muchos teléfonos muestran una versión escrita. Cópiela aquí o use la opción de captura de pantalla.",
+    callerIdFaked:
+      "El identificador de llamadas se puede falsificar. Ver en la pantalla el número real de un banco o del gobierno no prueba nada.",
+    callHangUp: "Cuelgue y llame al número que está al reverso de su tarjeta o en el sitio web oficial de la agencia.",
+    callLinesHeading: "Sobre las llamadas",
+    sourceCall: "Llamada (su propio relato, de memoria)",
+    errorCallEmpty: "Llene al menos una casilla sobre la llamada.",
+    recapHeader: "Mi propio relato de una llamada, escrito de memoria (no es una grabación).",
+    recapWho: "Quién dijeron que eran",
+    recapWant: "Qué querían que hiciera",
+    recapHow: "Cómo querían el dinero o la información",
+    recapPressure: "Presión durante la llamada",
+    recapNumber: "Número que apareció en mi teléfono",
+    recapOther: "Otras cosas que dijeron",
     noFlags: "No se encontraron señales de alerta en el texto del mensaje.",
     statusFlag: "Alerta",
     statusOk: "Verificado",

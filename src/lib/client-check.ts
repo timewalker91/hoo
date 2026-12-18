@@ -7,7 +7,7 @@ import type { UiKey } from "./i18n.ts";
  * never be shown for a new input (e.g. a failed screenshot after a text check).
  */
 
-export type InputSource = "text" | "email" | "screenshot";
+export type InputSource = "text" | "email" | "screenshot" | "call";
 
 export type CheckState = {
   loading: boolean;
@@ -73,7 +73,8 @@ type FetchFn = (input: string, init: RequestInit) => Promise<Response>;
 /** POST one check and turn the response into a reducer action. */
 export type CheckPayload =
   | { text: string; mode?: "text" | "email"; link?: string }
-  | { image: string };
+  | { image: string }
+  | { mode: "call"; call: Partial<Record<"who" | "want" | "how" | "pressure" | "number" | "other", string>> };
 
 export async function requestCheck(
   payload: CheckPayload,
@@ -81,7 +82,13 @@ export async function requestCheck(
   fetchFn: FetchFn = fetch,
 ): Promise<CheckOutcomeForUi> {
   const source: InputSource =
-    "image" in payload ? "screenshot" : payload.mode === "email" ? "email" : "text";
+    "image" in payload
+      ? "screenshot"
+      : payload.mode === "call"
+        ? "call"
+        : payload.mode === "email"
+          ? "email"
+          : "text";
   let res: Response;
   try {
     res = await fetchFn("/api/check", {
@@ -95,6 +102,10 @@ export async function requestCheck(
   const data = (await res.json().catch(() => null)) as CheckResponse | null;
   if (!res.ok || !data) return { type: "fail", error: errorKeyFor(res.status, source) };
   const checkedText =
-    source === "screenshot" ? (data.transcribed_text ?? "") : (payload as { text: string }).text;
+    source === "screenshot"
+      ? (data.transcribed_text ?? "")
+      : source === "call"
+        ? (data.assembled_text ?? "")
+        : (payload as { text: string }).text;
   return { type: "success", result: data, checkedText, source };
 }

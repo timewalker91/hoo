@@ -9,6 +9,12 @@ import {
   type CheckPayload,
 } from "../src/lib/client-check.ts";
 import type { UiKey } from "../src/lib/i18n.ts";
+import {
+  CALL_FIELDS,
+  CALL_QUESTION_KEYS,
+  hasAnyCallAnswer,
+  type CallAnswers,
+} from "../src/lib/call.ts";
 import { ResultView } from "./ResultView.tsx";
 
 const MAX_TEXT_LENGTH = 8000;
@@ -31,12 +37,13 @@ const EXAMPLES: Record<"withdrawal" | "toll" | "bank", string> = {
 type Payload = CheckPayload;
 
 /** The ways a message can reach the person. Each feeds the same pipeline. */
-const MODES = ["text", "email", "screenshot"] as const;
+const MODES = ["text", "email", "screenshot", "call"] as const;
 type Mode = (typeof MODES)[number];
 const MODE_LABEL_KEYS: Record<Mode, UiKey> = {
   text: "modeText",
   email: "modeEmail",
   screenshot: "modeScreenshot",
+  call: "modeCall",
 };
 
 export function HomeClient({ hasKey }: { hasKey: boolean }) {
@@ -45,6 +52,7 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
   const [text, setText] = useState("");
   const [emailText, setEmailText] = useState("");
   const [emailLink, setEmailLink] = useState("");
+  const [callAnswers, setCallAnswers] = useState<CallAnswers>({});
   const [check, dispatch] = useReducer(checkReducer, INITIAL_CHECK_STATE);
   const { loading, result, checkedText, source } = check;
   const error = check.error ? getDict(lang).ui[check.error] : null;
@@ -62,6 +70,12 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
   // Each new check clears the previous result first (see checkReducer), so a
   // failed screenshot can never leave an older text result on screen.
   async function postCheck(payload: Payload, langToCheck: Lang) {
+    if ("call" in payload) {
+      if (!hasAnyCallAnswer(payload.call)) {
+        dispatch({ type: "invalid", error: "errorCallEmpty" });
+        return;
+      }
+    }
     if ("text" in payload) {
       const trimmed = payload.text.trim();
       if (!trimmed) {
@@ -294,6 +308,51 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
             </div>
           )}
         </div>
+      )}
+
+      {mode === "call" && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void postCheck({ mode: "call", call: callAnswers }, lang);
+          }}
+        >
+          <p className="field-hint">{ui.callIntro}</p>
+          <div className="call-fields">
+            {CALL_FIELDS.map((f) => (
+              <div className="call-field" key={f}>
+                <label htmlFor={`call-${f}`} className="field-label">
+                  {ui[CALL_QUESTION_KEYS[f]]}
+                </label>
+                {f === "number" ? (
+                  <input
+                    id={`call-${f}`}
+                    type="tel"
+                    inputMode="tel"
+                    className="text-input"
+                    value={callAnswers[f] ?? ""}
+                    onChange={(e) => setCallAnswers((a) => ({ ...a, [f]: e.target.value }))}
+                  />
+                ) : (
+                  <textarea
+                    id={`call-${f}`}
+                    className="call-textarea"
+                    rows={f === "other" ? 4 : 2}
+                    value={callAnswers[f] ?? ""}
+                    onChange={(e) => setCallAnswers((a) => ({ ...a, [f]: e.target.value }))}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+          <p className="field-hint">{ui.callDictationHint}</p>
+          <p className="field-hint">{ui.callVoicemailHint}</p>
+          <div className="form-row">
+            <button type="submit" className="btn btn-primary" disabled={loading}>
+              {loading ? ui.checking : ui.checkButton}
+            </button>
+          </div>
+        </form>
       )}
 
       {error && (

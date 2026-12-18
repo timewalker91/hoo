@@ -89,7 +89,9 @@ export function ResultView({
             ? ui.sourceScreenshot
             : source === "email"
               ? ui.sourceEmail
-              : ui.sourceText}
+              : source === "call"
+                ? ui.sourceCall
+                : ui.sourceText}
         </p>
       )}
       {result.email?.from_domain && (

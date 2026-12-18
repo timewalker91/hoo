@@ -57,7 +57,7 @@ export const DETECTORS: Detector[] = [
   {
     rule: "crypto_atm_qr",
     pattern:
-      /\b(?:bitcoin|btc|crypto|coin)\s*atm\b|\bqr\s*code\b[^.!?]{0,40}\b(?:deposit|atm|wallet|payment)\b|\b(?:scan|deposit)\b[^.!?]{0,40}\bqr\s*code\b/gi,
+      /\b(?:bitcoin|btc|crypto|coin)\s*(?:atm|machine|kiosk)s?\b|\bqr\s*code\b[^.!?]{0,40}\b(?:deposit|atm|wallet|payment)\b|\b(?:scan|deposit)\b[^.!?]{0,40}\bqr\s*code\b/gi,
     why: "Bitcoin/crypto ATM or QR-code deposits send cash to a scammer and it can't be reversed.",
     exempt: negatedNear,
   },
@@ -83,7 +83,7 @@ export const DETECTORS: Detector[] = [
   {
     rule: "dont_tell_others",
     pattern:
-      /\b(?:don'?t|do\s+not|never)\s+tell\s+(?:your\s+|the\s+|my\s+)?(?:bank|family|mom|mum|dad|anyone|anybody|wife|husband|children|kids|son|daughter|parents|police)\b/gi,
+      /\b(?:don'?t|do\s+not|never|not(?:\s+to)?)\s+tell\s+(?:your\s+|the\s+|my\s+)?(?:bank|family|mom|mum|dad|anyone|anybody|wife|husband|children|kids|son|daughter|parents|police)\b/gi,
     why: "Asking you to keep it secret from your bank or family is a way to stop someone catching the scam.",
   },
   {

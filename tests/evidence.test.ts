@@ -242,6 +242,14 @@ describe("pattern detectors", () => {
     expect(hits.map((h) => h.check)).toContain("pattern:tight_deadline");
   });
 
+  it("recognizes how people retell a call: 'Bitcoin machine', 'told me not to tell'", () => {
+    const rules = (t: string) => detectPatterns(t).map((h) => h.check);
+    expect(rules("put the cash in a Bitcoin machine at the gas station")).toContain("pattern:crypto_atm_qr");
+    expect(rules("go to a crypto kiosk")).toContain("pattern:crypto_atm_qr");
+    expect(rules("told me not to tell my son")).toContain("pattern:dont_tell_others");
+    expect(rules("said not to tell anyone")).toContain("pattern:dont_tell_others");
+  });
+
   it("pay_or_login_ask matches asks to pay or give login details, not money mentions", () => {
     const hit = (t: string) => detectPatterns(t).some((h) => h.check === "pattern:pay_or_login_ask");
     expect(hit("Pay the $6.85 balance now at the link.")).toBe(true);

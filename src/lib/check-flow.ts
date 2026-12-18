@@ -10,6 +10,14 @@ import { CORROBORATING_PATTERNS, decide, type Verdict, type VerdictRule } from "
 import { getTracker } from "./scripts.ts";
 import { actionsFor, getDict, reasonText, verdictText, type Lang, LANGS } from "./i18n.ts";
 import { emailChecks, parseEmail } from "./email.ts";
+import {
+  assembleCallRecap,
+  CALL_FIELDS,
+  callFixedLines,
+  hasAnyCallAnswer,
+  MAX_CALL_FIELD_LENGTH,
+  type CallAnswers,
+} from "./call.ts";
 
 /**
  * The full check pipeline, kept out of the route file so it can be unit-tested
@@ -19,7 +27,7 @@ import { emailChecks, parseEmail } from "./email.ts";
 export const MAX_TEXT_LENGTH = 8000;
 
 /** Text-based input modes the API accepts (screenshots send `image`). */
-export const INPUT_MODES = ["text", "email"] as const;
+export const INPUT_MODES = ["text", "email", "call"] as const;
 export type InputMode = (typeof INPUT_MODES)[number];
 
 export type EmailSummary = {
@@ -46,10 +54,22 @@ export const CheckRequestSchema = z
     mode: z.enum(INPUT_MODES).optional().default("text"),
     /** Email mode only: an optional link copied out of the email. */
     link: z.string().trim().max(2000, "Link is too long").optional(),
+    /** Call mode only: the guided recap answers (each optional, at least one). */
+    call: z
+      .object(
+        Object.fromEntries(
+          CALL_FIELDS.map((f) => [f, z.string().max(MAX_CALL_FIELD_LENGTH).optional()]),
+        ) as Record<(typeof CALL_FIELDS)[number], z.ZodOptional<z.ZodString>>,
+      )
+      .optional(),
   })
-  .refine((d) => Boolean(d.text) || Boolean(d.image), {
-    message: "Send text or an image",
-  });
+  .refine(
+    (d) =>
+      Boolean(d.text) ||
+      Boolean(d.image) ||
+      (d.mode === "call" && d.call !== undefined && hasAnyCallAnswer(d.call)),
+    { message: "Send text, an image, or at least one answer about the call" },
+  );
 
 export type CheckDeps = {
   /** Text-reading model client (injectable for tests). */
@@ -86,6 +106,8 @@ export type CheckResponse = {
   mode: InputMode;
   /** Email mode: what we parsed out of the headers and body. */
   email?: EmailSummary;
+  /** Call mode: the combined recap text that was checked. */
+  assembled_text?: string;
   /** Models that actually answered (the API's "model" field), via Fireworks Nexus. */
   models: { reading: string | null; vision?: string | null };
   /** Measured cost of the model calls in USD (usage.cost), null if not reported. */
@@ -187,6 +209,20 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
         body: { error: `Transcribed message is too long (max ${MAX_TEXT_LENGTH} characters)` },
       };
     }
+  }
+
+  // 0a. Call recap: combine the answers into one text, labelled as the
+  //     person's own account; quotes are verified against this text.
+  let assembledText: string | undefined;
+  if (mode === "call" && !parsed.data.image && parsed.data.call && hasAnyCallAnswer(parsed.data.call)) {
+    assembledText = assembleCallRecap(parsed.data.call as CallAnswers, lang);
+    if (assembledText.length > MAX_TEXT_LENGTH) {
+      return {
+        status: 400,
+        body: { error: `Call recap is too long (max ${MAX_TEXT_LENGTH} characters)` },
+      };
+    }
+    text = assembledText;
   }
 
   // 0b. Email: parse headers; a link copied out of the email joins the text
@@ -293,10 +329,15 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
       dropped_quotes: dropped.length,
       evidence: shownEvidence,
       tracker,
-      actions: actionsFor(lang, verdict.level),
+      // Phone calls: the two fixed caller-ID lines come first, on every result.
+      actions: [
+        ...(mode === "call" ? callFixedLines(lang) : []),
+        ...actionsFor(lang, verdict.level),
+      ],
       lang,
       mode,
       ...(email ? { email } : {}),
+      ...(assembledText !== undefined ? { assembled_text: assembledText } : {}),
       models: {
         reading: readResult.ok ? (readResult.model ?? null) : null,
         ...(visionModel !== undefined ? { vision: visionModel } : {}),

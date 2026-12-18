@@ -143,3 +143,15 @@ describe("requestCheck: email", () => {
     expect(JSON.parse(sent)).toMatchObject({ mode: "email", link: "https://x.example", lang: "en" });
   });
 });
+
+describe("requestCheck: phone call", () => {
+  it("labels a call result and shows the combined recap text", async () => {
+    const fetchFn = fakeFetch(200, { ...TEXT_RESULT, assembled_text: "My own account of a phone call…" });
+    const out = await requestCheck({ mode: "call", call: { who: "IRS" } }, "en", fetchFn);
+    expect(out.type).toBe("success");
+    if (out.type === "success") {
+      expect(out.source).toBe("call");
+      expect(out.checkedText).toBe("My own account of a phone call…");
+    }
+  });
+});
