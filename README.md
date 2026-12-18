@@ -22,7 +22,8 @@ All four feed the same pipeline and the same verdict rules. The result page show
 - **A verdict stamp** — Reported scam, High risk, Be careful, or No scam signs found — pressed on like an ink stamp.
 - **The message, marked up** — the original text on a ruled sheet, with each red flag highlighted and linked to a red-pen note explaining why.
 - **Where this script goes next** — the stages of the typical scam script, the current stage circled, and what scammers usually ask for next.
-- **What to do now** — fixed, numbered steps (stop paying, call your bank using the number on your card, report at ic3.gov and reportfraud.ftc.gov, free help from the AARP Fraud Watch Network Helpline at 877-908-3360).
+- **What to do now** — fixed, numbered steps, tailored to who the message claims to be: a government or Medicare caller gets "contact the agency at the number on your card, letter or its official .gov site" (not "call your bank"); bank messages get the number on the back of your card; tech support gets "don't call pop-up numbers, shut the computer down if someone has remote access"; romance and investment scams get "stop sending money, talk to someone you trust". Every high-risk result also has the report links (ic3.gov, reportfraud.ftc.gov) and free help from the AARP Fraud Watch Network Helpline (877-908-3360).
+- **Already paid or shared something?** — a collapsed section with steps by method (gift card, wire or bank transfer, crypto or a Bitcoin machine, a password or code, access to your computer), paraphrased from the FTC's "What To Do if You Were Scammed" and linked to it.
 - **What we checked** — each evidence item with its source, and the time taken.
 
 Available in **English, 中文 (Simplified Chinese), and Español**.
@@ -180,7 +181,7 @@ Most scam texts arrive on a phone, so the page is built phone-first: it works fr
 - **Simplified domain rule.** Registrable domains use a last-two-labels rule, which is wrong for multi-part suffixes like `.co.uk`.
 - **US-centric reporting links.** ic3.gov, reportfraud.ftc.gov, and the AARP helpline are US resources; the Chinese and Spanish versions translate the interface, not the reporting system.
 - **Email, screenshot and call modes are not measured.** The held-out numbers are for pasted text only. Email checks see only what is pasted: a display name and address copied from a phone may not include Reply-To or the real headers. A call recap is the person's memory of the call, so it can only be as accurate as that memory.
-- **Pattern checks are English-first.** The page, the model's notes and the call-recap labels are in English, Chinese and Spanish, but the code-checked patterns were written for English text, so a Chinese or Spanish message leans more on the model reading. _(Being addressed: zh/es patterns.)_
+- **Chinese and Spanish patterns are newer and thinner.** Every code-checked pattern now has Chinese and Spanish forms (礼品卡, 比特币ATM, 验证码, 安全账户, 公安/大使馆 claims; tarjetas de regalo, cajero de bitcoin, código, cuenta segura, policía…), each with tests and the same negation guard, but they were written from general knowledge and have not been measured on real Chinese or Spanish messages.
 - **"Speak instead" depends on the browser.** The button appears only where the browser has speech recognition (Chrome, Edge, Safari). The browser turns speech into text, on Chrome through Google and on Safari through Apple; Second Look receives only the text, never audio. There is no audio upload and no call recording.
 - **Not legal or financial advice.** The app presents information, not legal or financial advice.
 

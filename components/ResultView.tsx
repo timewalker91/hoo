@@ -10,6 +10,7 @@ import { formatSeconds } from "../src/lib/format.ts";
 import { Stamp } from "./Stamp.tsx";
 import { MarkedMessage, type MarkNote } from "./MarkedMessage.tsx";
 import { ScriptTracker } from "./ScriptTracker.tsx";
+import { PaidHelpPanel } from "./PaidHelpPanel.tsx";
 import { ActionText } from "./ActionText.tsx";
 
 function statusLabel(lang: Lang, status: "flag" | "ok" | "unknown"): string {
@@ -172,6 +173,7 @@ export function ResultView({
             </li>
           ))}
         </ol>
+        {result.verdict.level !== "no_signs" && <PaidHelpPanel lang={lang} />}
       </section>
 
       {/* f. What we checked */}

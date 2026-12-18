@@ -1,3 +1,4 @@
+import { CORROBORATING_PATTERNS } from "../src/lib/verdict.ts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -154,9 +155,10 @@ describe("checkDomainAge (RDAP via IANA bootstrap, fake fetch)", () => {
 describe("pattern detectors", () => {
   const hitsFor = (text: string) => detectPatterns(text).map((h) => h.check);
 
-  it("has the 10 deterministic detectors", () => {
+  it("has the 11 deterministic detectors", () => {
     expect(DETECTORS.map((d) => d.rule).sort()).toEqual(
       [
+        "authority_claim",
         "code_request",
         "pay_or_login_ask",
         "crypto_atm_qr",
@@ -267,10 +269,14 @@ describe("pattern detectors", () => {
     expect(hit("We will never ask you to send money or confirm your password.")).toBe(false);
   });
 
-  it("produces no flags on any of the 30 legitimate messages", () => {
+  it("produces no verdict-raising flags on any of the 30 legitimate messages", () => {
+    // Corroborating-only rules (pay/login ask, authority claim) never raise a
+    // verdict on their own, so they are allowed to match ordinary messages.
+    const corroborating = new Set(CORROBORATING_PATTERNS.map((p) => `pattern:${p}`));
     const falseAlarms = messages
       .filter((m) => m.label === "legit")
-      .flatMap((m) => detectPatterns(m.text).map((h) => `${m.id}:${h.check}`));
+      .flatMap((m) => detectPatterns(m.text).map((h) => `${m.id}:${h.check}`))
+      .filter((k) => !corroborating.has(k.slice(k.indexOf(":") + 1)));
     expect(falseAlarms).toEqual([]);
   });
 

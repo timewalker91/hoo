@@ -1,6 +1,6 @@
 import type { CheckResponse } from "../../../src/lib/check-flow.ts";
+import { buildActions } from "../../../src/lib/actions.ts";
 import {
-  actionsFor,
   getDict,
   reasonText,
   verdictText,
@@ -72,7 +72,7 @@ function makeResult(
     dropped_quotes: 0,
     evidence,
     tracker,
-    actions: actionsFor(lang, verdict.level),
+    actions: buildActions({ lang, level: verdict.level, scamType: reading.scam_type, text: "", isCall: false }),
     lang,
     mode: "text",
     models: { reading: opts.partial ? null : "deepseek-v4p1-flash-1214-ultrafast" },

@@ -33,7 +33,7 @@ export const SOFT_PATTERNS = ["dont_tell_others", "tight_deadline"] as const;
  * Pattern hits that never change the verdict on their own, but turn two or
  * more verified model red flags into "high risk".
  */
-export const CORROBORATING_PATTERNS = ["pay_or_login_ask"] as const;
+export const CORROBORATING_PATTERNS = ["pay_or_login_ask", "authority_claim"] as const;
 
 export const VERDICT_RULES = [
   "dfpi_match",
@@ -47,6 +47,8 @@ export const VERDICT_RULES = [
   "pattern:dont_tell_others",
   "pattern:tight_deadline",
   "pattern:pay_or_login_ask",
+  "pattern:authority_claim",
+  "authority_with_ask",
   "flags_with_ask",
   "two_or_more_red_flags",
   "new_domain_with_scam_type",
@@ -122,10 +124,8 @@ export function decide(
     const p = patternRuleOf(e);
     return p !== null && (SOFT_PATTERNS as readonly string[]).includes(p);
   });
-  const asks = evidence.filter((e) => {
-    const p = patternRuleOf(e);
-    return p !== null && (CORROBORATING_PATTERNS as readonly string[]).includes(p);
-  });
+  const asks = evidence.filter((e) => patternRuleOf(e) === "pay_or_login_ask");
+  const authority = evidence.filter((e) => patternRuleOf(e) === "authority_claim");
   const newDomains = evidence.filter(isNewDomainFlag);
   const emailFlags = evidence.filter(isEmailFlag);
 
@@ -147,6 +147,21 @@ export function decide(
     }
     if (hasScamType && newDomains.length > 0) {
       add("new_domain_with_scam_type", newDomains[0].detail);
+    }
+    for (const e of emailFlags) add(e.check as VerdictRule, e.detail);
+    return { level: "high_risk", reasons, partial };
+  }
+  // Police, embassies and immigration never ask for money or login details
+  // by phone or text: both parts are checked in code.
+  if (authority.length > 0 && asks.length > 0) {
+    add(
+      "authority_with_ask",
+      `Claims "${authority[0].matched ?? ""}" and asks: "${asks[0].matched ?? ""}"`,
+    );
+    add("pattern:authority_claim", authority[0].detail);
+    for (const e of asks) add("pattern:pay_or_login_ask", e.detail);
+    if (hasScamType && verifiedFlags >= 2) {
+      add("two_or_more_red_flags", `${verifiedFlags} verified red flags`);
     }
     for (const e of emailFlags) add(e.check as VerdictRule, e.detail);
     return { level: "high_risk", reasons, partial };

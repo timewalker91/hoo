@@ -24,6 +24,11 @@
   --ink-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.1 1.55'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* rem = the 20px base, so "0.9rem" really is 18px (the floor for body text). */
+html {
+  font-size: var(--base-size);
+}
+
 /* Font tokens are set on <body> where next/font defines --font-body,
    --font-mono and --font-stamp. */
 body {
@@ -232,7 +237,7 @@ a {
 
 .soon-tag {
   font-weight: 400;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
 }
 
 .chips {
@@ -468,7 +473,7 @@ mark.hl {
   align-items: center;
   justify-content: center;
   font-family: var(--type-mono);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-weight: 600;
   margin-top: 1px;
 }
@@ -618,7 +623,7 @@ mark.hl {
 }
 
 .ev-status {
-  font-size: 0.72rem;
+  font-size: 0.9rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -645,7 +650,7 @@ mark.hl {
 .ev-source {
   grid-column: 2;
   font-family: var(--type-mono);
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   color: var(--slate);
   overflow-wrap: anywhere;
 }
@@ -667,7 +672,7 @@ mark.hl {
 /* g. Quiet footer line */
 .result-footer {
   margin: 18px 0 0;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   color: var(--slate);
 }
 
@@ -713,7 +718,7 @@ mark.hl {
 .result-source {
   margin: 0 0 12px;
   font-family: var(--type-mono);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--slate);
 }
 .result-source-label {
@@ -818,7 +823,7 @@ mark.hl {
 .sent-from-address {
   margin: 4px 0 0;
   font-family: var(--type-mono);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--slate);
   overflow-wrap: anywhere;
 }
@@ -887,7 +892,7 @@ mark.hl {
 }
 .mic-privacy {
   margin-top: 8px;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
 }
 @media (prefers-reduced-motion: no-preference) {
   .mic-btn[aria-pressed="true"] .mic-dot {
@@ -999,4 +1004,92 @@ body {
   .listen-consent-line {
     font-size: 1.35rem;
   }
+}
+
+/* ---- 7h readability floor: body-level text at least 18px ---- */
+.field-hint,
+.chips-label,
+.chip,
+.lang-switch button,
+.tracker-name,
+.stage,
+.note,
+.notes-empty,
+.paid-help,
+.install-hint,
+.mic-live,
+.mic-error,
+.field-label--small {
+  font-size: max(0.9rem, 18px);
+}
+
+/* "Already paid or shared something?" */
+.paid-help {
+  margin-top: 16px;
+  border: 2px solid var(--rule);
+  background: var(--sheet);
+  padding: 4px 16px;
+}
+.paid-help-summary {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.paid-help-summary:focus-visible,
+.paid-method summary:focus-visible {
+  outline: var(--focus-width) solid var(--ink);
+  outline-offset: 2px;
+}
+.paid-help-intro {
+  margin: 4px 0 8px;
+}
+.paid-method {
+  border-top: 1px solid var(--rule);
+}
+.paid-method summary {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+.paid-steps {
+  margin: 0 0 12px;
+  padding-left: 1.3em;
+}
+.paid-steps li {
+  margin: 0 0 6px;
+}
+.paid-help-report {
+  margin: 12px 0 4px;
+  font-weight: 600;
+}
+.paid-help-source {
+  margin: 0 0 12px;
+  color: var(--slate);
+}
+.paid-help-summary,
+.paid-method summary {
+  list-style: none;
+  gap: 10px;
+}
+.paid-help-summary::-webkit-details-marker,
+.paid-method summary::-webkit-details-marker {
+  display: none;
+}
+.paid-help-summary::before,
+.paid-method summary::before {
+  content: "+";
+  flex: none;
+  width: 1.1em;
+  font-weight: 800;
+  color: var(--redpen);
+  text-align: center;
+}
+details[open] > .paid-help-summary::before,
+details[open] > summary.paid-method-summary::before,
+.paid-method[open] > summary::before {
+  content: "\2212";
 }

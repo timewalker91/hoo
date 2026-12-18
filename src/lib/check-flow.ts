@@ -8,13 +8,13 @@ import { checkDomains, collectDomains, type FetchLike } from "./evidence/domain.
 import type { DfpiEntry } from "./evidence/dfpi.ts";
 import { CORROBORATING_PATTERNS, decide, type Verdict, type VerdictRule } from "./verdict.ts";
 import { getTracker } from "./scripts.ts";
-import { actionsFor, getDict, reasonText, verdictText, type Lang, LANGS } from "./i18n.ts";
+import { getDict, reasonText, verdictText, type Lang, LANGS } from "./i18n.ts";
 import { emailChecks, parseEmail } from "./email.ts";
+import { buildActions } from "./actions.ts";
 import { LIVE_TRANSCRIPT_MAX } from "./live-listen.ts";
 import {
   assembleCallRecap,
   CALL_FIELDS,
-  callFixedLines,
   hasAnyCallAnswer,
   MAX_CALL_FIELD_LENGTH,
   type CallAnswers,
@@ -297,7 +297,9 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
   // Corroborating-only hits (asks to pay / give login details) are shown only
   // when they actually raised the verdict; otherwise "send me $20 for pizza"
   // would get a red-pen note on a "no scam signs" result.
-  const usedAsk = verdict.reasons.some((r) => r.rule === "flags_with_ask");
+  const usedAsk = verdict.reasons.some(
+    (r) => r.rule === "flags_with_ask" || r.rule === "authority_with_ask",
+  );
   const shownEvidence = evidence.filter(
     (e) => usedAsk || !CORROBORATING_PATTERNS.some((p) => e.check === `pattern:${p}`),
   );
@@ -344,11 +346,15 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
       dropped_quotes: dropped.length,
       evidence: shownEvidence,
       tracker,
-      // Phone calls: the two fixed caller-ID lines come first, on every result.
-      actions: [
-        ...(mode === "call" || mode === "call_transcript" ? callFixedLines(lang) : []),
-        ...actionsFor(lang, verdict.level),
-      ],
+      // Tailored to who the message claims to be; phone calls start with the
+      // two fixed caller-ID lines (see actions.ts).
+      actions: buildActions({
+        lang,
+        level: verdict.level,
+        scamType: reading.scam_type,
+        text,
+        isCall: mode === "call" || mode === "call_transcript",
+      }),
       lang,
       mode,
       ...(email ? { email } : {}),

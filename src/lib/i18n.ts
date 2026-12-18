@@ -112,6 +112,14 @@ export type UiKey =
   | "recapLiveHeader"
   | "errorHeic"
   | "installHint"
+  | "actGovernment"
+  | "actBank"
+  | "actTechPopups"
+  | "actTechShutdown"
+  | "actStopSending"
+  | "actTalkTrusted"
+  | "actNoMoneyStrangers"
+  | "actContactTrusted"
   | "live_gift_card"
   | "live_crypto_atm_qr"
   | "live_wire_transfer"
@@ -184,6 +192,9 @@ const EN: Dict = {
     "email:free_mail_claims_org":
       "It claims to be a company, bank or agency but was sent from a free personal email account.",
     "pattern:pay_or_login_ask": "Asks you to pay or send money, or to give login or card details.",
+    "pattern:authority_claim": "Claims to be the police, an embassy or immigration.",
+    authority_with_ask:
+      "It claims to be the police, an embassy or immigration and asks for money or login details. They never do that by phone or text.",
     new_domain_with_scam_type:
       "A website in the message was registered in the last 90 days, and the message shows scam signs.",
     model_claim_only: "The message shows possible scam signs, but there is no strong proof yet.",
@@ -331,6 +342,15 @@ const EN: Dict = {
     callLiveCaptions:
       "Your phone may already turn calls into text: iPhone Live Captions or call-recording transcripts, Android Live Caption. Copy it or take a screenshot and bring it here.",
     sourceLiveCall: "Phone call (written down live by your browser)",
+    actGovernment:
+      "Contact the agency yourself, using the number on your card or letter or on its official .gov website.",
+    actBank: "Call your bank using the number on the back of your card.",
+    actTechPopups: "Don't call numbers that appear in pop-ups or messages. Close the window.",
+    actTechShutdown: "If someone has remote access to your computer, shut it down now.",
+    actStopSending: "Stop sending money, even if they say it's the last payment.",
+    actTalkTrusted: "Talk to someone you trust before you do anything else.",
+    actNoMoneyStrangers: "Don't send money to someone you've only met online or by text.",
+    actContactTrusted: "Contact the company yourself using a number you already trust.",
     errorHeic:
       "That's an iPhone camera photo (HEIC), which we can't read. Take a screenshot of the message instead (press the side button and volume up together); screenshots are PNG.",
     installHint:
@@ -389,6 +409,8 @@ const ZH: Dict = {
     "email:reply_to_mismatch": "回复会发到另一个域名，而不是发件的那个域名。",
     "email:free_mail_claims_org": "自称是公司、银行或政府机构，却是用免费的个人邮箱发出的。",
     "pattern:pay_or_login_ask": "要求您付款或汇钱，或提供登录或银行卡信息。",
+    "pattern:authority_claim": "自称是公安、大使馆或移民局。",
+    authority_with_ask: "自称是公安、大使馆或移民局，并且要钱或要登录信息。这些机构从不通过电话或短信这样要求。",
     new_domain_with_scam_type: "消息中的网站在最近 90 天内注册，而且消息有诈骗迹象。",
     model_claim_only: "消息显示出可能的诈骗迹象，但还没有强有力的证据。",
     new_domain_only: "消息中的网站在最近 90 天内注册。",
@@ -557,6 +579,14 @@ const ZH: Dict = {
     callLiveCaptions:
       "您的手机可能已经能把通话转成文字：iPhone 的“实时字幕”或通话录音的文字记录，安卓的“实时字幕”。把文字复制过来，或者截图后带到这里。",
     sourceLiveCall: "电话（由浏览器实时记下）",
+    actGovernment: "自己联系该机构，用您卡上、信件上或其官方 .gov 网站上的号码。",
+    actBank: "拨打您银行卡背面的电话号码，联系您的银行。",
+    actTechPopups: "不要拨打弹窗或消息里出现的号码。关掉那个窗口。",
+    actTechShutdown: "如果有人能远程控制您的电脑，现在就关机。",
+    actStopSending: "停止汇钱，即使对方说这是最后一笔。",
+    actTalkTrusted: "在做任何事之前，先跟您信任的人谈一谈。",
+    actNoMoneyStrangers: "不要给只在网上或短信里认识的人汇钱。",
+    actContactTrusted: "自己用一个您本来就信得过的号码联系这家公司。",
     errorHeic: "这是 iPhone 相机拍的照片（HEIC 格式），我们读不了。请改为给消息截图（同时按侧边按钮和音量加键）；截图是 PNG 格式。",
     installHint: "把 Second Look 放到主屏幕上，一点就开：在浏览器菜单里选“添加到主屏幕”（iPhone 在“分享”按钮里）或“安装应用”。",
     recapLiveHeader: "一通电话的实时文字记录，由另一台设备上的浏览器记下（语音识别，可能有错）。",
@@ -616,6 +646,9 @@ const ES: Dict = {
     "email:free_mail_claims_org":
       "Dice ser una empresa, banco o agencia, pero se envió desde una cuenta de correo personal gratuita.",
     "pattern:pay_or_login_ask": "Le pide pagar o enviar dinero, o dar datos de acceso o de su tarjeta.",
+    "pattern:authority_claim": "Dice ser la policía, una embajada o inmigración.",
+    authority_with_ask:
+      "Dice ser la policía, una embajada o inmigración y pide dinero o datos de acceso. Nunca lo hacen por teléfono o mensaje.",
     new_domain_with_scam_type:
       "Un sitio web del mensaje se registró en los últimos 90 días y el mensaje muestra señales de estafa.",
     model_claim_only: "El mensaje muestra posibles señales de estafa, pero aún no hay prueba fuerte.",
@@ -797,6 +830,15 @@ const ES: Dict = {
     callLiveCaptions:
       "Puede que su teléfono ya convierta las llamadas en texto: Subtítulos en vivo o transcripciones de grabación en iPhone, Subtítulos instantáneos en Android. Cópielo o haga una captura y tráigalo aquí.",
     sourceLiveCall: "Llamada (escrita en vivo por su navegador)",
+    actGovernment:
+      "Comuníquese usted mismo con la agencia, al número de su tarjeta o carta, o al de su sitio web oficial .gov.",
+    actBank: "Llame a su banco al número que está al reverso de su tarjeta.",
+    actTechPopups: "No llame a números que aparecen en ventanas emergentes o mensajes. Cierre la ventana.",
+    actTechShutdown: "Si alguien tiene acceso remoto a su computadora, apáguela ahora.",
+    actStopSending: "Deje de enviar dinero, aunque le digan que es el último pago.",
+    actTalkTrusted: "Hable con alguien de su confianza antes de hacer cualquier otra cosa.",
+    actNoMoneyStrangers: "No envíe dinero a alguien que solo conoce por internet o por mensajes.",
+    actContactTrusted: "Comuníquese usted mismo con la empresa, a un número en el que ya confía.",
     errorHeic:
       "Esa es una foto de la cámara del iPhone (HEIC), que no podemos leer. Mejor haga una captura de pantalla del mensaje (botón lateral y subir volumen a la vez); las capturas son PNG.",
     installHint:
