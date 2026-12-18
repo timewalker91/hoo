@@ -118,7 +118,28 @@ Because the failure analysis used v1, v1 is no longer a clean test, and we did n
 
 ### 3. Held-out v2, after the fix
 
-_Pending: a fresh held-out set (new published alerts and scam texts, no overlap with v1), measured once after the change._
+A fresh held-out set (`tests/data/heldout-v2.json`): 50 published messages, 26 scam (17 reported, 7 illustrative, 2 template) and 24 legitimate (16 official samples, 8 templates), from organizations not in v1 (credit unions and banks, Microsoft, the National Weather Service, USGS ShakeAlert, three counties, the VA, Alaska courts, a pharmacy chain, PG&E), each with a source link and no overlap with v1 or the development set. It was collected after the fix and measured **once**, on 2026-12-18, after all verdict-logic changes were done (Chinese/Spanish patterns, tailored actions). Nothing was changed because of these numbers. Requested model `auto`; cost is the API's `usage.cost`.
+
+| Metric | All v2 items | Reported scam messages only |
+| --- | --- | --- |
+| Items | 50 (26 scam, 24 legit) | 17 (all scam) |
+| Scams flagged (reported / high risk / be careful) | 17 / 26 | 15 / 17 |
+| Scams at high risk or reported | **1 / 26** | **1 / 17** |
+| Legit messages flagged | **1 / 24** (be careful, from the model's claim alone) | — |
+| Legit messages at high risk or reported | **0 / 24** | — |
+| Total time per check, median / p90 | 0.99 s / 1.44 s | 1.09 s / 1.23 s |
+| Measured cost per check | $0.00044 | $0.00065 |
+| Models the router chose (reading calls) | `deepseek-v4p1-flash-1214-ultrafast` 48, `glm-5p3` 1, `deepseek-v4p1-flash-1214` 1 | `deepseek-v4p1-flash-1214-ultrafast` 17 |
+| Readings that needed the retry / failed after it | 0 / 0 | 0 / 0 |
+
+What these numbers say, plainly:
+
+- **The false-alarm fix held on new messages.** Real alerts from organizations the app had never seen: 1 of 24 got "be careful", none got "high risk" (v1, before the fix: 12 of 15 flagged, 11 high risk).
+- **But the fix moved most scams down to "be careful".** 16 of 26 scams got "be careful" and only 1 reached "high risk". In 15 of those 16, the only rule that fired was the model's verified red flags, which by design no longer reach "high risk" without a signal checked in code. "Be careful" still tells the person not to click, call or pay, but it is a weaker warning than these messages deserve.
+- **Why code found so little here:** the published examples have their links and phone numbers replaced with `[link]`/`[phone]`, so the domain-age check, the main code-checked signal for link-based lures (fake toll, delivery, tax refund), can't run. Many v2 scams are openers or link lures whose request is "click the link", not a payment, code or gift card the pattern rules look for. On a real message the link's domain is present and a days-old domain would raise "high risk"; this set cannot show that.
+- **Misses:** 9 of 26 scams got "No scam signs found" (4 reported, 4 illustrative, 1 template).
+
+**Gaps in v2** (from its collection notes): no legitimate delivery notifications or school alerts; few one-time-code texts (Microsoft and one bank only); only Canadian pharmacy samples; no "withdrawal fee" investment messages; crypto-ATM scams only indirectly; thin grandparent / family-emergency coverage (two illustrative items).
 
 **What is measured, and what isn't.** The held-out measurement covers pasted **text messages only**. Email, screenshot and phone-call modes run through the same pipeline and are demonstrated (with synthetic examples), but they are **not measured**: we have no held-out set of real emails, screenshots or call recaps.
 
