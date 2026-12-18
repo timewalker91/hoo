@@ -10,7 +10,14 @@ Older adults lose billions to text and chat scams. The FBI's 2025 IC3 report say
 
 ## What you get from one check
 
-You paste a message (or, with an API key set, upload a screenshot). The result page shows:
+First you pick how the message reached you, with four big buttons:
+
+- **Text message:** paste the text.
+- **Email:** paste the whole email, including the From line, plus (optional) a link copied out of it. The result shows **"Sent from: `<domain>`"** prominently. Two extra checks run in code: replies going to a different domain than the sender's (Reply-To mismatch), and an email that claims to be a company, bank or agency but was sent from a free personal account (gmail.com, outlook.com, yahoo.com and so on). Sender, Reply-To and link domains all go through the domain-age check.
+- **Screenshot:** a PNG or JPEG of a text, a chat (WhatsApp, WeChat, iMessage, Facebook Messenger) or an email. A vision model only transcribes the words; then the same checks run on that text.
+- **Phone call:** no recording. Six short, optional questions (who they said they were, what they wanted, how they wanted money or information, any pressure, the number shown, anything else). The answers are combined into one text, labelled as the person's own account of the call. Every call result starts with two fixed lines: caller ID can be faked, and hang up and call the number on your card or the agency's official website. Speaking instead of typing works through the phone keyboard's microphone.
+
+All four feed the same pipeline and the same verdict rules. The result page shows:
 
 - **A verdict stamp** — Reported scam, High risk, Be careful, or No scam signs found — pressed on like an ink stamp.
 - **The message, marked up** — the original text on a ruled sheet, with each red flag highlighted and linked to a red-pen note explaining why.
@@ -24,9 +31,9 @@ Available in **English, 中文 (Simplified Chinese), and Español**.
 
 ```mermaid
 flowchart TD
-    A[Paste text or upload a screenshot] --> B{Screenshot?}
+    A[Text / Email / Screenshot / Phone-call recap] --> B{Screenshot?}
     B -->|yes| C[Vision model transcribes the text only]
-    B -->|no| D[Text to check]
+    B -->|no| D[Text to check<br/>email: parse From, Reply-To, links<br/>call: combine the answers]
     C --> D
     subgraph P[Run in parallel]
       R[Model reading]
@@ -101,7 +108,7 @@ We checked the change only on the 60-message development set (which exists for t
 | --- | --- | --- |
 | Scams flagged | 30 / 30 | 30 / 30 |
 | Scams at high risk or reported | 28 / 30 | 19 / 30 |
-| Legit messages flagged | 5 / 30 | 0 / 30 |
+| Legit messages flagged | 5 / 30 | 0–1 / 30 (varies by run: one message sometimes gets "be careful" from the model's claim alone) |
 | Legit messages at high risk | 3 / 30 | 0 / 30 |
 
 The trade-off is deliberate: fewer scams reach "high risk" when nothing in the message can be checked (for example an early "wrong number" chat with no request yet, or a link whose domain age can't be looked up); they get "be careful" instead, which still tells the person not to click, call or pay.
@@ -112,7 +119,9 @@ Because the failure analysis used v1, v1 is no longer a clean test, and we did n
 
 _Pending: a fresh held-out set (new published alerts and scam texts, no overlap with v1), measured once after the change._
 
-Honesty note: the 60-message set in `tests/data/messages.json` (30 scam, 30 legitimate) was written for development and used for tuning the rule checks. It is **not** used for the held-out results; its before/after numbers above are tuning numbers. The held-out measurement covers pasted **text messages only**.
+**What is measured, and what isn't.** The held-out measurement covers pasted **text messages only**. Email, screenshot and phone-call modes run through the same pipeline and are demonstrated (with synthetic examples), but they are **not measured**: we have no held-out set of real emails, screenshots or call recaps.
+
+Honesty note: the 60-message set in `tests/data/messages.json` (30 scam, 30 legitimate) was written for development and used for tuning the rule checks. It is **not** used for the held-out results; its before/after numbers above are tuning numbers.
 
 ## How Fireworks Nexus was used
 
@@ -161,6 +170,7 @@ Without `FIREWORKS_API_KEY`, the app still works in partial mode (rule checks + 
 - **RDAP cannot see everything.** Domain age only checks the registered domain. A brand-new lookalike subdomain of an old domain, or a link shortener, will look old or unknown. "Couldn't check" is never treated as a red flag on its own.
 - **Simplified domain rule.** Registrable domains use a last-two-labels rule, which is wrong for multi-part suffixes like `.co.uk`.
 - **US-centric reporting links.** ic3.gov, reportfraud.ftc.gov, and the AARP helpline are US resources; the Chinese and Spanish versions translate the interface, not the reporting system.
+- **Email, screenshot and call modes are not measured.** The held-out numbers are for pasted text only. Email checks see only what is pasted: a display name and address copied from a phone may not include Reply-To or the real headers. A call recap is the person's memory of the call, so it can only be as accurate as that memory.
 - **Not legal or financial advice.** The app presents information, not legal or financial advice.
 
 ## Privacy
