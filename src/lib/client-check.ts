@@ -54,6 +54,11 @@ export function checkReducer(state: CheckState, action: CheckAction): CheckState
 }
 
 /** Map a failed /api/check response to the error the person sees. */
+/** iPhone camera photos are HEIC/HEIF: ask for a screenshot instead. */
+export function isHeicFile(file: { type?: string; name?: string }): boolean {
+  return /^image\/hei[cf]/i.test(file.type ?? "") || /\.hei[cf]$/i.test(file.name ?? "");
+}
+
 export function errorKeyFor(status: number, source: InputSource): UiKey {
   if (status === 413) return source === "screenshot" ? "errorImageTooBig" : "errorTooLong";
   if (source === "screenshot") {

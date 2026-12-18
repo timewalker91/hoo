@@ -58,6 +58,14 @@ export function ResultView({
   }
 
   const seconds = formatSeconds(result.timings.total_ms);
+  // "Add to Home Screen" hint, hidden when already running as an installed app.
+  const [installed, setInstalled] = useState(true);
+  useEffect(() => {
+    setInstalled(
+      window.matchMedia?.("(display-mode: standalone)").matches === true ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true,
+    );
+  }, []);
 
   async function share() {
     const text = buildShareText({
@@ -208,6 +216,7 @@ export function ResultView({
           .replace("{seconds}", seconds)
           .replace("{model}", result.models?.reading || ui.modelUnknown)}
       </p>
+      {!installed && <p className="install-hint">{ui.installHint}</p>}
     </article>
   );
 }

@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { THEME_COLOR } from "../src/lib/manifest.ts";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -37,6 +38,18 @@ export const metadata: Metadata = {
   title: "Second Look",
   description:
     "Got a message that feels off? Paste it and get a clear second opinion before money moves.",
+  icons: {
+    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  appleWebApp: { capable: true, title: "Second Look", statusBarStyle: "default" },
+};
+
+// Pinch-zoom stays allowed (no maximumScale): older eyes need it.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: THEME_COLOR,
 };
 
 export default function RootLayout({

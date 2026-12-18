@@ -110,6 +110,8 @@ export type UiKey =
   | "callLiveCaptions"
   | "sourceLiveCall"
   | "recapLiveHeader"
+  | "errorHeic"
+  | "installHint"
   | "live_gift_card"
   | "live_crypto_atm_qr"
   | "live_wire_transfer"
@@ -329,6 +331,10 @@ const EN: Dict = {
     callLiveCaptions:
       "Your phone may already turn calls into text: iPhone Live Captions or call-recording transcripts, Android Live Caption. Copy it or take a screenshot and bring it here.",
     sourceLiveCall: "Phone call (written down live by your browser)",
+    errorHeic:
+      "That's an iPhone camera photo (HEIC), which we can't read. Take a screenshot of the message instead (press the side button and volume up together); screenshots are PNG.",
+    installHint:
+      "Keep Second Look one tap away: in your browser's menu, choose \u201cAdd to Home Screen\u201d (iPhone: the Share button) or \u201cInstall app\u201d.",
     recapLiveHeader:
       "Live transcript of a phone call, written down by the browser on a second device (speech recognition, may contain mistakes).",
     live_gift_card: "Stop. They asked about gift cards. Real companies and agencies never ask for payment by gift card. Hang up.",
@@ -551,6 +557,8 @@ const ZH: Dict = {
     callLiveCaptions:
       "您的手机可能已经能把通话转成文字：iPhone 的“实时字幕”或通话录音的文字记录，安卓的“实时字幕”。把文字复制过来，或者截图后带到这里。",
     sourceLiveCall: "电话（由浏览器实时记下）",
+    errorHeic: "这是 iPhone 相机拍的照片（HEIC 格式），我们读不了。请改为给消息截图（同时按侧边按钮和音量加键）；截图是 PNG 格式。",
+    installHint: "把 Second Look 放到主屏幕上，一点就开：在浏览器菜单里选“添加到主屏幕”（iPhone 在“分享”按钮里）或“安装应用”。",
     recapLiveHeader: "一通电话的实时文字记录，由另一台设备上的浏览器记下（语音识别，可能有错）。",
     live_gift_card: "停！对方提到礼品卡。正规公司和政府机构从不要求用礼品卡付款。请挂断电话。",
     live_crypto_atm_qr: "停！对方要您把钱放进比特币或加密货币机器。正规机构从不这样要求。请挂断电话。",
@@ -789,6 +797,10 @@ const ES: Dict = {
     callLiveCaptions:
       "Puede que su teléfono ya convierta las llamadas en texto: Subtítulos en vivo o transcripciones de grabación en iPhone, Subtítulos instantáneos en Android. Cópielo o haga una captura y tráigalo aquí.",
     sourceLiveCall: "Llamada (escrita en vivo por su navegador)",
+    errorHeic:
+      "Esa es una foto de la cámara del iPhone (HEIC), que no podemos leer. Mejor haga una captura de pantalla del mensaje (botón lateral y subir volumen a la vez); las capturas son PNG.",
+    installHint:
+      "Tenga Second Look a un toque: en el menú del navegador elija \u201cAgregar a pantalla de inicio\u201d (iPhone: botón Compartir) o \u201cInstalar aplicación\u201d.",
     recapLiveHeader:
       "Transcripción en vivo de una llamada, escrita por el navegador en un segundo dispositivo (reconocimiento de voz, puede tener errores).",
     live_gift_card: "Pare. Mencionaron tarjetas de regalo. Ninguna empresa ni agencia real pide pagos con tarjetas de regalo. Cuelgue.",

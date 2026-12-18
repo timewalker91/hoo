@@ -162,6 +162,15 @@ npm run measure -- --set tests/data/heldout.json --only-kind reported --concurre
 
 Without `FIREWORKS_API_KEY`, the app still works in partial mode (rule checks + domain lookups only), `npm run check` prints "Add FIREWORKS_API_KEY to .env.local", and `npm run measure` exits with the same message.
 
+## On a phone
+
+Most scam texts arrive on a phone, so the page is built phone-first: it works from 360 px wide with no sideways scrolling, 48 px or larger tap targets, the 20 px base text size, and a verdict stamp you can read without zooming (pinch-zoom stays on).
+
+- **Install it:** Second Look is an installable web app (manifest with name, icons and theme colour). In the browser menu choose "Add to Home Screen" (iPhone: the Share button) or "Install app". There is no service worker and nothing is cached offline, so results are never stored on the device.
+- **Share straight into it (Android):** once installed, "Share → Second Look" from Messages or Gmail sends the text, or a screenshot, straight into a check (Web Share Target). The shared message is handed to the page through the tab's session storage, never through the URL.
+- **iPhone and iPad don't support share targets.** There it's copy and paste, or the Screenshot button. The screenshot picker offers Photos and the camera; iPhone camera photos (HEIC) can't be read, and the page says so and asks for a screenshot (PNG) instead.
+- **The microphone ("Speak instead", "Listen to a call") needs HTTPS on phones.** On a laptop, `localhost` works. A phone needs the app served over HTTPS.
+
 ## Limitations
 
 - **Development test set is synthetic.** The 60 messages in `tests/data/messages.json` were written for development; they are not real victims' messages.

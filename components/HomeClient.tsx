@@ -5,9 +5,11 @@ import { LANGS, getDict, type Lang } from "../src/lib/i18n.ts";
 import {
   checkReducer,
   INITIAL_CHECK_STATE,
+  isHeicFile,
   requestCheck,
   type CheckPayload,
 } from "../src/lib/client-check.ts";
+import { SHARED_STORAGE_KEY, type SharedPayload } from "../src/lib/share-target.ts";
 import type { UiKey } from "../src/lib/i18n.ts";
 import {
   CALL_FIELDS,
@@ -72,6 +74,41 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
     document.documentElement.lang = lang;
   }, [lang]);
 
+  // Android "Share → Second Look": /share left the payload in sessionStorage
+  // (never in the URL). Read it once, remove it, and check it.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("shared") !== "1") return;
+    window.history.replaceState(null, "", "/");
+    let raw: string | null = null;
+    try {
+      raw = sessionStorage.getItem(SHARED_STORAGE_KEY);
+      sessionStorage.removeItem(SHARED_STORAGE_KEY);
+    } catch {
+      return;
+    }
+    if (!raw) return;
+    let shared: SharedPayload;
+    try {
+      shared = JSON.parse(raw) as SharedPayload;
+    } catch {
+      return;
+    }
+    if (shared.kind === "text") {
+      setMode("text");
+      setText(shared.text);
+      void postCheck({ text: shared.text, mode: "text" }, lang);
+    } else if (shared.kind === "image") {
+      setMode("screenshot");
+      void postCheck({ image: shared.dataUrl }, lang);
+    } else {
+      setMode(shared.error === "errorEmpty" ? "text" : "screenshot");
+      dispatch({ type: "fail", error: shared.error });
+    }
+    // Run once on load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Each new check clears the previous result first (see checkReducer), so a
   // failed screenshot can never leave an older text result on screen.
   async function postCheck(payload: Payload, langToCheck: Lang) {
@@ -121,6 +158,10 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    if (isHeicFile(file)) {
+      dispatch({ type: "fail", error: "errorHeic" });
+      return;
+    }
     if (file.type !== "image/png" && file.type !== "image/jpeg") {
       dispatch({ type: "fail", error: "errorImageType" });
       return;
@@ -295,7 +336,7 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/png,image/jpeg"
+                accept="image/*"
                 className="sr-only"
                 tabIndex={-1}
                 aria-hidden="true"
