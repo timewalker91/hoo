@@ -851,3 +851,51 @@ mark.hl {
   outline: var(--focus-width) solid var(--ink);
   outline-offset: 2px;
 }
+
+/* "Speak instead" (browser speech-to-text) */
+.mic-row {
+  margin: 10px 0 0;
+}
+.mic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 8px;
+}
+.mic-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mic-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--slate);
+}
+.mic-btn[aria-pressed="true"] .mic-dot {
+  background: var(--redpen);
+}
+.mic-live {
+  color: var(--slate);
+  font-style: italic;
+}
+.mic-error {
+  color: var(--amber);
+  font-size: 0.9rem;
+}
+.mic-privacy {
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mic-btn[aria-pressed="true"] .mic-dot {
+    animation: mic-pulse 1.2s ease-in-out infinite;
+  }
+}
+@keyframes mic-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}

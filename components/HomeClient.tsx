@@ -16,6 +16,8 @@ import {
   type CallAnswers,
 } from "../src/lib/call.ts";
 import { ResultView } from "./ResultView.tsx";
+import { MicButton, useSpeechSupported } from "./MicButton.tsx";
+import { appendTranscript } from "../src/lib/speech.ts";
 
 const MAX_TEXT_LENGTH = 8000;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -53,6 +55,7 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
   const [emailText, setEmailText] = useState("");
   const [emailLink, setEmailLink] = useState("");
   const [callAnswers, setCallAnswers] = useState<CallAnswers>({});
+  const speechSupported = useSpeechSupported();
   const [check, dispatch] = useReducer(checkReducer, INITIAL_CHECK_STATE);
   const { loading, result, checkedText, source } = check;
   const error = check.error ? getDict(lang).ui[check.error] : null;
@@ -196,6 +199,16 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
               placeholder={ui.placeholder}
             />
           </div>
+          {speechSupported && (
+            <div className="mic-row">
+              <MicButton
+                lang={lang}
+                controls="message"
+                onFinal={(t) => setText((cur) => appendTranscript(cur, t))}
+              />
+              <p className="field-hint mic-privacy">{ui.micPrivacy}</p>
+            </div>
+          )}
 
           <div className="form-row">
             <button type="submit" className="btn btn-primary" disabled={loading}>
@@ -334,19 +347,33 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
                     onChange={(e) => setCallAnswers((a) => ({ ...a, [f]: e.target.value }))}
                   />
                 ) : (
-                  <textarea
-                    id={`call-${f}`}
-                    className="call-textarea"
-                    rows={f === "other" ? 4 : 2}
-                    value={callAnswers[f] ?? ""}
-                    onChange={(e) => setCallAnswers((a) => ({ ...a, [f]: e.target.value }))}
-                  />
+                  <>
+                    <textarea
+                      id={`call-${f}`}
+                      className="call-textarea"
+                      rows={f === "other" ? 4 : 2}
+                      value={callAnswers[f] ?? ""}
+                      onChange={(e) => setCallAnswers((a) => ({ ...a, [f]: e.target.value }))}
+                    />
+                    <MicButton
+                      lang={lang}
+                      controls={`call-${f}`}
+                      onFinal={(t) =>
+                        setCallAnswers((a) => ({ ...a, [f]: appendTranscript(a[f] ?? "", t) }))
+                      }
+                    />
+                  </>
                 )}
               </div>
             ))}
           </div>
-          <p className="field-hint">{ui.callDictationHint}</p>
+          {speechSupported ? (
+            <p className="field-hint mic-privacy">{ui.micPrivacy}</p>
+          ) : (
+            <p className="field-hint">{ui.callDictationHint}</p>
+          )}
           <p className="field-hint">{ui.callVoicemailHint}</p>
+          <p className="field-hint">{ui.callIphoneRecording}</p>
           <div className="form-row">
             <button type="submit" className="btn btn-primary" disabled={loading}>
               {loading ? ui.checking : ui.checkButton}

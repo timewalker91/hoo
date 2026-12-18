@@ -171,6 +171,8 @@ Without `FIREWORKS_API_KEY`, the app still works in partial mode (rule checks + 
 - **Simplified domain rule.** Registrable domains use a last-two-labels rule, which is wrong for multi-part suffixes like `.co.uk`.
 - **US-centric reporting links.** ic3.gov, reportfraud.ftc.gov, and the AARP helpline are US resources; the Chinese and Spanish versions translate the interface, not the reporting system.
 - **Email, screenshot and call modes are not measured.** The held-out numbers are for pasted text only. Email checks see only what is pasted: a display name and address copied from a phone may not include Reply-To or the real headers. A call recap is the person's memory of the call, so it can only be as accurate as that memory.
+- **Pattern checks are English-first.** The page, the model's notes and the call-recap labels are in English, Chinese and Spanish, but the code-checked patterns were written for English text, so a Chinese or Spanish message leans more on the model reading. _(Being addressed: zh/es patterns.)_
+- **"Speak instead" depends on the browser.** The button appears only where the browser has speech recognition (Chrome, Edge, Safari). The browser turns speech into text, on Chrome through Google and on Safari through Apple; Second Look receives only the text, never audio. There is no audio upload and no call recording.
 - **Not legal or financial advice.** The app presents information, not legal or financial advice.
 
 ## Privacy

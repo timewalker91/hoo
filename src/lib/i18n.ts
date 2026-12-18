@@ -88,6 +88,12 @@ export type UiKey =
   | "recapPressure"
   | "recapNumber"
   | "recapOther"
+  | "micStart"
+  | "micStop"
+  | "micListening"
+  | "micPrivacy"
+  | "micError"
+  | "callIphoneRecording"
   | "noFlags"
   | "statusFlag"
   | "statusOk"
@@ -272,6 +278,14 @@ const EN: Dict = {
     recapPressure: "Pressure during the call",
     recapNumber: "Number shown on my phone",
     recapOther: "Other things they said",
+    micStart: "Speak instead",
+    micStop: "Stop listening",
+    micListening: "Listening…",
+    micPrivacy:
+      "Your browser turns speech into text. On Chrome this goes through Google, on Safari through Apple. Second Look never receives your voice, only the text.",
+    micError: "The microphone didn't work here. You can type instead, or use your keyboard's microphone.",
+    callIphoneRecording:
+      "If your iPhone recorded the call (it announces this to everyone on the call), copy the transcript from Notes and paste it here.",
     noFlags: "No red flags were found in the message text.",
     statusFlag: "Flag",
     statusOk: "Checked",
@@ -460,6 +474,12 @@ const ZH: Dict = {
     recapPressure: "通话中的催促",
     recapNumber: "我手机上显示的号码",
     recapOther: "对方说的其他内容",
+    micStart: "用说的",
+    micStop: "停止听写",
+    micListening: "正在听…",
+    micPrivacy: "是您的浏览器把语音转成文字。在 Chrome 上会经过 Google，在 Safari 上会经过 Apple。Second Look 收不到您的声音，只收到文字。",
+    micError: "这里的麦克风用不了。您可以打字，或者用键盘上的麦克风。",
+    callIphoneRecording: "如果您的 iPhone 录下了这通电话（录音时会向通话双方播报提示），可以从“备忘录”里复制文字记录，粘贴到这里。",
     noFlags: "消息原文中没有发现危险信号。",
     statusFlag: "可疑",
     statusOk: "已核查",
@@ -662,6 +682,14 @@ const ES: Dict = {
     recapPressure: "Presión durante la llamada",
     recapNumber: "Número que apareció en mi teléfono",
     recapOther: "Otras cosas que dijeron",
+    micStart: "Hablar en vez de escribir",
+    micStop: "Dejar de escuchar",
+    micListening: "Escuchando…",
+    micPrivacy:
+      "Su navegador convierte la voz en texto. En Chrome pasa por Google y en Safari por Apple. Second Look nunca recibe su voz, solo el texto.",
+    micError: "El micrófono no funcionó aquí. Puede escribir, o usar el micrófono del teclado.",
+    callIphoneRecording:
+      "Si su iPhone grabó la llamada (lo anuncia a todos en la llamada), copie la transcripción desde Notas y péguela aquí.",
     noFlags: "No se encontraron señales de alerta en el texto del mensaje.",
     statusFlag: "Alerta",
     statusOk: "Verificado",
