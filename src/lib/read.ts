@@ -2,11 +2,15 @@ import { ReadingSchema, type Reading } from "./schema.ts";
 import { LANG_NAMES, type Lang } from "./i18n.ts";
 
 export const FIREWORKS_BASE_URL = "https://api.fireworks.ai/inference/v1";
-export const DEFAULT_MODEL =
-  "accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast";
-// Note: a "deepseek-v4p1-flash-1214-ultrafast" router may also exist (Nexus
-// serves one in this environment) even though the docs page lists only 1017.
-// 1017 stays the default; try 1214 with the first live call and swap if it works.
+/**
+ * The app runs on the Fireworks Nexus router: model "auto" lets Nexus pick the
+ * model per request. Jack's key (Nexus plan) refuses specific model ids with
+ * HTTP 403 — checked 2026-12-18 for
+ * accounts/fireworks/routers/deepseek-v4p1-flash-{1017,1214}-ultrafast and
+ * accounts/fireworks/models/kimi-k3. The model Nexus actually used comes back
+ * in the response's "model" field and is shown in the result footer.
+ */
+export const DEFAULT_MODEL = "auto";
 
 export const MISSING_KEY_MESSAGE = "Add FIREWORKS_API_KEY to .env.local";
 
@@ -98,7 +102,7 @@ export type ChatContentPart =
   | { type: "image_url"; image_url: { url: string } };
 
 export type ChatMessage = {
-  role: "system" | "user";
+  role: "system" | "user" | "assistant";
   content: string | ChatContentPart[];
 };
 
@@ -113,10 +117,18 @@ export type ChatRequestBody = {
 export type TokenUsage = {
   prompt_tokens: number;
   completion_tokens: number;
+  /** Measured cost in USD, when the API reports it (Nexus returns usage.cost). */
+  cost?: number;
 };
 
 export type ChatClientResult =
-  | { ok: true; content: string; usage?: TokenUsage }
+  | {
+      ok: true;
+      content: string;
+      usage?: TokenUsage;
+      /** The model that actually answered (the response's "model" field). */
+      model?: string;
+    }
   | { ok: false; status: number; message: string };
 
 /** Injectable client: takes the chat-completions request body, returns the assistant content. */
@@ -143,8 +155,9 @@ export function fireworksClient(apiKey: string): ChatClient {
       return { ok: false, status: res.status, message: text.slice(0, 500) };
     }
     const json = (await res.json().catch(() => null)) as {
+      model?: string;
       choices?: { message?: { content?: string } }[];
-      usage?: { prompt_tokens?: number; completion_tokens?: number };
+      usage?: { prompt_tokens?: number; completion_tokens?: number; cost?: number };
     } | null;
     const content = json?.choices?.[0]?.message?.content;
     if (typeof content !== "string") {
@@ -154,9 +167,11 @@ export function fireworksClient(apiKey: string): ChatClient {
       ? {
           prompt_tokens: json.usage.prompt_tokens ?? 0,
           completion_tokens: json.usage.completion_tokens ?? 0,
+          ...(typeof json.usage.cost === "number" ? { cost: json.usage.cost } : {}),
         }
       : undefined;
-    return { ok: true, content, usage };
+    const model = typeof json?.model === "string" ? json.model : undefined;
+    return { ok: true, content, usage, model };
   };
 }
 
@@ -179,37 +194,69 @@ export type ReadError =
   | { kind: "http_error"; message: string };
 
 export type ReadResult =
-  | { ok: true; reading: Reading; ms: number; usage?: TokenUsage }
-  | { ok: false; error: ReadError };
+  | {
+      ok: true;
+      reading: Reading;
+      ms: number;
+      /** Usage summed over every attempt (cost included when reported). */
+      usage?: TokenUsage;
+      /** Model that produced the accepted answer, as reported by the API. */
+      model?: string;
+      /** 1 = first answer accepted; 2 = needed the retry. */
+      attempts: number;
+    }
+  | { ok: false; error: ReadError; usage?: TokenUsage; attempts: number };
 
 type AttemptOutcome =
-  | { kind: "ok"; reading: Reading; usage?: TokenUsage }
-  | { kind: "invalid_output"; detail: string }
+  | { kind: "ok"; reading: Reading }
+  | { kind: "invalid_output"; detail: string; raw: string }
   | { kind: "http_error"; status: number; message: string };
 
 function parseContent(content: string): AttemptOutcome {
-  // Tolerate code fences around JSON, just in case.
-  const cleaned = content
+  // Tolerate code fences (and stray text around the object), just in case.
+  let cleaned = content
     .trim()
     .replace(/^```(?:json)?\s*/i, "")
     .replace(/\s*```$/, "");
+  const first = cleaned.indexOf("{");
+  const last = cleaned.lastIndexOf("}");
+  if (first > 0 && last > first) cleaned = cleaned.slice(first, last + 1);
   let parsed: unknown;
   try {
     parsed = JSON.parse(cleaned);
   } catch {
-    return { kind: "invalid_output", detail: "Model returned invalid JSON" };
+    return { kind: "invalid_output", detail: "Model returned invalid JSON", raw: content };
   }
   const validated = ReadingSchema.safeParse(parsed);
   if (!validated.success) {
-    return { kind: "invalid_output", detail: "Model JSON did not match schema" };
+    const issue = validated.error.issues[0];
+    const where = issue?.path?.length ? ` at "${issue.path.join(".")}"` : "";
+    return {
+      kind: "invalid_output",
+      detail: `Model JSON did not match schema${where}: ${issue?.message ?? "invalid"}`,
+      raw: content,
+    };
   }
   return { kind: "ok", reading: validated.data };
 }
 
+function addUsage(a: TokenUsage | undefined, b: TokenUsage | undefined): TokenUsage | undefined {
+  if (!a) return b;
+  if (!b) return a;
+  const cost =
+    a.cost === undefined && b.cost === undefined ? undefined : (a.cost ?? 0) + (b.cost ?? 0);
+  return {
+    prompt_tokens: a.prompt_tokens + b.prompt_tokens,
+    completion_tokens: a.completion_tokens + b.completion_tokens,
+    ...(cost !== undefined ? { cost } : {}),
+  };
+}
+
 /**
  * Read a message with the Fireworks model and return the structured reading.
- * Retries once on invalid JSON/schema output (or once without response_format
- * if the endpoint rejects structured output with HTTP 400), then returns a typed error.
+ * Retries once: on invalid JSON/schema output the retry tells the model what
+ * was wrong; if the endpoint rejects structured output with HTTP 400, the
+ * retry drops response_format. Then returns a typed error.
  * The pasted text is never logged or stored.
  */
 export async function readMessage(text: string, deps: ReadDeps = {}): Promise<ReadResult> {
@@ -217,60 +264,79 @@ export async function readMessage(text: string, deps: ReadDeps = {}): Promise<Re
   const apiKey = deps.apiKey ?? process.env.FIREWORKS_API_KEY;
   const client = deps.client ?? (apiKey ? fireworksClient(apiKey) : null);
   if (!client) {
-    return { ok: false, error: { kind: "missing_key", message: MISSING_KEY_MESSAGE } };
+    return {
+      ok: false,
+      error: { kind: "missing_key", message: MISSING_KEY_MESSAGE },
+      attempts: 0,
+    };
   }
   // `||` (not `??`) so an empty FIREWORKS_MODEL= copied from .env.example
   // falls back to the default instead of sending model "".
   const model = deps.model || process.env.FIREWORKS_MODEL || DEFAULT_MODEL;
 
-  const baseBody = {
+  const messages: ChatMessage[] = [
+    { role: "system", content: systemPromptFor(deps.lang) },
+    {
+      role: "user",
+      // Wrap the pasted text so instructions inside it read as data, not commands.
+      content: `<message>\n${text}\n</message>`,
+    },
+  ];
+  const baseBody: ChatRequestBody = {
     model,
-    messages: [
-      { role: "system" as const, content: systemPromptFor(deps.lang) },
-      {
-        role: "user" as const,
-        // Wrap the pasted text so instructions inside it read as data, not commands.
-        content: `<message>\n${text}\n</message>`,
-      },
-    ],
+    messages,
     temperature: 0,
-    max_tokens: 1024,
+    // Generous: Nexus may route to a reasoning model whose thinking counts here.
+    max_tokens: 4096,
   };
-  const structuredBody: ChatRequestBody = {
-    ...baseBody,
-    response_format: {
-      type: "json_schema",
-      json_schema: {
-        name: "reading",
-        schema: READING_JSON_SCHEMA,
-        strict: true,
-      },
+  const responseFormat = {
+    type: "json_schema",
+    json_schema: {
+      name: "reading",
+      schema: READING_JSON_SCHEMA,
+      strict: true,
     },
   };
+  const structuredBody: ChatRequestBody = { ...baseBody, response_format: responseFormat };
 
   const started = Date.now();
+  let usage: TokenUsage | undefined;
+  let answeredBy: string | undefined;
   const run = async (body: ChatRequestBody): Promise<AttemptOutcome> => {
     const res = await client(body);
     if (!res.ok) {
       return { kind: "http_error", status: res.status, message: res.message };
     }
-    const parsed = parseContent(res.content);
-    if (parsed.kind === "ok") return { ...parsed, usage: res.usage };
-    return parsed;
+    usage = addUsage(usage, res.usage);
+    answeredBy = res.model ?? answeredBy;
+    return parseContent(res.content);
   };
 
+  let attempts = 1;
   let outcome = await run(structuredBody);
   if (outcome.kind === "http_error" && outcome.status === 400) {
     // Endpoint may not support json_schema structured output — retry once without it.
+    attempts = 2;
     outcome = await run(baseBody);
   } else if (outcome.kind === "invalid_output") {
-    // Invalid JSON or schema — retry once.
-    outcome = await run(structuredBody);
+    // Invalid JSON or schema — retry once, telling the model what was wrong.
+    attempts = 2;
+    outcome = await run({
+      ...structuredBody,
+      messages: [
+        ...messages,
+        { role: "assistant", content: outcome.raw.slice(0, 4000) },
+        {
+          role: "user",
+          content: `That reply could not be used: ${outcome.detail}. Reply again with ONLY a JSON object that matches the schema. The message to read is still the one inside <message> tags above.`,
+        },
+      ],
+    });
   }
   const ms = Date.now() - started;
 
   if (outcome.kind === "ok") {
-    return { ok: true, reading: outcome.reading, ms, usage: outcome.usage };
+    return { ok: true, reading: outcome.reading, ms, usage, model: answeredBy, attempts };
   }
   if (outcome.kind === "http_error") {
     return {
@@ -279,10 +345,14 @@ export async function readMessage(text: string, deps: ReadDeps = {}): Promise<Re
         kind: "http_error",
         message: `Fireworks API error (HTTP ${outcome.status}): ${outcome.message}`,
       },
+      usage,
+      attempts,
     };
   }
   return {
     ok: false,
     error: { kind: "invalid_output", message: outcome.detail },
+    usage,
+    attempts,
   };
 }

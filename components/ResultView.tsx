@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { InputSource } from "../src/lib/client-check.ts";
 import type { CheckResponse } from "../src/lib/check-flow.ts";
 import { getDict, reasonText, type Lang } from "../src/lib/i18n.ts";
 import type { VerdictRule } from "../src/lib/verdict.ts";
@@ -23,11 +24,14 @@ export function ResultView({
   lang,
   messageText,
   stampKey,
+  source,
 }: {
   result: CheckResponse;
   lang: Lang;
   messageText: string;
   stampKey?: number;
+  /** Which input this result came from; shown above the stamp. */
+  source?: InputSource;
 }) {
   const d = getDict(lang);
   const ui = d.ui;
@@ -78,6 +82,12 @@ export function ResultView({
 
   return (
     <article className="result" aria-label={result.verdict.title}>
+      {source && (
+        <p className="result-source">
+          <span className="result-source-label">{ui.sourceLabel}:</span>{" "}
+          {source === "screenshot" ? ui.sourceScreenshot : ui.sourceText}
+        </p>
+      )}
       {/* a. The stamp */}
       <Stamp level={result.verdict.level} title={result.verdict.title} stampKey={stampKey} />
 
@@ -166,7 +176,9 @@ export function ResultView({
 
       {/* g. Quiet footer line — the model line only when the model answered */}
       <p className="result-footer">
-        {(result.verdict.partial ? ui.footerPartial : ui.footer).replace("{seconds}", seconds)}
+        {(result.verdict.partial ? ui.footerPartial : ui.footer)
+          .replace("{seconds}", seconds)
+          .replace("{model}", result.models?.reading || ui.modelUnknown)}
       </p>
     </article>
   );

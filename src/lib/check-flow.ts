@@ -65,6 +65,10 @@ export type CheckResponse = {
   } | null;
   actions: string[];
   lang: Lang;
+  /** Models that actually answered (the API's "model" field), via Fireworks Nexus. */
+  models: { reading: string | null; vision?: string | null };
+  /** Measured cost of the model calls in USD (usage.cost), null if not reported. */
+  cost_usd: number | null;
   /** Present only when the input was a screenshot: the text the vision model read. */
   transcribed_text?: string;
   timings: {
@@ -135,6 +139,8 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
   let text = parsed.data.text ?? "";
   let transcribedText: string | undefined;
   let visionMs: number | undefined;
+  let visionModel: string | null | undefined;
+  let visionCost: number | undefined;
   if (parsed.data.image) {
     const decoded = decodeImage(parsed.data.image);
     if (!decoded.ok) return { status: decoded.status, body: { error: decoded.error } };
@@ -152,6 +158,8 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
     text = transcribed.text;
     transcribedText = transcribed.text;
     visionMs = transcribed.ms;
+    visionModel = transcribed.model ?? null;
+    visionCost = transcribed.usage?.cost;
     if (text.length > MAX_TEXT_LENGTH) {
       return {
         status: 400,
@@ -213,6 +221,11 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
     : null;
 
   const vText = verdictText(lang, verdict.level);
+  const readCost = readResult.usage?.cost;
+  const costUsd =
+    readCost === undefined && visionCost === undefined
+      ? null
+      : (readCost ?? 0) + (visionCost ?? 0);
   const totalMs = Date.now() - started;
 
   return {
@@ -235,6 +248,11 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
       tracker,
       actions: actionsFor(lang, verdict.level),
       lang,
+      models: {
+        reading: readResult.ok ? (readResult.model ?? null) : null,
+        ...(visionModel !== undefined ? { vision: visionModel } : {}),
+      },
+      cost_usd: costUsd,
       ...(transcribedText !== undefined ? { transcribed_text: transcribedText } : {}),
       timings: {
         ...(visionMs !== undefined ? { vision_ms: visionMs } : {}),

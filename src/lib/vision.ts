@@ -7,11 +7,11 @@ import { MISSING_KEY_MESSAGE } from "./read.ts";
  * flow then runs on that text.
  */
 
-// Confirmed in the Fireworks vision-language guide
-// (https://docs.fireworks.ai/guides/querying-vision-language-models), which
-// lists both kimi-k3 and kimi-k2p5. kimi-k3 is the newer one; override with
-// FIREWORKS_VISION_MODEL if needed.
-export const DEFAULT_VISION_MODEL = "accounts/fireworks/models/kimi-k3";
+// The app runs on the Fireworks Nexus router ("auto"). Jack's Nexus key
+// refuses specific ids such as accounts/fireworks/models/kimi-k3 (HTTP 403,
+// checked 2026-12-18); "auto" accepts image input and picks a vision-capable
+// model. Override with FIREWORKS_VISION_MODEL if needed.
+export const DEFAULT_VISION_MODEL = "auto";
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
@@ -43,7 +43,7 @@ export type TranscribeDeps = {
 };
 
 export type TranscribeResult =
-  | { ok: true; text: string; ms: number; usage?: TokenUsage }
+  | { ok: true; text: string; ms: number; usage?: TokenUsage; model?: string }
   | { ok: false; error: { kind: "missing_key" | "http_error" | "empty"; message: string } };
 
 export async function transcribeImage(
@@ -70,7 +70,9 @@ export async function transcribeImage(
       },
     ],
     temperature: 0,
-    max_tokens: 2048,
+    // Generous: the router may pick a reasoning model, and its thinking counts
+    // against max_tokens (a small limit stopped early with finish_reason "length").
+    max_tokens: 8192,
   });
   const ms = Date.now() - started;
   if (!res.ok) {
@@ -89,5 +91,5 @@ export async function transcribeImage(
       error: { kind: "empty", message: "No readable text was found in the screenshot" },
     };
   }
-  return { ok: true, text, ms, usage: res.usage };
+  return { ok: true, text, ms, usage: res.usage, model: res.model };
 }

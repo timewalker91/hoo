@@ -40,12 +40,16 @@ export type UiKey =
   | "copied"
   | "footer"
   | "footerPartial"
+  | "modelUnknown"
   | "errorEmpty"
   | "errorTooLong"
   | "errorGeneric"
   | "errorImageTooBig"
   | "errorImageType"
   | "errorVisionFailed"
+  | "sourceLabel"
+  | "sourceText"
+  | "sourceScreenshot"
   | "noFlags"
   | "statusFlag"
   | "statusOk"
@@ -165,7 +169,8 @@ const EN: Dict = {
     shareButton: "Send to family",
     copied: "Copied",
     footer:
-      "Checked in {seconds} s · read by an open model on Fireworks Ultra-fast · nothing you paste is stored",
+      "Checked in {seconds} s · read by {model} via Fireworks Nexus · nothing you paste is stored",
+    modelUnknown: "the model router",
     footerPartial:
       "Checked in {seconds} s · rule checks only — the reading model isn't connected · nothing you paste is stored",
     errorEmpty: "Paste a message first.",
@@ -173,7 +178,11 @@ const EN: Dict = {
     errorGeneric: "Something went wrong. Please try again.",
     errorImageTooBig: "That image is too big (max 5 MB).",
     errorImageType: "Please use a PNG or JPEG screenshot.",
-    errorVisionFailed: "Couldn't read the screenshot. Please paste the text instead.",
+    errorVisionFailed:
+      "We couldn't read the text in that screenshot, so there's no result yet. Try a clearer screenshot, or copy the message text and paste it in the box.",
+    sourceLabel: "What we checked",
+    sourceText: "Pasted text",
+    sourceScreenshot: "Screenshot (the text we read from it is shown below)",
     noFlags: "No red flags were found in the message text.",
     statusFlag: "Flag",
     statusOk: "Checked",
@@ -306,14 +315,18 @@ const ZH: Dict = {
     partialNote: "阅读模型尚未连接，因此本次结果只使用了规则检查。",
     shareButton: "发给家人",
     copied: "已复制",
-    footer: "用时 {seconds} 秒 · 由 Fireworks Ultra-fast 上的开放模型阅读 · 您粘贴的内容不会被保存",
+    footer: "用时 {seconds} 秒 · 由 {model} 通过 Fireworks Nexus 阅读 · 您粘贴的内容不会被保存",
+    modelUnknown: "模型路由",
     footerPartial: "用时 {seconds} 秒 · 仅使用规则检查——阅读模型尚未连接 · 您粘贴的内容不会被保存",
     errorEmpty: "请先粘贴一条消息。",
     errorTooLong: "消息太长了（最多 8,000 个字符）。",
     errorGeneric: "出了点问题，请再试一次。",
     errorImageTooBig: "图片太大了（最大 5 MB）。",
     errorImageType: "请使用 PNG 或 JPEG 格式的截图。",
-    errorVisionFailed: "无法读取截图，请改为粘贴文字。",
+    errorVisionFailed: "我们没能读出这张截图里的文字，所以还没有结果。请换一张更清晰的截图，或者把消息文字复制后粘贴到框里。",
+    sourceLabel: "检查的内容",
+    sourceText: "粘贴的文字",
+    sourceScreenshot: "截图（下面显示的是从截图中读出的文字）",
     noFlags: "消息原文中没有发现危险信号。",
     statusFlag: "可疑",
     statusOk: "已核查",
@@ -450,7 +463,8 @@ const ES: Dict = {
     shareButton: "Enviar a la familia",
     copied: "Copiado",
     footer:
-      "Revisado en {seconds} s · leído por un modelo abierto en Fireworks Ultra-fast · nada de lo que escribe se guarda",
+      "Revisado en {seconds} s · leído por {model} a través de Fireworks Nexus · nada de lo que escribe se guarda",
+    modelUnknown: "el enrutador de modelos",
     footerPartial:
       "Revisado en {seconds} s · solo comprobaciones por reglas — el modelo de lectura no está conectado · nada de lo que escribe se guarda",
     errorEmpty: "Primero pegue un mensaje.",
@@ -458,7 +472,11 @@ const ES: Dict = {
     errorGeneric: "Algo salió mal. Inténtelo de nuevo.",
     errorImageTooBig: "La imagen es demasiado grande (máximo 5 MB).",
     errorImageType: "Use una captura de pantalla PNG o JPEG.",
-    errorVisionFailed: "No se pudo leer la captura. Pegue el texto en su lugar.",
+    errorVisionFailed:
+      "No pudimos leer el texto de esa captura, así que todavía no hay resultado. Pruebe con una captura más clara, o copie el texto del mensaje y péguelo en el cuadro.",
+    sourceLabel: "Lo que revisamos",
+    sourceText: "Texto pegado",
+    sourceScreenshot: "Captura de pantalla (abajo se muestra el texto que leímos)",
     noFlags: "No se encontraron señales de alerta en el texto del mensaje.",
     statusFlag: "Alerta",
     statusOk: "Verificado",

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  PRICES,
   renderMarkdown,
   runMeasurement,
   summarize,
@@ -18,6 +17,10 @@ function row(over: Partial<MeasureRow> & { id: string; label: string; level: Mea
     total_ms: 1000,
     prompt_tokens: 300,
     completion_tokens: 100,
+    cost_usd: 0.001,
+    models: ["deepseek-v4p1-flash-1214-ultrafast"],
+    reading_attempts: 1,
+    reading_failed: false,
     ...over,
   };
 }
@@ -82,8 +85,11 @@ describe("summarize", () => {
     expect(s.median_total_ms).toBe(2000);
     // p95 nearest-rank: ceil(0.95*7)=7th -> 4000
     expect(s.p95_total_ms).toBe(4000);
-    // model times sorted: 300,700,900,1500,1800,2000,3000 -> median 1500
+    // p90 nearest-rank: ceil(0.9*7)=7th -> 4000
+    expect(s.p90_total_ms).toBe(4000);
+    // model times sorted: 300,700,900,1500,1800,2000,3000 -> median 1500, p90 3000
     expect(s.median_model_ms).toBe(1500);
+    expect(s.p90_model_ms).toBe(3000);
   });
 
   it("handles an even count for the median", () => {
@@ -97,26 +103,31 @@ describe("summarize", () => {
     expect(s.median_total_ms).toBe(2000);
   });
 
-  it("leaves cost null and prints 'price unknown' when PRICES is null", () => {
-    expect(PRICES).toBeNull();
-    const s = summarize(rows, "testset", null);
-    expect(s.cost_per_check_usd).toBeNull();
-    const md = renderMarkdown(s, "model-x", "2026-12-17T00:00:00Z");
-    expect(md).toContain("price unknown");
-    expect(md).toContain("S4");
-    expect(md).toContain("L2");
+  it("sums measured cost (usage.cost) and counts models and retries", () => {
+    const s = summarize(
+      [
+        row({ id: "a", label: "scam", level: "high_risk", cost_usd: 0.001, models: ["m1"] }),
+        row({ id: "b", label: "scam", level: "high_risk", cost_usd: 0.003, models: ["m1", "m2"], reading_attempts: 2 }),
+        row({ id: "c", label: "legit", level: "no_signs", cost_usd: null, models: [], reading_attempts: 2, reading_failed: true, partial: true }),
+      ],
+      "costs",
+    );
+    expect(s.total_cost_usd).toBeCloseTo(0.004, 12);
+    expect(s.cost_per_check_usd).toBeCloseTo(0.002, 12); // over the 2 checks that reported cost
+    expect(s.model_counts).toEqual({ m1: 2, m2: 1 });
+    expect(s.reading_retries).toBe(2);
+    expect(s.reading_failures).toBe(1);
+    const md = renderMarkdown(s, "auto", "t");
+    expect(md).toContain("measured usage.cost");
+    expect(md).toContain("`m1`: 2");
+    expect(md).toContain("Needed the retry: 2 / 3");
+    expect(md).toContain("Failed after retry (rules-only verdict): 1 / 3");
   });
 
-  it("computes cost per check from token counts when prices are known", () => {
-    const s = summarize(rows, "testset", {
-      promptPerMillionUSD: 0.5,
-      completionPerMillionUSD: 2,
-    });
-    // avg prompt 300, avg completion 100
-    expect(s.cost_per_check_usd).toBeCloseTo((300 / 1e6) * 0.5 + (100 / 1e6) * 2, 12);
-    const md = renderMarkdown(s, "model-x", "t");
-    expect(md).toContain("per check");
-    expect(md).not.toContain("price unknown");
+  it("says cost was not reported when no call returned usage.cost", () => {
+    const s = summarize([row({ id: "a", label: "scam", level: "no_signs", cost_usd: null })], "nocost");
+    expect(s.cost_per_check_usd).toBeNull();
+    expect(renderMarkdown(s, "auto", "t")).toContain("not reported by the API");
   });
 });
 
@@ -136,7 +147,8 @@ describe("runMeasurement with a fake client", () => {
         urls: [],
         phones: [],
       }),
-      usage: { prompt_tokens: 250, completion_tokens: 60 },
+      usage: { prompt_tokens: 250, completion_tokens: 60, cost: 0.0005 },
+      model: "deepseek-v4p1-flash-1214-ultrafast",
     });
     const items = [
       { id: "A", text: "Please buy gift cards for me", label: "scam" },
@@ -151,6 +163,10 @@ describe("runMeasurement with a fake client", () => {
       expect(rows[0].level).toBe("high_risk"); // gift_card pattern
       expect(rows[0].prompt_tokens).toBe(250);
       expect(rows[0].completion_tokens).toBe(60);
+      expect(rows[0].cost_usd).toBeCloseTo(0.0005, 12);
+      expect(rows[0].models).toEqual(["deepseek-v4p1-flash-1214-ultrafast"]);
+      expect(rows[0].reading_attempts).toBe(1);
+      expect(rows[0].reading_failed).toBe(false);
       expect(rows[0].reading_ms).not.toBeNull();
       expect(rows[1].label).toBe("legit");
       const s = summarize(rows, "tiny");

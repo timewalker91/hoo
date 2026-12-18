@@ -132,7 +132,59 @@ describe("readMessage", () => {
       .mockResolvedValue(ok(JSON.stringify(CANNED))) as unknown as ChatClient;
     await readMessage("a message", { client });
     const body = (client as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as ChatRequestBody;
-    expect(body.model).toBe("accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast");
+    expect(body.model).toBe("auto");
+  });
+
+  it("retries with the error message when the first answer fails the schema", async () => {
+    const client = vi
+      .fn()
+      .mockResolvedValueOnce(ok(JSON.stringify({ scam_type: "pig_butchering" })))
+      .mockResolvedValueOnce(ok(JSON.stringify(CANNED))) as unknown as ChatClient;
+    const result = await readMessage("a message", { client, apiKey: "test-key" });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.attempts).toBe(2);
+    const retry = (client as unknown as ReturnType<typeof vi.fn>).mock.calls[1][0] as ChatRequestBody;
+    const last = retry.messages[retry.messages.length - 1];
+    expect(last.role).toBe("user");
+    expect(String(last.content)).toContain("did not match schema");
+    expect(retry.messages.some((m) => m.role === "assistant")).toBe(true);
+    // The pasted text is still only inside the one wrapped user turn.
+    expect(retry.messages.filter((m) => String(m.content).includes("<message>\na message")).length).toBe(1);
+  });
+
+  it("records the answering model and sums usage and cost over attempts", async () => {
+    const client = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        content: "not json",
+        model: "m1",
+        usage: { prompt_tokens: 10, completion_tokens: 5, cost: 0.001 },
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        content: JSON.stringify(CANNED),
+        model: "accounts/fireworks/models/deepseek-v4p1-flash-1214-ultrafast",
+        usage: { prompt_tokens: 20, completion_tokens: 7, cost: 0.002 },
+      }) as unknown as ChatClient;
+    const result = await readMessage("a message", { client, apiKey: "test-key" });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.model).toBe("accounts/fireworks/models/deepseek-v4p1-flash-1214-ultrafast");
+      expect(result.usage?.prompt_tokens).toBe(30);
+      expect(result.usage?.completion_tokens).toBe(12);
+      expect(result.usage?.cost).toBeCloseTo(0.003, 9);
+      expect(result.attempts).toBe(2);
+    }
+  });
+
+  it("accepts JSON wrapped in stray text", async () => {
+    const client = vi
+      .fn()
+      .mockResolvedValue(ok(`Here you go:\n${JSON.stringify(CANNED)}`)) as unknown as ChatClient;
+    const result = await readMessage("a message", { client, apiKey: "test-key" });
+    expect(result.ok).toBe(true);
+    expect(client).toHaveBeenCalledTimes(1);
   });
 
   it("wraps the pasted text in <message> tags in the user turn", async () => {

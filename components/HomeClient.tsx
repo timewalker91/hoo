@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { LANGS, getDict, type Lang } from "../src/lib/i18n.ts";
-import type { CheckResponse } from "../src/lib/check-flow.ts";
+import { checkReducer, INITIAL_CHECK_STATE, requestCheck } from "../src/lib/client-check.ts";
 import { ResultView } from "./ResultView.tsx";
 
 const MAX_TEXT_LENGTH = 8000;
@@ -27,10 +27,9 @@ type Payload = { text: string } | { image: string };
 export function HomeClient({ hasKey }: { hasKey: boolean }) {
   const [lang, setLang] = useState<Lang>("en");
   const [text, setText] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<CheckResponse | null>(null);
-  const [checkedText, setCheckedText] = useState<string | null>(null);
+  const [check, dispatch] = useReducer(checkReducer, INITIAL_CHECK_STATE);
+  const { loading, result, checkedText, source } = check;
+  const error = check.error ? getDict(lang).ui[check.error] : null;
   const [lastPayload, setLastPayload] = useState<Payload | null>(null);
   const [stampKey, setStampKey] = useState(0);
   const resultRef = useRef<HTMLDivElement | null>(null);
@@ -42,49 +41,32 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
     document.documentElement.lang = lang;
   }, [lang]);
 
+  // Each new check clears the previous result first (see checkReducer), so a
+  // failed screenshot can never leave an older text result on screen.
   async function postCheck(payload: Payload, langToCheck: Lang) {
-    const dict = getDict(langToCheck).ui;
     if ("text" in payload) {
       const trimmed = payload.text.trim();
       if (!trimmed) {
-        setError(dict.errorEmpty);
+        dispatch({ type: "invalid", error: "errorEmpty" });
         return;
       }
       if (trimmed.length > MAX_TEXT_LENGTH) {
-        setError(dict.errorTooLong);
+        dispatch({ type: "invalid", error: "errorTooLong" });
         return;
       }
       payload = { text: trimmed };
     }
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/check", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, lang: langToCheck }),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data) {
-        if (res.status === 413) setError(dict.errorImageTooBig);
-        else if ("image" in payload && (res.status === 400 || res.status === 502 || res.status === 503))
-          setError(res.status === 400 ? dict.errorImageType : dict.errorVisionFailed);
-        else if (res.status === 400) setError(dict.errorTooLong);
-        else setError(dict.errorGeneric);
-        return;
-      }
-      const response = data as CheckResponse;
-      setResult(response);
+    dispatch({ type: "start" });
+    const outcome = await requestCheck(payload, langToCheck);
+    dispatch(outcome);
+    if (outcome.type === "success") {
       setLastPayload(payload);
-      setCheckedText("image" in payload ? (response.transcribed_text ?? "") : payload.text);
       setStampKey((k) => k + 1);
       requestAnimationFrame(() => {
         resultRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
       });
-    } catch {
-      setError(dict.errorGeneric);
-    } finally {
-      setLoading(false);
+    } else {
+      setLastPayload(null);
     }
   }
 
@@ -101,13 +83,12 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    const dict = getDict(lang).ui;
     if (file.type !== "image/png" && file.type !== "image/jpeg") {
-      setError(dict.errorImageType);
+      dispatch({ type: "fail", error: "errorImageType" });
       return;
     }
     if (file.size > MAX_IMAGE_BYTES) {
-      setError(dict.errorImageTooBig);
+      dispatch({ type: "fail", error: "errorImageTooBig" });
       return;
     }
     const reader = new FileReader();
@@ -115,10 +96,10 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
       if (typeof reader.result === "string") {
         void postCheck({ image: reader.result }, lang);
       } else {
-        setError(dict.errorVisionFailed);
+        dispatch({ type: "fail", error: "errorVisionFailed" });
       }
     };
-    reader.onerror = () => setError(dict.errorVisionFailed);
+    reader.onerror = () => dispatch({ type: "fail", error: "errorVisionFailed" });
     reader.readAsDataURL(file);
   }
 
@@ -233,6 +214,7 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
             lang={result.lang}
             messageText={checkedText}
             stampKey={stampKey}
+            source={source ?? undefined}
           />
         )}
       </div>

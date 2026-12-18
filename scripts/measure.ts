@@ -16,14 +16,8 @@ import { DEFAULT_MODEL, fireworksClient, MISSING_KEY_MESSAGE, type ChatClient } 
 import { runCheck } from "../src/lib/check-flow.ts";
 import type { VerdictLevel } from "../src/lib/verdict.ts";
 
-/**
- * Token prices in USD per million tokens for DeepSeek V4.1 Flash (standard
- * and Ultra-fast) from https://fireworks.ai/pricing.
- * NOT CONFIRMED: the pricing pages were unreachable from the build machine on
- * 2026-12-17. Leave null until confirmed — the summary prints "price unknown"
- * rather than guessing. Fill in when confirmed, with the date checked.
- */
-export const PRICES: { promptPerMillionUSD: number; completionPerMillionUSD: number } | null = null;
+// Cost is measured, not estimated: Fireworks Nexus returns usage.cost (USD)
+// on every response, and we sum it per check. No price table is needed.
 
 export type MeasureItem = {
   id: string;
@@ -44,6 +38,14 @@ export type MeasureRow = {
   total_ms: number;
   prompt_tokens: number;
   completion_tokens: number;
+  /** Sum of usage.cost over this check's model calls; null if never reported. */
+  cost_usd: number | null;
+  /** Model(s) Nexus "auto" chose for this check (the response's "model" field). */
+  models: string[];
+  /** Model calls made by the reading step (1 = first answer used, 2 = retried). */
+  reading_attempts: number;
+  /** True when the reading step failed after its retry (verdict from rules only). */
+  reading_failed: boolean;
 };
 
 export type MeasureSummary = {
@@ -56,11 +58,21 @@ export type MeasureSummary = {
   legit_false_alarms: number;
   legit_high_or_reported: number;
   median_total_ms: number;
+  p90_total_ms: number;
   p95_total_ms: number;
   median_model_ms: number | null;
+  p90_model_ms: number | null;
   avg_prompt_tokens: number;
   avg_completion_tokens: number;
+  /** Mean measured cost per check (usage.cost), over checks that reported one. */
   cost_per_check_usd: number | null;
+  total_cost_usd: number | null;
+  /** How often Nexus "auto" chose each model, over all reading calls. */
+  model_counts: Record<string, number>;
+  /** Checks whose first reading answer was unusable and needed the retry. */
+  reading_retries: number;
+  /** Checks where the reading still failed after the retry. */
+  reading_failures: number;
   misses: string[];
   false_alarms: string[];
   /** Per example_kind breakdown (e.g. reported-only scam messages). */
@@ -93,28 +105,24 @@ function median(values: number[]): number {
   return s.length % 2 === 0 ? (s[mid - 1] + s[mid]) / 2 : s[mid];
 }
 
-export function summarize(
-  rows: MeasureRow[],
-  setLabel: string,
-  prices: typeof PRICES = PRICES,
-): MeasureSummary {
+export function summarize(rows: MeasureRow[], setLabel: string): MeasureSummary {
   const scams = rows.filter((r) => r.label === "scam");
   const legit = rows.filter((r) => r.label === "legit");
   const totals = rows.map((r) => r.total_ms).sort((a, b) => a - b);
   const modelTimes = rows
     .map((r) => r.reading_ms)
-    .filter((v): v is number => typeof v === "number");
+    .filter((v): v is number => typeof v === "number")
+    .sort((a, b) => a - b);
   const avgPrompt = rows.length
     ? rows.reduce((n, r) => n + r.prompt_tokens, 0) / rows.length
     : 0;
   const avgCompletion = rows.length
     ? rows.reduce((n, r) => n + r.completion_tokens, 0) / rows.length
     : 0;
-  const cost =
-    prices === null
-      ? null
-      : (avgPrompt / 1_000_000) * prices.promptPerMillionUSD +
-        (avgCompletion / 1_000_000) * prices.completionPerMillionUSD;
+  const costs = rows.map((r) => r.cost_usd).filter((v): v is number => typeof v === "number");
+  const totalCost = costs.length ? costs.reduce((a, b) => a + b, 0) : null;
+  const model_counts: Record<string, number> = {};
+  for (const r of rows) for (const m of r.models) model_counts[m] = (model_counts[m] ?? 0) + 1;
 
   const by_kind: MeasureSummary["by_kind"] = {};
   for (const r of rows) {
@@ -148,11 +156,17 @@ export function summarize(
     legit_false_alarms: legit.filter((r) => r.level !== "no_signs").length,
     legit_high_or_reported: legit.filter((r) => HIGH.includes(r.level)).length,
     median_total_ms: median(totals),
+    p90_total_ms: percentile(totals, 90),
     p95_total_ms: percentile(totals, 95),
     median_model_ms: modelTimes.length ? median(modelTimes) : null,
+    p90_model_ms: modelTimes.length ? percentile(modelTimes, 90) : null,
     avg_prompt_tokens: Math.round(avgPrompt),
     avg_completion_tokens: Math.round(avgCompletion),
-    cost_per_check_usd: cost,
+    cost_per_check_usd: totalCost === null ? null : totalCost / costs.length,
+    total_cost_usd: totalCost,
+    model_counts,
+    reading_retries: rows.filter((r) => r.reading_attempts > 1).length,
+    reading_failures: rows.filter((r) => r.reading_failed).length,
     misses: scams.filter((r) => r.level === "no_signs").map((r) => r.id),
     false_alarms: legit.filter((r) => r.level !== "no_signs").map((r) => r.id),
     by_kind,
@@ -161,13 +175,16 @@ export function summarize(
 
 export function renderMarkdown(summary: MeasureSummary, model: string, timestamp: string): string {
   const costLine =
-    summary.cost_per_check_usd === null
-      ? "price unknown"
-      : `$${summary.cost_per_check_usd.toFixed(6)} per check (avg tokens × PRICES)`;
+    summary.cost_per_check_usd === null || summary.total_cost_usd === null
+      ? "not reported by the API"
+      : `$${summary.cost_per_check_usd.toFixed(6)} per check, $${summary.total_cost_usd.toFixed(4)} total (measured usage.cost)`;
+  const modelLines = Object.entries(summary.model_counts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([m, n]) => `- \`${m}\`: ${n}`);
   const lines = [
     `# Measurement: ${summary.set}`,
     "",
-    `- Model: \`${model}\``,
+    `- Model requested: \`${model}\``,
     `- Time: ${timestamp}`,
     `- Items: ${summary.total} (${summary.scams} scam, ${summary.legit} legit)`,
     "",
@@ -180,9 +197,17 @@ export function renderMarkdown(summary: MeasureSummary, model: string, timestamp
     "",
     "## Time",
     "",
-    `- Median total time: ${summary.median_total_ms} ms`,
-    `- p95 total time: ${summary.p95_total_ms} ms`,
-    `- Median model time: ${summary.median_model_ms === null ? "n/a" : `${summary.median_model_ms} ms`}`,
+    `- Total time: median ${summary.median_total_ms} ms, p90 ${summary.p90_total_ms} ms, p95 ${summary.p95_total_ms} ms`,
+    `- Model time: ${summary.median_model_ms === null ? "n/a" : `median ${summary.median_model_ms} ms, p90 ${summary.p90_model_ms} ms`}`,
+    "",
+    "## Models chosen by the router (reading calls)",
+    "",
+    ...(modelLines.length ? modelLines : ["- none reported"]),
+    "",
+    "## Reading reliability",
+    "",
+    `- Needed the retry: ${summary.reading_retries} / ${summary.total}`,
+    `- Failed after retry (rules-only verdict): ${summary.reading_failures} / ${summary.total}`,
     "",
     "## Cost",
     "",
@@ -221,12 +246,18 @@ export async function runMeasurement(
   async function measureOne(item: MeasureItem): Promise<MeasureRow> {
     let prompt = 0;
     let completion = 0;
+    let cost: number | null = null;
+    let calls = 0;
+    const models: string[] = [];
     const wrapped: ChatClient = async (body) => {
+      calls++;
       const res = await deps.client(body);
       if (res.ok && res.usage) {
         prompt += res.usage.prompt_tokens;
         completion += res.usage.completion_tokens;
+        if (typeof res.usage.cost === "number") cost = (cost ?? 0) + res.usage.cost;
       }
+      if (res.ok && res.model) models.push(res.model);
       return res;
     };
     const outcome = await runCheck(
@@ -245,6 +276,10 @@ export async function runMeasurement(
         total_ms: 0,
         prompt_tokens: prompt,
         completion_tokens: completion,
+        cost_usd: cost,
+        models,
+        reading_attempts: calls,
+        reading_failed: true,
       };
     }
     const b = outcome.body;
@@ -259,6 +294,10 @@ export async function runMeasurement(
       total_ms: b.timings.total_ms,
       prompt_tokens: prompt,
       completion_tokens: completion,
+      cost_usd: cost,
+      models,
+      reading_attempts: calls,
+      reading_failed: b.verdict.partial,
     };
   }
 
@@ -335,7 +374,7 @@ async function main() {
   writeFileSync(
     `${base}.json`,
     JSON.stringify(
-      { meta: { set: setLabel, model, timestamp, only_kind: args.onlyKind ?? null, prices: PRICES }, rows, summary },
+      { meta: { set: setLabel, model, timestamp, only_kind: args.onlyKind ?? null }, rows, summary },
       null,
       2,
     ),

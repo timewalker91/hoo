@@ -58,29 +58,39 @@ Three rules run through the whole app:
 
 ## Measured results
 
-_To be filled by `npm run measure` on the held-out set (`tests/data/heldout.json`), reported for all items and for the `reported` kind separately (`--only-kind reported`)._
+Measured on 2026-12-18 with `npm run measure` on the **held-out set only** (`tests/data/heldout.json`, published messages collected by a separate session and never used for tuning). Requested model: `auto` (the Fireworks Nexus router). Cost is the API's own `usage.cost`, summed per check. Times are per check, end to end (model reading + domain/pattern/tracker checks in parallel), run 4 at a time from a laptop.
 
-| Metric | Value |
-| --- | --- |
-| Held-out set | pending |
-| Scams detected (reported / high_risk / careful) | pending |
-| Scams at high_risk or reported | pending |
-| False alarms on legit messages | pending |
-| Legit messages at high_risk or reported | pending |
-| Median total time / p95 total time | pending |
-| Median model time | pending |
-| Cost per check | price unknown until Fireworks prices are confirmed |
+| Metric | All held-out items | Reported scam messages only |
+| --- | --- | --- |
+| Items | 53 (38 scam, 15 legit) | 24 (all scam) |
+| Scams flagged (reported / high risk / be careful) | 29 / 38 | 22 / 24 |
+| Scams at high risk or reported | 26 / 38 | 19 / 24 |
+| Legit messages flagged (anything but "no scam signs") | **12 / 15** | — |
+| Legit messages at high risk or reported | **11 / 15** | — |
+| Total time per check, median / p90 | 1.13 s / 1.67 s | 1.16 s / 1.69 s |
+| Model reading time, median / p90 | 1.13 s / 1.67 s | 1.16 s / 1.69 s |
+| Measured cost per check | $0.00063 | $0.00071 |
+| Models the router chose (reading calls) | DeepSeek V4.1 Flash Ultra-fast (`deepseek-v4p1-flash-1214-ultrafast`) 51, `glm-5p3` 1, `glm-5p3-flash` 1 | `deepseek-v4p1-flash-1214-ultrafast` 22, `glm-5p3` 2 |
+| Readings that needed the retry / failed after it | 0 / 0 | 0 / 0 |
 
-Honesty note: the 60-message set in `tests/data/messages.json` (30 scam, 30 legitimate) was written for development and for tuning the rule checks. It is **not** used for the results reported above, and numbers measured on it are training numbers, not results.
+The two columns are two separate runs, so the reported-only rows can differ slightly from the same items inside the all-items run (21 of the 24 were flagged there, 22 here): the router and model are not perfectly repeatable.
+
+What these numbers say:
+
+- **Misses:** 9 of 38 scam messages got "No scam signs found": 6 agency-written illustrative examples and 3 messages someone reported receiving.
+- **False alarms are the weak spot.** 12 of the 15 legitimate messages (all real bank fraud-alert samples and USPS texts) were flagged, 11 of them as high risk. In the 11 high-risk cases the rule that fired was "two or more verified red flags from the model's reading"; the 12th was "be careful" from the model's claim alone. In other words, the model reads a real fraud alert as a bank-impersonation scam and code turns that into a high-risk verdict. No high-risk pattern rule (gift cards, crypto ATM, wire, etc.) fired on them. Because this is the held-out set, we report the number as measured and did not tune the prompt or rules against these messages.
+- The legit side of the held-out set is narrow (bank alerts and USPS only), so it says nothing yet about everyday personal messages.
+
+Honesty note: the 60-message set in `tests/data/messages.json` (30 scam, 30 legitimate) was written for development and used for tuning the rule checks. It is **not** used for the results above; numbers measured on it would be training numbers. The held-out measurement covers pasted **text messages only**.
 
 ## How Fireworks Nexus was used
 
 The whole app was built in Claude Code connected to Fireworks Nexus (Nexus Auto). The build session's turns were served by Fireworks open models: **293 turns by DeepSeek V4.1 Flash on Ultra-fast** and **66 turns by GLM 5.3**, about **580K output tokens** in total.
 
-The app itself calls Fireworks for two things:
+The app itself also runs on the Nexus router. Every model call sends model `auto`, and Nexus picks the model per request; the key used here is a Nexus plan key, which refuses specific model ids (HTTP 403). Each response says which model answered and what it cost (`usage.cost`), and the result page's footer shows it ("read by deepseek-v4p1-flash-1214-ultrafast via Fireworks Nexus"). The app uses Nexus for two things:
 
-- **Reading messages:** DeepSeek V4.1 Flash Ultra-fast router (`accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast`, set via `FIREWORKS_MODEL`).
-- **Transcribing screenshots:** a Kimi vision model (`accounts/fireworks/models/kimi-k3`, set via `FIREWORKS_VISION_MODEL`).
+- **Reading messages** (`FIREWORKS_MODEL`, default `auto`): on the held-out run the router chose DeepSeek V4.1 Flash Ultra-fast for 51 of 53 readings and GLM 5.3 for the other 2.
+- **Transcribing screenshots** (`FIREWORKS_VISION_MODEL`, default `auto`): the image goes to the router with a transcription-only prompt; the text then runs through the same pipeline.
 
 Nexus usage screenshot: `docs/nexus-usage.png` _(to be added)_.
 
@@ -95,8 +105,8 @@ npm install
 cp .env.example .env.local
 # edit .env.local:
 #   FIREWORKS_API_KEY=your-key
-#   FIREWORKS_MODEL=accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast   (optional; this is the default)
-#   FIREWORKS_VISION_MODEL=accounts/fireworks/models/kimi-k3                        (optional; this is the default)
+#   FIREWORKS_MODEL=auto          (optional; default — the Nexus router picks the model)
+#   FIREWORKS_VISION_MODEL=auto   (optional; default)
 
 npm run dev            # http://localhost:3000 (or: npm run dev -- -p 3210)
 npm test               # unit tests, no network needed

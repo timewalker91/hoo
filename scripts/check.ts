@@ -39,7 +39,12 @@ async function main() {
   console.log(
     `\nQuotes: ${kept.length} verified, ${dropped.length} dropped (not found in the message).`,
   );
-  console.log(`Time: ${result.ms} ms`);
+  console.log(`Time: ${result.ms} ms (attempts: ${result.attempts})`);
+  console.log(`Model: ${result.model ?? "not reported"} via Fireworks Nexus`);
+  const cost = result.usage?.cost;
+  console.log(
+    `Tokens: ${result.usage?.prompt_tokens ?? "?"} in, ${result.usage?.completion_tokens ?? "?"} out · cost: ${typeof cost === "number" ? `$${cost.toFixed(6)}` : "not reported"}`,
+  );
 }
 
 main();

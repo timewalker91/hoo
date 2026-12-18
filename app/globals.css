@@ -708,3 +708,14 @@ mark.hl {
     padding: 10px 14px;
   }
 }
+
+/* Which input a result came from (text / screenshot / …) */
+.result-source {
+  margin: 0 0 12px;
+  font-family: var(--type-mono);
+  font-size: 0.8rem;
+  color: var(--slate);
+}
+.result-source-label {
+  font-weight: 600;
+}
