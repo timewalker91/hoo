@@ -136,8 +136,12 @@ What these numbers say, plainly:
 
 - **The false-alarm fix held on new messages.** Real alerts from organizations the app had never seen: 1 of 24 got "be careful", none got "high risk" (v1, before the fix: 12 of 15 flagged, 11 high risk).
 - **But the fix moved most scams down to "be careful".** 16 of 26 scams got "be careful" and only 1 reached "high risk". In 15 of those 16, the only rule that fired was the model's verified red flags, which by design no longer reach "high risk" without a signal checked in code. "Be careful" still tells the person not to click, call or pay, but it is a weaker warning than these messages deserve.
-- **Why code found so little here:** the published examples have their links and phone numbers replaced with `[link]`/`[phone]`, so the domain-age check, the main code-checked signal for link-based lures (fake toll, delivery, tax refund), can't run. Many v2 scams are openers or link lures whose request is "click the link", not a payment, code or gift card the pattern rules look for. On a real message the link's domain is present and a days-old domain would raise "high risk"; this set cannot show that.
-- **Misses:** 9 of 26 scams got "No scam signs found" (4 reported, 4 illustrative, 1 template).
+- **A measurement artifact:** v2 replaces every link with `[link]` (and phone numbers with `[phone]`) for safety, so the website-age check, our main code check for link-based lures, cannot run on this set. Many v2 scams are link lures whose only request is "click the link", not a payment, code or gift card that the pattern rules look for.
+- **Misses:** 9 of 26 scams got "No scam signs found" (4 reported, 4 illustrative, 1 template). What they are:
+  - 5 are conversation openers with no request yet (4 "hello / wrong person" openers and 1 "still looking for a part-time remote job?"). By design these look harmless on their own.
+  - 2 are fragments (a subject line, a short phrase).
+  - 1 is a fake bank alert that copies a real credit union's alert format word for word; its own source page says only the sender's number gives it away. That is exactly why the advice is to call the number on your card, not the one in the message.
+  - 1 is a legal-threat "paperwork delivery" message.
 
 **Gaps in v2** (from its collection notes): no legitimate delivery notifications or school alerts; few one-time-code texts (Microsoft and one bank only); only Canadian pharmacy samples; no "withdrawal fee" investment messages; crypto-ATM scams only indirectly; thin grandparent / family-emergency coverage (two illustrative items).
 
