@@ -53,10 +53,14 @@ Three rules run through the whole app:
 
 - **Quotes are verified word for word.** Every quote the model returns is checked against the message (ignoring only case, whitespace, and curly/straight quote marks, and requiring at least 4 characters). Any quote that is not really in the message is dropped and counted.
 - **Deterministic pattern rules cannot be talked out of a red flag.** Gift cards, crypto ATM/QR deposits, wire transfers, fees to unlock a withdrawal, remote-access apps, "don't tell your bank/family", "safe account" transfers, one-time-code requests, and tight deadlines are detected by code on the raw text — so a prompt-injected or failed model reading cannot hide them. The pasted text is also wrapped in `<message>` tags and the system prompt says tagged content is data, never instructions.
-- **The model alone can never push a verdict above "careful".** High risk needs a strong pattern hit, two or more verified red flags, or a newly registered domain together with scam signs. "Reported scam" requires a match in the DFPI Crypto Scam Tracker snapshot.
+- **The model alone can never push a verdict above "careful".** High risk needs a signal checked in code: a strong pattern hit, a newly registered domain together with scam signs, or the model's verified red flags plus a code-checked ask to pay or to give login or card details. "Reported scam" requires a match in the DFPI Crypto Scam Tracker snapshot.
 - **Partial mode is labeled.** If the model is unavailable (for example, no API key), the check still runs the rule checks and domain lookups, and the page says: "The reading model isn't connected yet, so this result uses the rule checks only." The footer drops the model line too.
 
 ## Measured results
+
+Three parts: (1) the first held-out run, which found a real problem; (2) what we changed; (3) a fresh held-out run after the change.
+
+### 1. Held-out v1, before the fix
 
 Measured on 2026-12-18 with `npm run measure` on the **held-out set only** (`tests/data/heldout.json`, published messages collected by a separate session and never used for tuning). Requested model: `auto` (the Fireworks Nexus router). Cost is the API's own `usage.cost`, summed per check. Times are per check, end to end (model reading + domain/pattern/tracker checks in parallel), run 4 at a time from a laptop.
 
@@ -78,10 +82,37 @@ The two columns are two separate runs, so the reported-only rows can differ slig
 What these numbers say:
 
 - **Misses:** 9 of 38 scam messages got "No scam signs found": 6 agency-written illustrative examples and 3 messages someone reported receiving.
-- **False alarms are the weak spot.** 12 of the 15 legitimate messages (all real bank fraud-alert samples and USPS texts) were flagged, 11 of them as high risk. In the 11 high-risk cases the rule that fired was "two or more verified red flags from the model's reading"; the 12th was "be careful" from the model's claim alone. In other words, the model reads a real fraud alert as a bank-impersonation scam and code turns that into a high-risk verdict. No high-risk pattern rule (gift cards, crypto ATM, wire, etc.) fired on them. Because this is the held-out set, we report the number as measured and did not tune the prompt or rules against these messages.
+- **False alarms are the weak spot.** 12 of the 15 legitimate messages (all real bank fraud-alert samples and USPS texts) were flagged, 11 of them as high risk. In the 11 high-risk cases the rule that fired was "two or more verified red flags from the model's reading"; the 12th was "be careful" from the model's claim alone. In other words, the model reads a real fraud alert as a bank-impersonation scam and code turns that into a high-risk verdict. No high-risk pattern rule (gift cards, crypto ATM, wire, etc.) fired on them. These v1 numbers stay as measured; the fix is described in part 2.
 - The legit side of the held-out set is narrow (bank alerts and USPS only), so it says nothing yet about everyday personal messages.
 
-Honesty note: the 60-message set in `tests/data/messages.json` (30 scam, 30 legitimate) was written for development and used for tuning the rule checks. It is **not** used for the results above; numbers measured on it would be training numbers. The held-out measurement covers pasted **text messages only**.
+### 2. What we changed, and why
+
+The v1 run showed the app calling real bank fraud alerts "high risk". The cause was one rule: two or more red flags from the model's reading (quotes verified word for word, but the judgment is the model's) was enough for "high risk". That broke our own principle, which already said the model's claim alone can only reach "be careful".
+
+The fix, decided on that principle rather than fitted to the v1 messages:
+
+- **Only evidence checked in code can raise "high risk":** a high-risk pattern (gift cards, crypto ATM, wire, withdrawal fee, "safe account", remote access, one-time code), a domain registered under 90 days ago together with a scam type, or the model's red flags **plus** a code-checked ask in the message itself (to pay or send money, or to give a password, login or card details). The model's red flags without any of these now give "be careful". A DFPI tracker match still gives "reported".
+- **The reading prompt now describes real alerts:** real banks, card issuers, carriers and pharmacies ask you to reply YES/NO, open their official app, or call the number on your card; they never ask for a code, PIN, password, or payment by gift card, wire or crypto; urgency alone in such an alert is not a red flag. Written from general knowledge, not from any held-out message.
+- All model calls already ran at temperature 0; the 21-vs-22 difference between runs comes from the router, not sampling settings.
+
+We checked the change only on the 60-message development set (which exists for tuning):
+
+| Development set (60: 30 scam, 30 legit) | Before | After |
+| --- | --- | --- |
+| Scams flagged | 30 / 30 | 30 / 30 |
+| Scams at high risk or reported | 28 / 30 | 19 / 30 |
+| Legit messages flagged | 5 / 30 | 0 / 30 |
+| Legit messages at high risk | 3 / 30 | 0 / 30 |
+
+The trade-off is deliberate: fewer scams reach "high risk" when nothing in the message can be checked (for example an early "wrong number" chat with no request yet, or a link whose domain age can't be looked up); they get "be careful" instead, which still tells the person not to click, call or pay.
+
+Because the failure analysis used v1, v1 is no longer a clean test, and we did not re-run it after the change.
+
+### 3. Held-out v2, after the fix
+
+_Pending: a fresh held-out set (new published alerts and scam texts, no overlap with v1), measured once after the change._
+
+Honesty note: the 60-message set in `tests/data/messages.json` (30 scam, 30 legitimate) was written for development and used for tuning the rule checks. It is **not** used for the held-out results; its before/after numbers above are tuning numbers. The held-out measurement covers pasted **text messages only**.
 
 ## How Fireworks Nexus was used
 

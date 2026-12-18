@@ -232,3 +232,47 @@ describe("runCheck", () => {
     }
   });
 });
+
+describe("runCheck: corroborating ask evidence", () => {
+  const NONE: Reading = {
+    scam_type: "none",
+    stage: null,
+    red_flags: [],
+    money_requested: null,
+    payment_method: "none",
+    urls: [],
+    phones: [],
+  };
+
+  it("hides a pay/send ask that did not change the verdict", async () => {
+    const out = await runCheck(
+      { text: "Can you send me $20 for the pizza tonight?" },
+      { client: fakeClient(NONE), fetch: oldFetch, now: () => NOW, dfpiSnapshot: [] },
+    );
+    expect(out.status).toBe(200);
+    if (out.status !== 200) return;
+    expect(out.body.verdict.level).toBe("no_signs");
+    expect(out.body.evidence.some((e) => e.check === "pattern:pay_or_login_ask")).toBe(false);
+  });
+
+  it("shows the ask when it raised the verdict to high risk", async () => {
+    const text = "Your toll is unpaid. Pay the $6.85 balance today or a fine is added.";
+    const reading: Reading = {
+      ...NONE,
+      scam_type: "fake_toll_delivery",
+      red_flags: [
+        { quote: "Your toll is unpaid", why: "Unexpected toll notice" },
+        { quote: "or a fine is added", why: "Threat" },
+      ],
+    };
+    const out = await runCheck(
+      { text },
+      { client: fakeClient(reading), fetch: oldFetch, now: () => NOW, dfpiSnapshot: [] },
+    );
+    expect(out.status).toBe(200);
+    if (out.status !== 200) return;
+    expect(out.body.verdict.level).toBe("high_risk");
+    expect(out.body.verdict.reasons.map((r) => r.rule)).toContain("flags_with_ask");
+    expect(out.body.evidence.some((e) => e.check === "pattern:pay_or_login_ask")).toBe(true);
+  });
+});

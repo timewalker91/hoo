@@ -4,6 +4,12 @@ import type { EvidenceResult } from "./evidence/types.ts";
 /**
  * Fixed, unit-tested rules produce the verdict. The model never decides it.
  * The best result is "no_signs": "No scam signs found. If unsure, call your bank."
+ *
+ * Principle: the model's reading can raise concern ("careful"), but only a
+ * signal checked in code can raise "high risk": a high-risk pattern, a newly
+ * registered domain (with a scam type), or the model's verified red flags
+ * together with a code-checked ask to pay or to give login/card details.
+ * A DFPI tracker match gives "reported".
  */
 
 export const VERDICT_LEVELS = ["reported", "high_risk", "careful", "no_signs"] as const;
@@ -23,6 +29,12 @@ export const HIGH_RISK_PATTERNS = [
 /** Pattern hits that only raise the verdict to "careful" on their own. */
 export const SOFT_PATTERNS = ["dont_tell_others", "tight_deadline"] as const;
 
+/**
+ * Pattern hits that never change the verdict on their own, but turn two or
+ * more verified model red flags into "high risk".
+ */
+export const CORROBORATING_PATTERNS = ["pay_or_login_ask"] as const;
+
 export const VERDICT_RULES = [
   "dfpi_match",
   "pattern:gift_card",
@@ -34,6 +46,8 @@ export const VERDICT_RULES = [
   "pattern:code_request",
   "pattern:dont_tell_others",
   "pattern:tight_deadline",
+  "pattern:pay_or_login_ask",
+  "flags_with_ask",
   "two_or_more_red_flags",
   "new_domain_with_scam_type",
   "model_claim_only",
@@ -100,6 +114,10 @@ export function decide(
     const p = patternRuleOf(e);
     return p !== null && (SOFT_PATTERNS as readonly string[]).includes(p);
   });
+  const asks = evidence.filter((e) => {
+    const p = patternRuleOf(e);
+    return p !== null && (CORROBORATING_PATTERNS as readonly string[]).includes(p);
+  });
   const newDomains = evidence.filter(isNewDomainFlag);
 
   // 1. Reported scam: a DFPI snapshot match.
@@ -123,8 +141,12 @@ export function decide(
     }
     return { level: "high_risk", reasons, partial };
   }
-  if (hasScamType && verifiedFlags >= 2) {
-    add("two_or_more_red_flags", `${verifiedFlags} verified red flags`);
+  if (hasScamType && verifiedFlags >= 2 && asks.length > 0) {
+    add(
+      "flags_with_ask",
+      `${verifiedFlags} verified red flags, and the message asks: "${asks[0].matched ?? ""}"`,
+    );
+    for (const e of asks) add(`pattern:${patternRuleOf(e)}` as VerdictRule, e.detail);
     if (newDomains.length > 0) add("new_domain_with_scam_type", newDomains[0].detail);
     return { level: "high_risk", reasons, partial };
   }
@@ -143,7 +165,11 @@ export function decide(
   if (softPatterns.length > 0) {
     for (const e of softPatterns) add(`pattern:${patternRuleOf(e)}` as VerdictRule, e.detail);
   }
-  if (hasScamType) {
+  if (hasScamType && verifiedFlags >= 2) {
+    // Model-judged flags (quotes verified) without a code-checked signal:
+    // concern, not high risk.
+    add("two_or_more_red_flags", `${verifiedFlags} verified red flags`);
+  } else if (hasScamType) {
     // The model's claim alone can never go higher than "careful".
     add(
       "model_claim_only",

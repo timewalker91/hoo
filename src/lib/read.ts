@@ -26,6 +26,11 @@ Common scam scripts you should recognize:
 - Gift-card requests: urgent request to buy gift cards and share the codes.
 - Crypto ATM instructions: tells the person to deposit cash at a Bitcoin ATM or scan a QR code.
 
+How real alerts look (do not flag these features on their own):
+- Real banks, card issuers, carriers, delivery companies and pharmacies send alerts that ask you to reply YES or NO, to open their official app, or to call the number on the back of your card or on their official website.
+- They never ask for a one-time code, PIN or password, and never ask for payment by gift card, wire transfer or crypto.
+- Urgency alone in an alert like that ("we blocked a charge", "please confirm today") is not a red flag. Flag what the message asks you to do, not the fact that it is an alert.
+
 Extraction rules:
 1. red_flags: each entry has "quote" and "why". "quote" MUST be copied word for word from the message — exact characters, spelling, and punctuation. Never paraphrase, fix typos, or combine separate parts of the message. "why" is one short sentence explaining the red flag.
 2. If there are no scam signs, return scam_type "none", stage null, red_flags [], money_requested null, payment_method "none", and empty urls and phones (unless the message itself contains URLs or phone numbers, which you may still list).

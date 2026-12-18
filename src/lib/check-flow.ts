@@ -6,7 +6,7 @@ import { verifyQuotes } from "./quotes.ts";
 import { gatherEvidence, type EvidenceResult } from "./evidence/index.ts";
 import { checkDomains, collectDomains, type FetchLike } from "./evidence/domain.ts";
 import type { DfpiEntry } from "./evidence/dfpi.ts";
-import { decide, type Verdict, type VerdictRule } from "./verdict.ts";
+import { CORROBORATING_PATTERNS, decide, type Verdict, type VerdictRule } from "./verdict.ts";
 import { getTracker } from "./scripts.ts";
 import { actionsFor, getDict, reasonText, verdictText, type Lang, LANGS } from "./i18n.ts";
 
@@ -203,6 +203,13 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
 
   // 4. Code decides the verdict.
   const verdict = decide(verifiedReading, evidence, { partial });
+  // Corroborating-only hits (asks to pay / give login details) are shown only
+  // when they actually raised the verdict; otherwise "send me $20 for pizza"
+  // would get a red-pen note on a "no scam signs" result.
+  const usedAsk = verdict.reasons.some((r) => r.rule === "flags_with_ask");
+  const shownEvidence = evidence.filter(
+    (e) => usedAsk || !CORROBORATING_PATTERNS.some((p) => e.check === `pattern:${p}`),
+  );
 
   // 5. Localize tracker + actions.
   const trackerRaw = getTracker(reading.scam_type, reading.stage);
@@ -244,7 +251,7 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
       },
       verified_flags: kept,
       dropped_quotes: dropped.length,
-      evidence,
+      evidence: shownEvidence,
       tracker,
       actions: actionsFor(lang, verdict.level),
       lang,

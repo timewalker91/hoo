@@ -49,13 +49,35 @@ describe("decide: high_risk", () => {
     expect(v.reasons.map((r) => r.rule)).toEqual([`pattern:${rule}`]);
   });
 
-  it("is high_risk when scam_type != none with 2+ verified red flags", () => {
+  it("is high_risk when 2+ verified red flags come with a code-checked ask to pay", () => {
     const v = decide(
-      reading({ scam_type: "romance", red_flags: [flag("a b c d"), flag("e f g h")] }),
-      [],
+      reading({ scam_type: "fake_toll_delivery", red_flags: [flag("a b c d"), flag("e f g h")] }),
+      [{ ...ev("pattern:pay_or_login_ask", "flag"), matched: "Pay the $6.85" }],
     );
     expect(v.level).toBe("high_risk");
-    expect(v.reasons.map((r) => r.rule)).toContain("two_or_more_red_flags");
+    expect(v.reasons.map((r) => r.rule)).toContain("flags_with_ask");
+    expect(v.reasons[0].detail).toContain("Pay the $6.85");
+  });
+
+  it("is only careful with 2+ verified red flags and no code-checked signal", () => {
+    // Principle: model-judged flags can raise concern, not high risk.
+    const v = decide(
+      reading({ scam_type: "bank_impersonation", red_flags: [flag("a b c d"), flag("e f g h")] }),
+      [],
+    );
+    expect(v.level).toBe("careful");
+    expect(v.reasons.map((r) => r.rule)).toEqual(["two_or_more_red_flags"]);
+  });
+
+  it("a pay/login ask alone never raises the verdict", () => {
+    const none = decide(reading({}), [ev("pattern:pay_or_login_ask", "flag")]);
+    expect(none.level).toBe("no_signs");
+    const oneFlag = decide(
+      reading({ scam_type: "other", red_flags: [flag("a b c d")] }),
+      [ev("pattern:pay_or_login_ask", "flag")],
+    );
+    expect(oneFlag.level).toBe("careful");
+    expect(oneFlag.reasons.map((r) => r.rule)).toEqual(["model_claim_only"]);
   });
 
   it("is high_risk when a new domain (under 90 days) pairs with scam_type != none", () => {

@@ -103,7 +103,11 @@ const EN: Dict = {
     "pattern:code_request": "The message asks for a one-time or verification code.",
     "pattern:dont_tell_others": "The message asks you not to tell your bank or family.",
     "pattern:tight_deadline": "The message uses a tight deadline to rush you.",
-    two_or_more_red_flags: "The message has 2 or more verified red flags.",
+    two_or_more_red_flags:
+      "The message has 2 or more warning signs, quoted exactly above.",
+    flags_with_ask:
+      "The message has 2 or more warning signs and asks you to pay, send money, or give login or card details.",
+    "pattern:pay_or_login_ask": "Asks you to pay or send money, or to give login or card details.",
     new_domain_with_scam_type:
       "A website in the message was registered in the last 90 days, and the message shows scam signs.",
     model_claim_only: "The message shows possible scam signs, but there is no strong proof yet.",
@@ -220,7 +224,9 @@ const ZH: Dict = {
     "pattern:code_request": "消息索要一次性验证码或验证码。",
     "pattern:dont_tell_others": "消息让您不要告诉银行或家人。",
     "pattern:tight_deadline": "消息用很紧的期限催促您。",
-    two_or_more_red_flags: "消息中有 2 个或以上经核实的危险信号。",
+    two_or_more_red_flags: "消息中有 2 个或以上警示信号（上面原文标出）。",
+    flags_with_ask: "消息中有 2 个或以上警示信号，而且要求您付款、汇钱，或提供登录或银行卡信息。",
+    "pattern:pay_or_login_ask": "要求您付款或汇钱，或提供登录或银行卡信息。",
     new_domain_with_scam_type: "消息中的网站在最近 90 天内注册，而且消息有诈骗迹象。",
     model_claim_only: "消息显示出可能的诈骗迹象，但还没有强有力的证据。",
     new_domain_only: "消息中的网站在最近 90 天内注册。",
@@ -364,7 +370,11 @@ const ES: Dict = {
     "pattern:code_request": "El mensaje pide un código de un solo uso o de verificación.",
     "pattern:dont_tell_others": "El mensaje le pide no contarle a su banco ni a su familia.",
     "pattern:tight_deadline": "El mensaje usa un plazo muy corto para apurarlo.",
-    two_or_more_red_flags: "El mensaje tiene 2 o más señales de alerta verificadas.",
+    two_or_more_red_flags:
+      "El mensaje tiene 2 o más señales de alerta, citadas arriba tal cual.",
+    flags_with_ask:
+      "El mensaje tiene 2 o más señales de alerta y le pide pagar, enviar dinero o dar datos de acceso o de su tarjeta.",
+    "pattern:pay_or_login_ask": "Le pide pagar o enviar dinero, o dar datos de acceso o de su tarjeta.",
     new_domain_with_scam_type:
       "Un sitio web del mensaje se registró en los últimos 90 días y el mensaje muestra señales de estafa.",
     model_claim_only: "El mensaje muestra posibles señales de estafa, pero aún no hay prueba fuerte.",

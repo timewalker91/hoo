@@ -154,10 +154,11 @@ describe("checkDomainAge (RDAP via IANA bootstrap, fake fetch)", () => {
 describe("pattern detectors", () => {
   const hitsFor = (text: string) => detectPatterns(text).map((h) => h.check);
 
-  it("has the 9 deterministic detectors", () => {
+  it("has the 10 deterministic detectors", () => {
     expect(DETECTORS.map((d) => d.rule).sort()).toEqual(
       [
         "code_request",
+        "pay_or_login_ask",
         "crypto_atm_qr",
         "dont_tell_others",
         "gift_card",
@@ -239,6 +240,22 @@ describe("pattern detectors", () => {
       "Your Windows license has expired and your device will be locked in 2 hours.",
     );
     expect(hits.map((h) => h.check)).toContain("pattern:tight_deadline");
+  });
+
+  it("pay_or_login_ask matches asks to pay or give login details, not money mentions", () => {
+    const hit = (t: string) => detectPatterns(t).some((h) => h.check === "pattern:pay_or_login_ask");
+    expect(hit("Pay the $6.85 balance now at the link.")).toBe(true);
+    expect(hit("Please send the release fee today.")).toBe(true);
+    expect(hit("Confirm your password at the link below.")).toBe(true);
+    expect(hit("Enter your card number to reschedule delivery.")).toBe(true);
+    expect(hit("Could you help with my travel fees?")).toBe(true);
+    expect(hit("A $4.50 customs fee is required before delivery.")).toBe(true);
+    // Mentions of money or statements, not asks:
+    expect(hit("Your direct deposit of $1,240.00 has been posted.")).toBe(false);
+    expect(hit("You can transfer funds in the app.")).toBe(false);
+    expect(hit("Your payment of $50 was received. Thank you.")).toBe(false);
+    // Negation guard:
+    expect(hit("We will never ask you to send money or confirm your password.")).toBe(false);
   });
 
   it("produces no flags on any of the 30 legitimate messages", () => {

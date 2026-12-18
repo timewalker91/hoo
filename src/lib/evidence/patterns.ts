@@ -101,6 +101,16 @@ export const DETECTORS: Detector[] = [
     exempt: negatedNear,
   },
   {
+    // Corroborating only (see verdict.ts): on its own this never raises the
+    // verdict — "can you send me $20 for pizza" is not a scam. It turns the
+    // model's verified red flags into "high risk" only together with them.
+    rule: "pay_or_login_ask",
+    pattern:
+      /\b(?:pay|send|wire|settle|help\s+(?:me\s+)?with)\b[^.!?\n]{0,40}?(?:\$\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?(?:usd|usdt|dollars)\b|\b(?:fees?|tax(?:es)?|balance|money|funds|payment|toll|charges?)\b)|\b(?:fee|charge|tax)\s+(?:is|are)\s+(?:required|due|needed)\b|\b(?:enter|confirm|verify|send|provide|update)\b[^.!?\n]{0,30}?\b(?:password|login|log-in|sign-in|card number|card details|ssn|social security number)\b/gi,
+    why: "The message asks you to pay or send money, or to give login or card details.",
+    exempt: negatedNear,
+  },
+  {
     rule: "tight_deadline",
     pattern: /\b(?:within|in)\s+\d+\s*(?:minutes?|mins?|hours?|hrs?)\b/gi,
     why: "A tight deadline is used to rush you into paying before you can check.",
