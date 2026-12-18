@@ -50,6 +50,19 @@ export type UiKey =
   | "sourceLabel"
   | "sourceText"
   | "sourceScreenshot"
+  | "modeLabel"
+  | "modeText"
+  | "modeEmail"
+  | "modeScreenshot"
+  | "modeCall"
+  | "emailLabel"
+  | "emailPlaceholder"
+  | "emailHint"
+  | "emailLinkLabel"
+  | "optional"
+  | "sentFrom"
+  | "replyGoesTo"
+  | "sourceEmail"
   | "noFlags"
   | "statusFlag"
   | "statusOk"
@@ -107,6 +120,11 @@ const EN: Dict = {
       "The message has 2 or more warning signs, quoted exactly above.",
     flags_with_ask:
       "The message has 2 or more warning signs and asks you to pay, send money, or give login or card details.",
+    email_sender_with_scam_type:
+      "The sender's address doesn't fit who the email claims to be, and the message shows scam signs.",
+    "email:reply_to_mismatch": "Replies would go to a different domain than the one the email came from.",
+    "email:free_mail_claims_org":
+      "It claims to be a company, bank or agency but was sent from a free personal email account.",
     "pattern:pay_or_login_ask": "Asks you to pay or send money, or to give login or card details.",
     new_domain_with_scam_type:
       "A website in the message was registered in the last 90 days, and the message shows scam signs.",
@@ -187,6 +205,19 @@ const EN: Dict = {
     sourceLabel: "What we checked",
     sourceText: "Pasted text",
     sourceScreenshot: "Screenshot (the text we read from it is shown below)",
+    modeLabel: "How did it reach you?",
+    modeText: "Text message",
+    modeEmail: "Email",
+    modeScreenshot: "Screenshot",
+    modeCall: "Phone call",
+    emailLabel: "Paste the whole email, including the From line",
+    emailPlaceholder: "From: Valley Bank <alerts@valleybank-help.example>\nSubject: Your account is on hold\n\nDear customer, …",
+    emailHint: "On a phone, tap the sender's name to see the real address.",
+    emailLinkLabel: "Paste a link from the email (press and hold the button, then Copy Link)",
+    optional: "optional",
+    sentFrom: "Sent from",
+    replyGoesTo: "Replies go to",
+    sourceEmail: "Email",
     noFlags: "No red flags were found in the message text.",
     statusFlag: "Flag",
     statusOk: "Checked",
@@ -226,6 +257,9 @@ const ZH: Dict = {
     "pattern:tight_deadline": "消息用很紧的期限催促您。",
     two_or_more_red_flags: "消息中有 2 个或以上警示信号（上面原文标出）。",
     flags_with_ask: "消息中有 2 个或以上警示信号，而且要求您付款、汇钱，或提供登录或银行卡信息。",
+    email_sender_with_scam_type: "发件人地址与邮件自称的身份不符，而且邮件有诈骗迹象。",
+    "email:reply_to_mismatch": "回复会发到另一个域名，而不是发件的那个域名。",
+    "email:free_mail_claims_org": "自称是公司、银行或政府机构，却是用免费的个人邮箱发出的。",
     "pattern:pay_or_login_ask": "要求您付款或汇钱，或提供登录或银行卡信息。",
     new_domain_with_scam_type: "消息中的网站在最近 90 天内注册，而且消息有诈骗迹象。",
     model_claim_only: "消息显示出可能的诈骗迹象，但还没有强有力的证据。",
@@ -333,6 +367,19 @@ const ZH: Dict = {
     sourceLabel: "检查的内容",
     sourceText: "粘贴的文字",
     sourceScreenshot: "截图（下面显示的是从截图中读出的文字）",
+    modeLabel: "您是怎么收到的？",
+    modeText: "短信",
+    modeEmail: "电子邮件",
+    modeScreenshot: "截图",
+    modeCall: "电话",
+    emailLabel: "粘贴整封邮件，包括“发件人”（From）那一行",
+    emailPlaceholder: "From: Valley Bank <alerts@valleybank-help.example>\nSubject: 您的账户已被冻结\n\n尊敬的客户，……",
+    emailHint: "在手机上，点一下发件人的名字就能看到真实的邮箱地址。",
+    emailLinkLabel: "粘贴邮件里的链接（长按按钮，然后选“拷贝链接”）",
+    optional: "可选",
+    sentFrom: "发件域名",
+    replyGoesTo: "回复会发到",
+    sourceEmail: "电子邮件",
     noFlags: "消息原文中没有发现危险信号。",
     statusFlag: "可疑",
     statusOk: "已核查",
@@ -374,6 +421,11 @@ const ES: Dict = {
       "El mensaje tiene 2 o más señales de alerta, citadas arriba tal cual.",
     flags_with_ask:
       "El mensaje tiene 2 o más señales de alerta y le pide pagar, enviar dinero o dar datos de acceso o de su tarjeta.",
+    email_sender_with_scam_type:
+      "La dirección del remitente no coincide con quien dice ser el correo, y el mensaje muestra señales de estafa.",
+    "email:reply_to_mismatch": "Las respuestas irían a un dominio distinto del que envió el correo.",
+    "email:free_mail_claims_org":
+      "Dice ser una empresa, banco o agencia, pero se envió desde una cuenta de correo personal gratuita.",
     "pattern:pay_or_login_ask": "Le pide pagar o enviar dinero, o dar datos de acceso o de su tarjeta.",
     new_domain_with_scam_type:
       "Un sitio web del mensaje se registró en los últimos 90 días y el mensaje muestra señales de estafa.",
@@ -487,6 +539,19 @@ const ES: Dict = {
     sourceLabel: "Lo que revisamos",
     sourceText: "Texto pegado",
     sourceScreenshot: "Captura de pantalla (abajo se muestra el texto que leímos)",
+    modeLabel: "¿Cómo le llegó?",
+    modeText: "Mensaje de texto",
+    modeEmail: "Correo electrónico",
+    modeScreenshot: "Captura de pantalla",
+    modeCall: "Llamada",
+    emailLabel: "Pegue el correo completo, incluida la línea «De» (From)",
+    emailPlaceholder: "From: Valley Bank <alerts@valleybank-help.example>\nSubject: Su cuenta está retenida\n\nEstimado cliente, …",
+    emailHint: "En el teléfono, toque el nombre del remitente para ver la dirección real.",
+    emailLinkLabel: "Pegue un enlace del correo (mantenga pulsado el botón y luego Copiar enlace)",
+    optional: "opcional",
+    sentFrom: "Enviado desde",
+    replyGoesTo: "Las respuestas van a",
+    sourceEmail: "Correo electrónico",
     noFlags: "No se encontraron señales de alerta en el texto del mensaje.",
     statusFlag: "Alerta",
     statusOk: "Verificado",

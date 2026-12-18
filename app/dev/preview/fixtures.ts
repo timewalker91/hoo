@@ -74,6 +74,7 @@ function makeResult(
     tracker,
     actions: actionsFor(lang, verdict.level),
     lang,
+    mode: "text",
     models: { reading: opts.partial ? null : "deepseek-v4p1-flash-1214-ultrafast" },
     cost_usd: opts.partial ? null : 0.0012,
     timings: {

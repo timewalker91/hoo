@@ -126,3 +126,20 @@ describe("errorKeyFor", () => {
     expect(errorKeyFor(500, "text")).toBe("errorGeneric");
   });
 });
+
+describe("requestCheck: email", () => {
+  it("labels an email result and sends mode + link", async () => {
+    let sent = "";
+    const fetchFn = async (_url: string, init: RequestInit) => {
+      sent = String(init.body);
+      return new Response(JSON.stringify(TEXT_RESULT), { status: 200 });
+    };
+    const out = await requestCheck(
+      { text: "From: a@b.example\n\nhi", mode: "email", link: "https://x.example" },
+      "en",
+      fetchFn,
+    );
+    expect(out.type === "success" && out.source).toBe("email");
+    expect(JSON.parse(sent)).toMatchObject({ mode: "email", link: "https://x.example", lang: "en" });
+  });
+});

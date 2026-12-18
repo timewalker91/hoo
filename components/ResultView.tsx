@@ -85,8 +85,32 @@ export function ResultView({
       {source && (
         <p className="result-source">
           <span className="result-source-label">{ui.sourceLabel}:</span>{" "}
-          {source === "screenshot" ? ui.sourceScreenshot : ui.sourceText}
+          {source === "screenshot"
+            ? ui.sourceScreenshot
+            : source === "email"
+              ? ui.sourceEmail
+              : ui.sourceText}
         </p>
+      )}
+      {result.email?.from_domain && (
+        <div className="sent-from">
+          <p className="sent-from-line">
+            <span className="sent-from-label">{ui.sentFrom}:</span>{" "}
+            <strong className="sent-from-domain">{result.email.from_domain}</strong>
+          </p>
+          {result.email.from_address && (
+            <p className="sent-from-address">
+              {result.email.from_name ? `${result.email.from_name} · ` : ""}
+              {result.email.from_address}
+            </p>
+          )}
+          {result.email.reply_to_domain &&
+            result.email.reply_to_domain !== result.email.from_domain && (
+              <p className="sent-from-address">
+                {ui.replyGoesTo}: {result.email.reply_to_address}
+              </p>
+            )}
+        </div>
       )}
       {/* a. The stamp */}
       <Stamp level={result.verdict.level} title={result.verdict.title} stampKey={stampKey} />

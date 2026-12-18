@@ -7,7 +7,7 @@ import type { UiKey } from "./i18n.ts";
  * never be shown for a new input (e.g. a failed screenshot after a text check).
  */
 
-export type InputSource = "text" | "screenshot";
+export type InputSource = "text" | "email" | "screenshot";
 
 export type CheckState = {
   loading: boolean;
@@ -71,12 +71,17 @@ export type CheckOutcomeForUi =
 type FetchFn = (input: string, init: RequestInit) => Promise<Response>;
 
 /** POST one check and turn the response into a reducer action. */
+export type CheckPayload =
+  | { text: string; mode?: "text" | "email"; link?: string }
+  | { image: string };
+
 export async function requestCheck(
-  payload: { text: string } | { image: string },
+  payload: CheckPayload,
   lang: string,
   fetchFn: FetchFn = fetch,
 ): Promise<CheckOutcomeForUi> {
-  const source: InputSource = "image" in payload ? "screenshot" : "text";
+  const source: InputSource =
+    "image" in payload ? "screenshot" : payload.mode === "email" ? "email" : "text";
   let res: Response;
   try {
     res = await fetchFn("/api/check", {

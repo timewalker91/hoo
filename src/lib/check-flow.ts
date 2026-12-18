@@ -9,6 +9,7 @@ import type { DfpiEntry } from "./evidence/dfpi.ts";
 import { CORROBORATING_PATTERNS, decide, type Verdict, type VerdictRule } from "./verdict.ts";
 import { getTracker } from "./scripts.ts";
 import { actionsFor, getDict, reasonText, verdictText, type Lang, LANGS } from "./i18n.ts";
+import { emailChecks, parseEmail } from "./email.ts";
 
 /**
  * The full check pipeline, kept out of the route file so it can be unit-tested
@@ -16,6 +17,19 @@ import { actionsFor, getDict, reasonText, verdictText, type Lang, LANGS } from "
  */
 
 export const MAX_TEXT_LENGTH = 8000;
+
+/** Text-based input modes the API accepts (screenshots send `image`). */
+export const INPUT_MODES = ["text", "email"] as const;
+export type InputMode = (typeof INPUT_MODES)[number];
+
+export type EmailSummary = {
+  from_name: string | null;
+  from_address: string | null;
+  from_domain: string | null;
+  reply_to_address: string | null;
+  reply_to_domain: string | null;
+  link_domains: string[];
+};
 
 export const CheckRequestSchema = z
   .object({
@@ -28,6 +42,10 @@ export const CheckRequestSchema = z
     /** PNG or JPEG screenshot: base64 or a data: URL, max 5 MB decoded. */
     image: z.string().min(1).optional(),
     lang: z.enum(LANGS).optional().default("en"),
+    /** How the message arrived. "email" parses From / Reply-To / links. */
+    mode: z.enum(INPUT_MODES).optional().default("text"),
+    /** Email mode only: an optional link copied out of the email. */
+    link: z.string().trim().max(2000, "Link is too long").optional(),
   })
   .refine((d) => Boolean(d.text) || Boolean(d.image), {
     message: "Send text or an image",
@@ -65,6 +83,9 @@ export type CheckResponse = {
   } | null;
   actions: string[];
   lang: Lang;
+  mode: InputMode;
+  /** Email mode: what we parsed out of the headers and body. */
+  email?: EmailSummary;
   /** Models that actually answered (the API's "model" field), via Fireworks Nexus. */
   models: { reading: string | null; vision?: string | null };
   /** Measured cost of the model calls in USD (usage.cost), null if not reported. */
@@ -131,7 +152,7 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
       },
     };
   }
-  const { lang } = parsed.data;
+  const { lang, mode } = parsed.data;
   const started = Date.now();
 
   // 0. Screenshot input: transcribe it first (transcription only), then run
@@ -168,6 +189,25 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
     }
   }
 
+  // 0b. Email: parse headers; a link copied out of the email joins the text
+  //     so the model reads it and the domain checks see it.
+  let email: EmailSummary | undefined;
+  let emailEvidence: EvidenceResult[] = [];
+  if (mode === "email" && !parsed.data.image) {
+    const parsedEmail = parseEmail(text);
+    const link = parsed.data.link?.trim();
+    if (link) text = `${text}\n\nLink from the email: ${link}`;
+    email = {
+      from_name: parsedEmail.fromName,
+      from_address: parsedEmail.fromAddress,
+      from_domain: parsedEmail.fromDomain,
+      reply_to_address: parsedEmail.replyToAddress,
+      reply_to_domain: parsedEmail.replyToDomain,
+      link_domains: [...new Set([...parsedEmail.linkDomains, ...(link ? collectDomains(link, []) : [])])],
+    };
+    emailEvidence = emailChecks(parsedEmail);
+  }
+
   // 1. Model reading and evidence checks on the raw text run in parallel.
   const evidencePromise = gatherEvidence(
     text,
@@ -190,7 +230,7 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
   const verifiedReading: Reading = { ...reading, red_flags: kept };
 
   // 3. If the model found domains the raw-text regex missed, check those too.
-  const evidence: EvidenceResult[] = [...evidenceResult.results];
+  const evidence: EvidenceResult[] = [...evidenceResult.results, ...emailEvidence];
   const known = new Set(collectDomains(text, []));
   const extraDomains = collectDomains("", reading.urls).filter((d) => !known.has(d));
   let extraDomainsMs = 0;
@@ -255,6 +295,8 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
       tracker,
       actions: actionsFor(lang, verdict.level),
       lang,
+      mode,
+      ...(email ? { email } : {}),
       models: {
         reading: readResult.ok ? (readResult.model ?? null) : null,
         ...(visionModel !== undefined ? { vision: visionModel } : {}),

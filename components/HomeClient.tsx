@@ -2,7 +2,13 @@
 
 import { useEffect, useReducer, useRef, useState } from "react";
 import { LANGS, getDict, type Lang } from "../src/lib/i18n.ts";
-import { checkReducer, INITIAL_CHECK_STATE, requestCheck } from "../src/lib/client-check.ts";
+import {
+  checkReducer,
+  INITIAL_CHECK_STATE,
+  requestCheck,
+  type CheckPayload,
+} from "../src/lib/client-check.ts";
+import type { UiKey } from "../src/lib/i18n.ts";
 import { ResultView } from "./ResultView.tsx";
 
 const MAX_TEXT_LENGTH = 8000;
@@ -22,11 +28,23 @@ const EXAMPLES: Record<"withdrawal" | "toll" | "bank", string> = {
   bank: "Valley Bank Fraud Alert: We blocked a suspicious $387.00 purchase on your card ending 4421. We will NEVER call or text to ask for your PIN, password, or a one-time code. If you don't recognize this charge, call the number on the back of your card.",
 };
 
-type Payload = { text: string } | { image: string };
+type Payload = CheckPayload;
+
+/** The ways a message can reach the person. Each feeds the same pipeline. */
+const MODES = ["text", "email", "screenshot"] as const;
+type Mode = (typeof MODES)[number];
+const MODE_LABEL_KEYS: Record<Mode, UiKey> = {
+  text: "modeText",
+  email: "modeEmail",
+  screenshot: "modeScreenshot",
+};
 
 export function HomeClient({ hasKey }: { hasKey: boolean }) {
   const [lang, setLang] = useState<Lang>("en");
+  const [mode, setMode] = useState<Mode>("text");
   const [text, setText] = useState("");
+  const [emailText, setEmailText] = useState("");
+  const [emailLink, setEmailLink] = useState("");
   const [check, dispatch] = useReducer(checkReducer, INITIAL_CHECK_STATE);
   const { loading, result, checkedText, source } = check;
   const error = check.error ? getDict(lang).ui[check.error] : null;
@@ -54,7 +72,8 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
         dispatch({ type: "invalid", error: "errorTooLong" });
         return;
       }
-      payload = { text: trimmed };
+      const link = "link" in payload ? payload.link?.trim() : undefined;
+      payload = { ...payload, text: trimmed, ...(link ? { link } : { link: undefined }) };
     }
     dispatch({ type: "start" });
     const outcome = await requestCheck(payload, langToCheck);
@@ -126,30 +145,116 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
 
       <h1 className="hero-headline">{ui.headline}</h1>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void postCheck({ text }, lang);
-        }}
-      >
-        <label htmlFor="message" className="sr-only">
-          {ui.messageLabel}
-        </label>
-        <div className="sheet paste-sheet">
-          <textarea
-            id="message"
-            name="message"
-            rows={6}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={ui.placeholder}
-          />
+      <fieldset className="mode-picker">
+        <legend className="mode-legend">{ui.modeLabel}</legend>
+        <div className="mode-buttons">
+          {MODES.map((m) => (
+            <button
+              key={m}
+              type="button"
+              className="mode-btn"
+              aria-pressed={mode === m}
+              onClick={() => setMode(m)}
+            >
+              {ui[MODE_LABEL_KEYS[m]]}
+            </button>
+          ))}
         </div>
+      </fieldset>
 
-        <div className="form-row">
-          <button type="submit" className="btn btn-primary" disabled={loading}>
-            {loading ? ui.checking : ui.checkButton}
-          </button>
+      {mode === "text" && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void postCheck({ text, mode: "text" }, lang);
+          }}
+        >
+          <label htmlFor="message" className="sr-only">
+            {ui.messageLabel}
+          </label>
+          <div className="sheet paste-sheet">
+            <textarea
+              id="message"
+              name="message"
+              rows={6}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={ui.placeholder}
+            />
+          </div>
+
+          <div className="form-row">
+            <button type="submit" className="btn btn-primary" disabled={loading}>
+              {loading ? ui.checking : ui.checkButton}
+            </button>
+          </div>
+
+          <div className="chips">
+            <span className="chips-label">{ui.examplesLabel}:</span>
+            <button
+              type="button"
+              className="chip"
+              onClick={() => setText(EXAMPLES.withdrawal)}
+            >
+              {ui.exampleWithdrawal}
+            </button>
+            <button type="button" className="chip" onClick={() => setText(EXAMPLES.toll)}>
+              {ui.exampleToll}
+            </button>
+            <button type="button" className="chip" onClick={() => setText(EXAMPLES.bank)}>
+              {ui.exampleBank}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {mode === "email" && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void postCheck({ text: emailText, mode: "email", link: emailLink }, lang);
+          }}
+        >
+          <label htmlFor="email-text" className="field-label">
+            {ui.emailLabel}
+          </label>
+          <p className="field-hint" id="email-hint">
+            {ui.emailHint}
+          </p>
+          <div className="sheet paste-sheet">
+            <textarea
+              id="email-text"
+              name="email"
+              rows={9}
+              value={emailText}
+              aria-describedby="email-hint"
+              onChange={(e) => setEmailText(e.target.value)}
+              placeholder={ui.emailPlaceholder}
+            />
+          </div>
+          <label htmlFor="email-link" className="field-label field-label--small">
+            {ui.emailLinkLabel} <span className="field-optional">({ui.optional})</span>
+          </label>
+          <input
+            id="email-link"
+            name="link"
+            type="url"
+            inputMode="url"
+            className="text-input"
+            value={emailLink}
+            onChange={(e) => setEmailLink(e.target.value)}
+            placeholder="https://"
+          />
+          <div className="form-row">
+            <button type="submit" className="btn btn-primary" disabled={loading}>
+              {loading ? ui.checking : ui.checkButton}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {mode === "screenshot" && (
+        <div className="screenshot-panel">
           {hasKey ? (
             <>
               <input
@@ -161,45 +266,32 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
                 aria-hidden="true"
                 onChange={onScreenshotPicked}
               />
-              <button
-                type="button"
-                className="btn btn-secondary"
-                disabled={loading}
-                onClick={() => fileInputRef.current?.click()}
-              >
-                {ui.screenshotButton}
-              </button>
+              <div className="form-row">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={loading}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  {loading ? ui.checking : ui.screenshotButton}
+                </button>
+              </div>
             </>
           ) : (
-            <button
-              type="button"
-              className="btn btn-soon"
-              aria-disabled="true"
-              title={ui.screenshotSoon}
-            >
-              {ui.screenshotButton}
-              <span className="soon-tag">({ui.screenshotSoon})</span>
-            </button>
+            <div className="form-row">
+              <button
+                type="button"
+                className="btn btn-soon"
+                aria-disabled="true"
+                title={ui.screenshotSoon}
+              >
+                {ui.screenshotButton}
+                <span className="soon-tag">({ui.screenshotSoon})</span>
+              </button>
+            </div>
           )}
         </div>
-
-        <div className="chips">
-          <span className="chips-label">{ui.examplesLabel}:</span>
-          <button
-            type="button"
-            className="chip"
-            onClick={() => setText(EXAMPLES.withdrawal)}
-          >
-            {ui.exampleWithdrawal}
-          </button>
-          <button type="button" className="chip" onClick={() => setText(EXAMPLES.toll)}>
-            {ui.exampleToll}
-          </button>
-          <button type="button" className="chip" onClick={() => setText(EXAMPLES.bank)}>
-            {ui.exampleBank}
-          </button>
-        </div>
-      </form>
+      )}
 
       {error && (
         <p className="error" role="alert">

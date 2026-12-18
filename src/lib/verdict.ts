@@ -50,6 +50,9 @@ export const VERDICT_RULES = [
   "flags_with_ask",
   "two_or_more_red_flags",
   "new_domain_with_scam_type",
+  "email_sender_with_scam_type",
+  "email:reply_to_mismatch",
+  "email:free_mail_claims_org",
   "model_claim_only",
   "new_domain_only",
   "wrong_number_opener",
@@ -81,6 +84,11 @@ function patternRuleOf(e: EvidenceResult): string | null {
 
 function isNewDomainFlag(e: EvidenceResult): boolean {
   return e.check.startsWith("domain_age:") && e.status === "flag";
+}
+
+/** Code-checked email sender flags (see email.ts). */
+function isEmailFlag(e: EvidenceResult): boolean {
+  return e.check.startsWith("email:") && e.status === "flag";
 }
 
 function isDfpiMatch(e: EvidenceResult): boolean {
@@ -119,6 +127,7 @@ export function decide(
     return p !== null && (CORROBORATING_PATTERNS as readonly string[]).includes(p);
   });
   const newDomains = evidence.filter(isNewDomainFlag);
+  const emailFlags = evidence.filter(isEmailFlag);
 
   // 1. Reported scam: a DFPI snapshot match.
   if (dfpi.length > 0) {
@@ -139,6 +148,7 @@ export function decide(
     if (hasScamType && newDomains.length > 0) {
       add("new_domain_with_scam_type", newDomains[0].detail);
     }
+    for (const e of emailFlags) add(e.check as VerdictRule, e.detail);
     return { level: "high_risk", reasons, partial };
   }
   if (hasScamType && verifiedFlags >= 2 && asks.length > 0) {
@@ -148,10 +158,16 @@ export function decide(
     );
     for (const e of asks) add(`pattern:${patternRuleOf(e)}` as VerdictRule, e.detail);
     if (newDomains.length > 0) add("new_domain_with_scam_type", newDomains[0].detail);
+    for (const e of emailFlags) add(e.check as VerdictRule, e.detail);
     return { level: "high_risk", reasons, partial };
   }
   if (hasScamType && newDomains.length > 0) {
     add("new_domain_with_scam_type", newDomains[0].detail);
+    return { level: "high_risk", reasons, partial };
+  }
+  if (hasScamType && emailFlags.length > 0) {
+    add("email_sender_with_scam_type", emailFlags[0].detail);
+    for (const e of emailFlags) add(e.check as VerdictRule, e.detail);
     return { level: "high_risk", reasons, partial };
   }
 
@@ -179,6 +195,7 @@ export function decide(
   if (newDomains.length > 0) {
     add("new_domain_only", newDomains[0].detail);
   }
+  for (const e of emailFlags) add(e.check as VerdictRule, e.detail);
   if (reasons.length > 0) {
     return { level: "careful", reasons, partial };
   }

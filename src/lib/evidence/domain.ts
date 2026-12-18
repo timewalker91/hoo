@@ -16,7 +16,9 @@ export type FetchLike = (
 const DOMAIN_RE = /\b(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:[a-z]{2,24})\b/gi;
 
 export function extractDomainCandidates(text: string): string[] {
-  return text.match(DOMAIN_RE) ?? [];
+  // Drop the local part of email addresses first, so "first.last@mail.example"
+  // yields only "mail.example", not "first.last".
+  return text.replace(/[a-z0-9._%+-]+@/gi, " ").match(DOMAIN_RE) ?? [];
 }
 
 /**
