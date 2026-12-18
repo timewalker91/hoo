@@ -17,6 +17,7 @@ import {
 } from "../src/lib/call.ts";
 import { ResultView } from "./ResultView.tsx";
 import { MicButton, useSpeechSupported } from "./MicButton.tsx";
+import { ListenMode } from "./ListenMode.tsx";
 import { appendTranscript } from "../src/lib/speech.ts";
 
 const MAX_TEXT_LENGTH = 8000;
@@ -56,6 +57,7 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
   const [emailLink, setEmailLink] = useState("");
   const [callAnswers, setCallAnswers] = useState<CallAnswers>({});
   const speechSupported = useSpeechSupported();
+  const [callView, setCallView] = useState<"questions" | "listen">("questions");
   const [check, dispatch] = useReducer(checkReducer, INITIAL_CHECK_STATE);
   const { loading, result, checkedText, source } = check;
   const error = check.error ? getDict(lang).ui[check.error] : null;
@@ -171,7 +173,10 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
               type="button"
               className="mode-btn"
               aria-pressed={mode === m}
-              onClick={() => setMode(m)}
+              onClick={() => {
+                setMode(m);
+                setCallView("questions");
+              }}
             >
               {ui[MODE_LABEL_KEYS[m]]}
             </button>
@@ -323,13 +328,34 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
         </div>
       )}
 
-      {mode === "call" && (
+      {mode === "call" && callView === "listen" && (
+        <ListenMode
+          lang={lang}
+          busy={loading}
+          onCheck={(transcript) => void postCheck({ mode: "call_transcript", transcript }, lang)}
+          onBack={() => setCallView("questions")}
+        />
+      )}
+
+      {mode === "call" && callView === "questions" && (
         <form
           onSubmit={(e) => {
             e.preventDefault();
             void postCheck({ mode: "call", call: callAnswers }, lang);
           }}
         >
+          {speechSupported && (
+            <div className="listen-entry">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setCallView("listen")}
+              >
+                {ui.listenButton}
+              </button>
+            </div>
+          )}
+          <p className="field-hint">{ui.callLiveCaptions}</p>
           <p className="field-hint">{ui.callIntro}</p>
           <div className="call-fields">
             {CALL_FIELDS.map((f) => (

@@ -10,6 +10,7 @@ import { CORROBORATING_PATTERNS, decide, type Verdict, type VerdictRule } from "
 import { getTracker } from "./scripts.ts";
 import { actionsFor, getDict, reasonText, verdictText, type Lang, LANGS } from "./i18n.ts";
 import { emailChecks, parseEmail } from "./email.ts";
+import { LIVE_TRANSCRIPT_MAX } from "./live-listen.ts";
 import {
   assembleCallRecap,
   CALL_FIELDS,
@@ -27,7 +28,7 @@ import {
 export const MAX_TEXT_LENGTH = 8000;
 
 /** Text-based input modes the API accepts (screenshots send `image`). */
-export const INPUT_MODES = ["text", "email", "call"] as const;
+export const INPUT_MODES = ["text", "email", "call", "call_transcript"] as const;
 export type InputMode = (typeof INPUT_MODES)[number];
 
 export type EmailSummary = {
@@ -54,6 +55,12 @@ export const CheckRequestSchema = z
     mode: z.enum(INPUT_MODES).optional().default("text"),
     /** Email mode only: an optional link copied out of the email. */
     link: z.string().trim().max(2000, "Link is too long").optional(),
+    /** call_transcript mode: words written down live by the browser (Listen mode). */
+    transcript: z
+      .string()
+      .trim()
+      .max(LIVE_TRANSCRIPT_MAX, `Transcript is too long (max ${LIVE_TRANSCRIPT_MAX} characters)`)
+      .optional(),
     /** Call mode only: the guided recap answers (each optional, at least one). */
     call: z
       .object(
@@ -67,6 +74,7 @@ export const CheckRequestSchema = z
     (d) =>
       Boolean(d.text) ||
       Boolean(d.image) ||
+      (d.mode === "call_transcript" && Boolean(d.transcript)) ||
       (d.mode === "call" && d.call !== undefined && hasAnyCallAnswer(d.call)),
     { message: "Send text, an image, or at least one answer about the call" },
   );
@@ -225,6 +233,13 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
     text = assembledText;
   }
 
+  // 0a'. Live call transcript (Listen mode): labelled as written down by the
+  //      browser, so mistakes in speech recognition are expected.
+  if (mode === "call_transcript" && !parsed.data.image && parsed.data.transcript) {
+    assembledText = `${getDict(lang).ui.recapLiveHeader}\n${parsed.data.transcript}`;
+    text = assembledText;
+  }
+
   // 0b. Email: parse headers; a link copied out of the email joins the text
   //     so the model reads it and the domain checks see it.
   let email: EmailSummary | undefined;
@@ -331,7 +346,7 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
       tracker,
       // Phone calls: the two fixed caller-ID lines come first, on every result.
       actions: [
-        ...(mode === "call" ? callFixedLines(lang) : []),
+        ...(mode === "call" || mode === "call_transcript" ? callFixedLines(lang) : []),
         ...actionsFor(lang, verdict.level),
       ],
       lang,

@@ -899,3 +899,60 @@ mark.hl {
     opacity: 0.35;
   }
 }
+
+/* Listen to a call (second device) */
+.listen-entry {
+  margin: 0 0 12px;
+}
+.listen-consent-line {
+  margin: 8px 0 20px;
+  padding: 18px 20px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.35;
+  background: var(--sheet);
+  border-left: 6px solid var(--highlighter);
+}
+.listen-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--slate);
+  font-weight: 600;
+}
+.mic-dot--on {
+  background: var(--redpen);
+}
+.listen-transcript {
+  min-height: 180px;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  padding: 16px 18px;
+}
+.listen-interim {
+  color: var(--slate);
+  opacity: 0.75;
+}
+.listen-empty {
+  color: var(--slate);
+}
+.live-banner {
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+.live-banner--stop {
+  color: #fff;
+  background: var(--redpen);
+}
+.live-banner--caution {
+  color: var(--ink);
+  background: var(--sheet);
+  border-left: 6px solid var(--amber);
+}
+.live-hl--stop {
+  text-decoration: underline 3px var(--redpen);
+  text-underline-offset: 3px;
+}

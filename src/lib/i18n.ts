@@ -94,6 +94,31 @@ export type UiKey =
   | "micPrivacy"
   | "micError"
   | "callIphoneRecording"
+  | "listenButton"
+  | "listenWhat"
+  | "listenConsentIntro"
+  | "listenConsentLine"
+  | "listenConsentButton"
+  | "listenListening"
+  | "listenPaused"
+  | "listenStopCheck"
+  | "listenBack"
+  | "listenNothingYet"
+  | "listenTranscriptLabel"
+  | "listenPrivacy"
+  | "listenError"
+  | "callLiveCaptions"
+  | "sourceLiveCall"
+  | "recapLiveHeader"
+  | "live_gift_card"
+  | "live_crypto_atm_qr"
+  | "live_wire_transfer"
+  | "live_withdrawal_fee"
+  | "live_safe_account"
+  | "live_remote_access_app"
+  | "live_code_request"
+  | "live_dont_tell_others"
+  | "live_tight_deadline"
   | "noFlags"
   | "statusFlag"
   | "statusOk"
@@ -286,6 +311,35 @@ const EN: Dict = {
     micError: "The microphone didn't work here. You can type instead, or use your keyboard's microphone.",
     callIphoneRecording:
       "If your iPhone recorded the call (it announces this to everyone on the call), copy the transcript from Notes and paste it here.",
+    listenButton: "Listen to a call (use a second device)",
+    listenWhat:
+      "Put the call on speaker and keep this page open on another phone, tablet or laptop next to it. It writes down what it hears and warns you the moment a danger sign comes up.",
+    listenConsentIntro: "First, read this line out loud so everyone on the call hears it:",
+    listenConsentLine: "I'm using an app that writes down this call.",
+    listenConsentButton: "I said it. Start listening.",
+    listenListening: "Listening to the call…",
+    listenPaused: "Not listening.",
+    listenStopCheck: "Stop and check this call",
+    listenBack: "Back to the questions",
+    listenNothingYet: "Nothing written down yet. Make sure the call is on speaker, close to this device.",
+    listenTranscriptLabel: "What was said",
+    listenPrivacy:
+      "No audio is saved or uploaded. The written words stay on this page until you tap Check, and are cleared when you leave. Your browser turns speech into text (Chrome through Google, Safari through Apple); Second Look only gets the text.",
+    listenError: "The microphone isn't available. Allow microphone access for this page, or use the questions instead.",
+    callLiveCaptions:
+      "Your phone may already turn calls into text: iPhone Live Captions or call-recording transcripts, Android Live Caption. Copy it or take a screenshot and bring it here.",
+    sourceLiveCall: "Phone call (written down live by your browser)",
+    recapLiveHeader:
+      "Live transcript of a phone call, written down by the browser on a second device (speech recognition, may contain mistakes).",
+    live_gift_card: "Stop. They asked about gift cards. Real companies and agencies never ask for payment by gift card. Hang up.",
+    live_crypto_atm_qr: "Stop. They want money put into a Bitcoin or crypto machine. Real agencies never ask for that. Hang up.",
+    live_wire_transfer: "Stop. They want a wire transfer. Money sent by wire is very hard to get back. Hang up.",
+    live_withdrawal_fee: "Stop. A fee to get your own money out is a classic scam. Hang up.",
+    live_safe_account: "Stop. Real banks never ask you to move money to another account to protect it. Hang up.",
+    live_remote_access_app: "Stop. Don't install anything or let them into your computer or phone. Hang up.",
+    live_code_request: "Stop. Never read out a code sent to your phone. That's how they get into your account. Hang up.",
+    live_dont_tell_others: "Careful: being told to keep it secret is a warning sign.",
+    live_tight_deadline: "Careful: pressure to act within minutes or hours is a warning sign.",
     noFlags: "No red flags were found in the message text.",
     statusFlag: "Flag",
     statusOk: "Checked",
@@ -480,6 +534,33 @@ const ZH: Dict = {
     micPrivacy: "是您的浏览器把语音转成文字。在 Chrome 上会经过 Google，在 Safari 上会经过 Apple。Second Look 收不到您的声音，只收到文字。",
     micError: "这里的麦克风用不了。您可以打字，或者用键盘上的麦克风。",
     callIphoneRecording: "如果您的 iPhone 录下了这通电话（录音时会向通话双方播报提示），可以从“备忘录”里复制文字记录，粘贴到这里。",
+    listenButton: "旁听一通电话（用另一台设备）",
+    listenWhat: "把电话开免提，在旁边的另一部手机、平板或电脑上打开这个页面。它会写下听到的话，一出现危险信号就马上提醒您。",
+    listenConsentIntro: "先大声念出下面这句话，让通话的每个人都听到：",
+    listenConsentLine: "我在用一个应用记录这通电话的文字。",
+    listenConsentButton: "我已经说了，开始听。",
+    listenListening: "正在听这通电话…",
+    listenPaused: "没有在听。",
+    listenStopCheck: "停止并检查这通电话",
+    listenBack: "回到问题页",
+    listenNothingYet: "还没有记下任何内容。请确认电话开了免提，并且离这台设备够近。",
+    listenTranscriptLabel: "通话内容",
+    listenPrivacy:
+      "不会保存或上传任何声音。记下的文字只留在这个页面上，直到您点“检查”；离开页面就会清除。是您的浏览器把语音转成文字（Chrome 经过 Google，Safari 经过 Apple）；Second Look 只收到文字。",
+    listenError: "麦克风用不了。请允许这个页面使用麦克风，或者改用问题页。",
+    callLiveCaptions:
+      "您的手机可能已经能把通话转成文字：iPhone 的“实时字幕”或通话录音的文字记录，安卓的“实时字幕”。把文字复制过来，或者截图后带到这里。",
+    sourceLiveCall: "电话（由浏览器实时记下）",
+    recapLiveHeader: "一通电话的实时文字记录，由另一台设备上的浏览器记下（语音识别，可能有错）。",
+    live_gift_card: "停！对方提到礼品卡。正规公司和政府机构从不要求用礼品卡付款。请挂断电话。",
+    live_crypto_atm_qr: "停！对方要您把钱放进比特币或加密货币机器。正规机构从不这样要求。请挂断电话。",
+    live_wire_transfer: "停！对方要您电汇。电汇出去的钱很难追回。请挂断电话。",
+    live_withdrawal_fee: "停！要先交费才能取出自己的钱，这是典型的诈骗。请挂断电话。",
+    live_safe_account: "停！真正的银行从不让您把钱转到另一个账户来“保护”它。请挂断电话。",
+    live_remote_access_app: "停！不要安装任何东西，也不要让对方进入您的电脑或手机。请挂断电话。",
+    live_code_request: "停！绝不要念出发到您手机上的验证码，对方就是靠它进入您的账户。请挂断电话。",
+    live_dont_tell_others: "小心：让您保密是一个警示信号。",
+    live_tight_deadline: "小心：催您在几分钟或几小时内行动是一个警示信号。",
     noFlags: "消息原文中没有发现危险信号。",
     statusFlag: "可疑",
     statusOk: "已核查",
@@ -690,6 +771,35 @@ const ES: Dict = {
     micError: "El micrófono no funcionó aquí. Puede escribir, o usar el micrófono del teclado.",
     callIphoneRecording:
       "Si su iPhone grabó la llamada (lo anuncia a todos en la llamada), copie la transcripción desde Notas y péguela aquí.",
+    listenButton: "Escuchar una llamada (con otro dispositivo)",
+    listenWhat:
+      "Ponga la llamada en altavoz y deje esta página abierta en otro teléfono, tableta o computadora al lado. Escribe lo que oye y le avisa en cuanto aparece una señal de peligro.",
+    listenConsentIntro: "Primero, lea esta frase en voz alta para que todos en la llamada la oigan:",
+    listenConsentLine: "Estoy usando una aplicación que escribe esta llamada.",
+    listenConsentButton: "Ya lo dije. Empezar a escuchar.",
+    listenListening: "Escuchando la llamada…",
+    listenPaused: "No está escuchando.",
+    listenStopCheck: "Parar y revisar esta llamada",
+    listenBack: "Volver a las preguntas",
+    listenNothingYet: "Todavía no hay nada escrito. Asegúrese de que la llamada esté en altavoz y cerca de este dispositivo.",
+    listenTranscriptLabel: "Lo que se dijo",
+    listenPrivacy:
+      "No se guarda ni se sube ningún audio. Las palabras escritas se quedan en esta página hasta que toque Revisar y se borran al salir. Su navegador convierte la voz en texto (Chrome por Google, Safari por Apple); Second Look solo recibe el texto.",
+    listenError: "El micrófono no está disponible. Permita el micrófono para esta página o use las preguntas.",
+    callLiveCaptions:
+      "Puede que su teléfono ya convierta las llamadas en texto: Subtítulos en vivo o transcripciones de grabación en iPhone, Subtítulos instantáneos en Android. Cópielo o haga una captura y tráigalo aquí.",
+    sourceLiveCall: "Llamada (escrita en vivo por su navegador)",
+    recapLiveHeader:
+      "Transcripción en vivo de una llamada, escrita por el navegador en un segundo dispositivo (reconocimiento de voz, puede tener errores).",
+    live_gift_card: "Pare. Mencionaron tarjetas de regalo. Ninguna empresa ni agencia real pide pagos con tarjetas de regalo. Cuelgue.",
+    live_crypto_atm_qr: "Pare. Quieren que ponga dinero en un cajero de Bitcoin o cripto. Ninguna agencia real pide eso. Cuelgue.",
+    live_wire_transfer: "Pare. Quieren una transferencia bancaria. El dinero enviado así es muy difícil de recuperar. Cuelgue.",
+    live_withdrawal_fee: "Pare. Pagar una tarifa para sacar su propio dinero es una estafa clásica. Cuelgue.",
+    live_safe_account: "Pare. Ningún banco real le pide mover su dinero a otra cuenta para protegerlo. Cuelgue.",
+    live_remote_access_app: "Pare. No instale nada ni les deje entrar a su computadora o teléfono. Cuelgue.",
+    live_code_request: "Pare. Nunca lea en voz alta un código enviado a su teléfono; así entran a su cuenta. Cuelgue.",
+    live_dont_tell_others: "Cuidado: que le pidan guardar el secreto es una señal de alerta.",
+    live_tight_deadline: "Cuidado: la presión para actuar en minutos u horas es una señal de alerta.",
     noFlags: "No se encontraron señales de alerta en el texto del mensaje.",
     statusFlag: "Alerta",
     statusOk: "Verificado",

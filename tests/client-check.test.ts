@@ -155,3 +155,12 @@ describe("requestCheck: phone call", () => {
     }
   });
 });
+
+describe("requestCheck: listen mode", () => {
+  it("labels a live call transcript result", async () => {
+    const fetchFn = fakeFetch(200, { ...TEXT_RESULT, assembled_text: "Live transcript of a phone call…" });
+    const out = await requestCheck({ mode: "call_transcript", transcript: "hello" }, "en", fetchFn);
+    expect(out.type === "success" && out.source).toBe("live_call");
+    expect(out.type === "success" && out.checkedText).toBe("Live transcript of a phone call…");
+  });
+});

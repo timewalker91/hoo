@@ -7,7 +7,7 @@ import type { UiKey } from "./i18n.ts";
  * never be shown for a new input (e.g. a failed screenshot after a text check).
  */
 
-export type InputSource = "text" | "email" | "screenshot" | "call";
+export type InputSource = "text" | "email" | "screenshot" | "call" | "live_call";
 
 export type CheckState = {
   loading: boolean;
@@ -74,6 +74,7 @@ type FetchFn = (input: string, init: RequestInit) => Promise<Response>;
 export type CheckPayload =
   | { text: string; mode?: "text" | "email"; link?: string }
   | { image: string }
+  | { mode: "call_transcript"; transcript: string }
   | { mode: "call"; call: Partial<Record<"who" | "want" | "how" | "pressure" | "number" | "other", string>> };
 
 export async function requestCheck(
@@ -86,6 +87,8 @@ export async function requestCheck(
       ? "screenshot"
       : payload.mode === "call"
         ? "call"
+        : payload.mode === "call_transcript"
+          ? "live_call"
         : payload.mode === "email"
           ? "email"
           : "text";
@@ -104,7 +107,7 @@ export async function requestCheck(
   const checkedText =
     source === "screenshot"
       ? (data.transcribed_text ?? "")
-      : source === "call"
+      : source === "call" || source === "live_call"
         ? (data.assembled_text ?? "")
         : (payload as { text: string }).text;
   return { type: "success", result: data, checkedText, source };
