@@ -34,7 +34,11 @@ export function detectImageKind(bytes: Uint8Array): ImageKind | null {
   return null;
 }
 
-export const TRANSCRIBE_PROMPT = `You transcribe the text of a message shown in a screenshot. Return ONLY the message text exactly as it appears, keeping the original language, punctuation, emoji, links, and phone numbers. No commentary, no translation, no summary, and no judgment about whether the message is a scam. If the image has no readable text, return an empty string.`;
+export const TRANSCRIBE_PROMPT = `You transcribe the text shown in a screenshot of a text message, a chat (WhatsApp, WeChat, iMessage, Facebook Messenger, or similar) or an email. Return ONLY the text exactly as it appears, keeping the original language, punctuation, emoji, links, and phone numbers.
+- Chats: keep the messages in order from top to bottom, one message per line. If a sender name or phone number is shown at the top, put it on the first line.
+- Emails: include the From, Reply-To, and Subject lines if they are visible, then the body.
+- Skip phone interface text such as the clock, battery, signal bars, keyboard, and buttons.
+No commentary, no translation, no summary, and no judgment about whether the message is a scam. If the image has no readable text, return an empty string.`;
 
 export type TranscribeDeps = {
   client?: ChatClient;

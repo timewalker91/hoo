@@ -63,6 +63,9 @@ export type UiKey =
   | "sentFrom"
   | "replyGoesTo"
   | "sourceEmail"
+  | "screenshotIntro"
+  | "screenshotApps"
+  | "screenshotTip"
   | "noFlags"
   | "statusFlag"
   | "statusOk"
@@ -218,6 +221,10 @@ const EN: Dict = {
     sentFrom: "Sent from",
     replyGoesTo: "Replies go to",
     sourceEmail: "Email",
+    screenshotIntro: "Take a screenshot of the message and choose it here. Chats and emails both work:",
+    screenshotApps: "WhatsApp · WeChat · iMessage / Messages · Facebook Messenger · email",
+    screenshotTip:
+      "Include the sender's name or number at the top if you can. PNG or JPEG, up to 5 MB. We read the words from the picture, then check them; the picture isn't kept.",
     noFlags: "No red flags were found in the message text.",
     statusFlag: "Flag",
     statusOk: "Checked",
@@ -380,6 +387,9 @@ const ZH: Dict = {
     sentFrom: "发件域名",
     replyGoesTo: "回复会发到",
     sourceEmail: "电子邮件",
+    screenshotIntro: "把消息截个图，然后在这里选择。聊天记录和邮件都可以：",
+    screenshotApps: "微信 · WhatsApp · iMessage / 信息 · Facebook Messenger · 电子邮件",
+    screenshotTip: "尽量把顶部的发件人名字或号码也截进去。PNG 或 JPEG，最大 5 MB。我们会读出图里的文字再检查；图片不会被保存。",
     noFlags: "消息原文中没有发现危险信号。",
     statusFlag: "可疑",
     statusOk: "已核查",
@@ -552,6 +562,10 @@ const ES: Dict = {
     sentFrom: "Enviado desde",
     replyGoesTo: "Las respuestas van a",
     sourceEmail: "Correo electrónico",
+    screenshotIntro: "Haga una captura del mensaje y elíjala aquí. Sirven chats y correos:",
+    screenshotApps: "WhatsApp · WeChat · iMessage / Mensajes · Facebook Messenger · correo",
+    screenshotTip:
+      "Si puede, incluya arriba el nombre o número de quien lo envía. PNG o JPEG, hasta 5 MB. Leemos las palabras de la imagen y luego las revisamos; la imagen no se guarda.",
     noFlags: "No se encontraron señales de alerta en el texto del mensaje.",
     statusFlag: "Alerta",
     statusOk: "Verificado",

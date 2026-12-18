@@ -822,3 +822,9 @@ mark.hl {
   color: var(--slate);
   overflow-wrap: anywhere;
 }
+
+.screenshot-apps {
+  margin: 0 0 8px;
+  font-weight: 600;
+  line-height: 1.5;
+}

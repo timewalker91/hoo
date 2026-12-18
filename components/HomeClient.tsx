@@ -255,6 +255,9 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
 
       {mode === "screenshot" && (
         <div className="screenshot-panel">
+          <p className="field-label">{ui.screenshotIntro}</p>
+          <p className="screenshot-apps">{ui.screenshotApps}</p>
+          <p className="field-hint">{ui.screenshotTip}</p>
           {hasKey ? (
             <>
               <input

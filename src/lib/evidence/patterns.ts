@@ -106,7 +106,7 @@ export const DETECTORS: Detector[] = [
     // model's verified red flags into "high risk" only together with them.
     rule: "pay_or_login_ask",
     pattern:
-      /\b(?:pay|send|wire|settle|help\s+(?:me\s+)?with)\b[^.!?\n]{0,40}?(?:\$\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?(?:usd|usdt|dollars)\b|\b(?:fees?|tax(?:es)?|balance|money|funds|payment|toll|charges?)\b)|\b(?:fee|charge|tax)\s+(?:is|are)\s+(?:required|due|needed)\b|\b(?:enter|confirm|verify|send|provide|update)\b[^.!?\n]{0,30}?\b(?:password|login|log-in|sign-in|card number|card details|ssn|social security number)\b/gi,
+      /\b(?:pay|send|wire|settle|help\s+(?:me\s+)?with)\b[^.!?\n]{0,40}?(?:\$\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?(?:usd|usdt|dollars)\b|\b(?:fees?|tax(?:es)?|balance|money|funds|payment|toll|charges?|usdt|usdc|bitcoin|btc|ethereum|eth|crypto)\b)|\b(?:fee|charge|tax)\s+(?:is|are)\s+(?:required|due|needed)\b|\b(?:enter|confirm|verify|send|provide|update)\b[^.!?\n]{0,30}?\b(?:password|login|log-in|sign-in|card number|card details|ssn|social security number)\b/gi,
     why: "The message asks you to pay or send money, or to give login or card details.",
     exempt: negatedNear,
   },

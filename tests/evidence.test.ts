@@ -250,6 +250,7 @@ describe("pattern detectors", () => {
     expect(hit("Enter your card number to reschedule delivery.")).toBe(true);
     expect(hit("Could you help with my travel fees?")).toBe(true);
     expect(hit("A $4.50 customs fee is required before delivery.")).toBe(true);
+    expect(hit("Send it in USDT to the wallet on the platform.")).toBe(true);
     // Mentions of money or statements, not asks:
     expect(hit("Your direct deposit of $1,240.00 has been posted.")).toBe(false);
     expect(hit("You can transfer funds in the app.")).toBe(false);
