@@ -12,7 +12,10 @@ export const SHARED_STORAGE_KEY = "second-look-shared";
 export type SharedPayload =
   | { kind: "text"; text: string }
   | { kind: "image"; dataUrl: string }
-  | { kind: "error"; error: "errorHeic" | "errorImageType" | "errorImageTooBig" | "errorEmpty" };
+  | {
+      kind: "error";
+      error: "errorHeic" | "errorImageType" | "errorImageTooBig" | "errorEmpty" | "errorRateLimited";
+    };
 
 function isHeic(file: { type?: string; name?: string }): boolean {
   return /^image\/hei[cf]/i.test(file.type ?? "") || /\.hei[cf]$/i.test(file.name ?? "");

@@ -1,10 +1,11 @@
 import { HomeClient } from "../components/HomeClient.tsx";
+import { liveModelOff } from "../src/lib/rate-limit.ts";
 
-// Read FIREWORKS_API_KEY at request time so the screenshot button can turn on
-// as soon as the key is added to .env.local (no rebuild needed).
+// Read the env at request time so the screenshot button follows the key and
+// the LIVE_MODEL kill switch without a rebuild.
 export const dynamic = "force-dynamic";
 
 export default function Home() {
-  const hasKey = Boolean(process.env.FIREWORKS_API_KEY);
+  const hasKey = Boolean(process.env.FIREWORKS_API_KEY) && !liveModelOff();
   return <HomeClient hasKey={hasKey} />;
 }

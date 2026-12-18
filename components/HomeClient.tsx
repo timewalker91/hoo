@@ -102,7 +102,7 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
       setMode("screenshot");
       void postCheck({ image: shared.dataUrl }, lang);
     } else {
-      setMode(shared.error === "errorEmpty" ? "text" : "screenshot");
+      setMode(shared.error === "errorEmpty" || shared.error === "errorRateLimited" ? "text" : "screenshot");
       dispatch({ type: "fail", error: shared.error });
     }
     // Run once on load.

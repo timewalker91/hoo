@@ -60,9 +60,11 @@ export function isHeicFile(file: { type?: string; name?: string }): boolean {
 }
 
 export function errorKeyFor(status: number, source: InputSource): UiKey {
+  if (status === 429) return "errorRateLimited";
   if (status === 413) return source === "screenshot" ? "errorImageTooBig" : "errorTooLong";
   if (source === "screenshot") {
     if (status === 400) return "errorImageType";
+    if (status === 503) return "errorScreenshotsPaused";
     return "errorVisionFailed";
   }
   if (status === 400) return "errorTooLong";

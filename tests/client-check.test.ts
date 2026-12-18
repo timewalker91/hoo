@@ -121,7 +121,9 @@ describe("errorKeyFor", () => {
     expect(errorKeyFor(413, "screenshot")).toBe("errorImageTooBig");
     expect(errorKeyFor(400, "screenshot")).toBe("errorImageType");
     expect(errorKeyFor(502, "screenshot")).toBe("errorVisionFailed");
-    expect(errorKeyFor(503, "screenshot")).toBe("errorVisionFailed");
+    expect(errorKeyFor(503, "screenshot")).toBe("errorScreenshotsPaused");
+    expect(errorKeyFor(429, "screenshot")).toBe("errorRateLimited");
+    expect(errorKeyFor(429, "text")).toBe("errorRateLimited");
     expect(errorKeyFor(400, "text")).toBe("errorTooLong");
     expect(errorKeyFor(500, "text")).toBe("errorGeneric");
   });

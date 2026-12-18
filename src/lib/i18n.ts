@@ -112,6 +112,8 @@ export type UiKey =
   | "recapLiveHeader"
   | "errorHeic"
   | "installHint"
+  | "errorRateLimited"
+  | "errorScreenshotsPaused"
   | "actGovernment"
   | "actBank"
   | "actTechPopups"
@@ -353,6 +355,8 @@ const EN: Dict = {
     actContactTrusted: "Contact the company yourself using a number you already trust.",
     errorHeic:
       "That's an iPhone camera photo (HEIC), which we can't read. Take a screenshot of the message instead (press the side button and volume up together); screenshots are PNG.",
+    errorRateLimited: "Too many checks right now. Try again in a few minutes.",
+    errorScreenshotsPaused: "Screenshots are paused right now. Paste the message text instead.",
     installHint:
       "Keep Second Look one tap away: in your browser's menu, choose \u201cAdd to Home Screen\u201d (iPhone: the Share button) or \u201cInstall app\u201d.",
     recapLiveHeader:
@@ -588,6 +592,8 @@ const ZH: Dict = {
     actNoMoneyStrangers: "不要给只在网上或短信里认识的人汇钱。",
     actContactTrusted: "自己用一个您本来就信得过的号码联系这家公司。",
     errorHeic: "这是 iPhone 相机拍的照片（HEIC 格式），我们读不了。请改为给消息截图（同时按侧边按钮和音量加键）；截图是 PNG 格式。",
+    errorRateLimited: "现在检查的人太多了。请过几分钟再试。",
+    errorScreenshotsPaused: "截图功能暂时停用。请改为粘贴消息文字。",
     installHint: "把 Second Look 放到主屏幕上，一点就开：在浏览器菜单里选“添加到主屏幕”（iPhone 在“分享”按钮里）或“安装应用”。",
     recapLiveHeader: "一通电话的实时文字记录，由另一台设备上的浏览器记下（语音识别，可能有错）。",
     live_gift_card: "停！对方提到礼品卡。正规公司和政府机构从不要求用礼品卡付款。请挂断电话。",
@@ -841,6 +847,8 @@ const ES: Dict = {
     actContactTrusted: "Comuníquese usted mismo con la empresa, a un número en el que ya confía.",
     errorHeic:
       "Esa es una foto de la cámara del iPhone (HEIC), que no podemos leer. Mejor haga una captura de pantalla del mensaje (botón lateral y subir volumen a la vez); las capturas son PNG.",
+    errorRateLimited: "Hay demasiadas revisiones en este momento. Inténtelo de nuevo en unos minutos.",
+    errorScreenshotsPaused: "Las capturas de pantalla están en pausa. Pegue el texto del mensaje.",
     installHint:
       "Tenga Second Look a un toque: en el menú del navegador elija \u201cAgregar a pantalla de inicio\u201d (iPhone: botón Compartir) o \u201cInstalar aplicación\u201d.",
     recapLiveHeader:

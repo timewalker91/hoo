@@ -197,6 +197,28 @@ Most scam texts arrive on a phone, so the page is built phone-first: it works fr
 - **iPhone and iPad don't support share targets.** There it's copy and paste, or the Screenshot button. The screenshot picker offers Photos and the camera; iPhone camera photos (HEIC) can't be read, and the page says so and asks for a screenshot (PNG) instead.
 - **The microphone ("Speak instead", "Listen to a call") needs HTTPS on phones.** On a laptop, `localhost` works. A phone needs the app served over HTTPS.
 
+## Deploy (Vercel)
+
+Second Look is a plain Next.js app, so it deploys to Vercel as is. Build command: `npm run build` (that is, `next build`); no database, no other services.
+
+Environment variables (set them in the Vercel project settings, never in the repo):
+
+| Variable | Value | What it does |
+| --- | --- | --- |
+| `FIREWORKS_API_KEY` | your key | Needed for the model reading and screenshots. Without it the app runs code checks only. |
+| `FIREWORKS_MODEL` | `auto` | The Nexus router picks the reading model. |
+| `FIREWORKS_VISION_MODEL` | `auto` | The Nexus router picks the screenshot model. |
+| `RATE_LIMIT_PER_IP` | `10` | Checks per IP per window (0 turns it off). |
+| `RATE_LIMIT_WINDOW_MINUTES` | `10` | Length of that window. |
+| `RATE_LIMIT_DAILY` | `500` | Checks per UTC day for everyone together (0 turns it off). |
+| `LIVE_MODEL` | `on` / `off` | Kill switch. `off` stops every model call in one step: text checks fall back to the code checks only (labelled on the page), screenshots are paused. |
+
+Over the limit, the page says "Too many checks right now. Try again in a few minutes." (in English, Chinese or Spanish). **The limit is in memory and best-effort:** each server instance counts on its own and forgets on restart, so treat the numbers as approximate. It is there to stop runaway spending on a demo, not as a security control.
+
+Other production settings: `/dev/preview` returns 404 in production; nothing a user pastes is written to server logs; basic security headers are set (`X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors 'none'`, and a `Permissions-Policy` that allows the microphone for this site); `/api/check` may run up to 60 seconds, within Vercel Hobby's 300-second maximum, so a screenshot check (two model calls) doesn't time out.
+
+**When the Nexus plan ends**, the model calls will stop working, so the live site stops giving model readings. The code checks (patterns, domain age, DFPI tracker) still run and the page labels the result as rule checks only; set `LIVE_MODEL=off` to make that explicit.
+
 ## Limitations
 
 - **Development test set is synthetic.** The 60 messages in `tests/data/messages.json` were written for development; they are not real victims' messages.

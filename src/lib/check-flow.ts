@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { readMessage, MISSING_KEY_MESSAGE, type ChatClient } from "./read.ts";
+import { readMessage, MISSING_KEY_MESSAGE, type ChatClient, type ReadResult } from "./read.ts";
 import { detectImageKind, MAX_IMAGE_BYTES, transcribeImage } from "./vision.ts";
 import type { Reading } from "./schema.ts";
 import { verifyQuotes } from "./quotes.ts";
@@ -90,7 +90,15 @@ export type CheckDeps = {
   fetch?: FetchLike;
   now?: () => Date;
   dfpiSnapshot?: DfpiEntry[];
+  /**
+   * Kill switch (LIVE_MODEL=off): no model calls at all. Text checks run on
+   * the code checks only (partial mode); screenshots can't be read.
+   */
+  modelOff?: boolean;
 };
+
+export const MODEL_OFF_SCREENSHOT_MESSAGE =
+  "Screenshots are paused right now. Paste the message text instead.";
 
 export type CheckResponse = {
   verdict: {
@@ -193,6 +201,7 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
   let visionModel: string | null | undefined;
   let visionCost: number | undefined;
   if (parsed.data.image) {
+    if (deps.modelOff) return { status: 503, body: { error: MODEL_OFF_SCREENSHOT_MESSAGE } };
     const decoded = decodeImage(parsed.data.image);
     if (!decoded.ok) return { status: decoded.status, body: { error: decoded.error } };
     const transcribed = await transcribeImage(decoded.dataUrl, {
@@ -265,7 +274,13 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
     { urls: [] },
     { fetch: deps.fetch, now: deps.now, dfpiSnapshot: deps.dfpiSnapshot },
   );
-  const readPromise = readMessage(text, {
+  const readPromise: Promise<ReadResult> = deps.modelOff
+    ? Promise.resolve({
+        ok: false,
+        error: { kind: "missing_key", message: "Model turned off (LIVE_MODEL=off)" },
+        attempts: 0,
+      })
+    : readMessage(text, {
     client: deps.client,
     apiKey: deps.apiKey,
     model: deps.model,
