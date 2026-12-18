@@ -73,3 +73,44 @@ describe("held-out set (tests/data/heldout.json)", () => {
     }
   });
 });
+
+/**
+ * Held-out v2: 50 fresh published messages (no overlap with v1 or the dev
+ * set), collected after the v1 false-alarm fix. Measured once, after the
+ * verdict logic was final. Same schema as v1. Never tune against it.
+ */
+const v2: HeldoutItem[] = JSON.parse(
+  readFileSync(path.resolve(import.meta.dirname, "data/heldout-v2.json"), "utf-8"),
+);
+
+describe("held-out set v2 (tests/data/heldout-v2.json)", () => {
+  it("has 50 items: 26 scam, 24 legit", () => {
+    expect(v2).toHaveLength(50);
+    expect(v2.filter((m) => m.label === "scam")).toHaveLength(26);
+    expect(v2.filter((m) => m.label === "legit")).toHaveLength(24);
+  });
+
+  it("has unique ids that don't collide with v1", () => {
+    const ids = v2.map((m) => m.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const v1ids = new Set(items.map((m) => m.id));
+    for (const id of ids) expect(v1ids.has(id), id).toBe(false);
+  });
+
+  it("uses the same schema as v1", () => {
+    const keys = Object.keys(items[0]).sort();
+    for (const m of v2) {
+      expect(Object.keys(m).sort(), m.id).toEqual(keys);
+      expect(["scam", "legit"]).toContain(m.label);
+      expect(m.source_url, m.id).toMatch(/^https?:\/\//);
+      expect(m.verbatim, m.id).toBe(true);
+      expect(["reported", "illustrative", "template", "official_sample"]).toContain(m.example_kind);
+      expect(m.text.trim().length, m.id).toBeGreaterThan(0);
+    }
+  });
+
+  it("shares no message text with v1", () => {
+    const v1texts = new Set(items.map((m) => m.text.trim()));
+    for (const m of v2) expect(v1texts.has(m.text.trim()), m.id).toBe(false);
+  });
+});
