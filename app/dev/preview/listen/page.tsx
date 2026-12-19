@@ -20,10 +20,11 @@ export const dynamic = "force-dynamic";
  * grandparent-style call). 404 in production. The real page never shows
  * fixture content.
  */
+// A two-sided call as the browser would write it down (speaker turns with "—").
 const TRANSCRIPT =
-  "Hello Grandma, it's me. I'm at the police station and I need bail money. I asked what we ate last time and you said that's not important right now. Don't tell Mom. Read me the code they just sent to your phone.";
+  "Hello Grandma, it's me. I'm at the police station and I need bail money. Don't tell Mom. \u2014 Which grandson? What did we bake last Thanksgiving? \u2014 Grandma, that's not important right now, please hurry. Read me the code they just sent to your phone.";
 
-const DODGE_QUOTE = "that's not important right now";
+const DODGE_QUOTE = "that's not important right now, please hurry";
 
 const MODEL: ListenAiResponse = {
   scam_type: "other",
@@ -113,7 +114,7 @@ export default async function ListenPreviewPage({
         <div className="sheet listen-transcript" aria-label={ui.listenTranscriptLabel}>
           <p>
             <Highlighted text={TRANSCRIPT} warnings={warnings} findings={findings} dodgeQuote={DODGE_QUOTE} />
-            <span className="listen-interim"> and they said I should hurry</span>
+            <span className="listen-interim"> — hold on, someone is at the door</span>
           </p>
         </div>
 
