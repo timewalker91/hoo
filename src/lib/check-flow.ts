@@ -243,18 +243,26 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
     }
   }
 
-  // 0a. Call recap: combine the answers into one text, labelled as the
-  //     person's own account; quotes are verified against this text.
+  // 0a. Phone call the person had: either the structured recap answers or
+  //     (11a) one free-text account from the compose box. Both get the "my
+  //     own account of a call, from memory" header server-side; quotes are
+  //     verified against that text.
   let assembledText: string | undefined;
-  if (mode === "call" && !parsed.data.image && parsed.data.call && hasAnyCallAnswer(parsed.data.call)) {
-    assembledText = assembleCallRecap(parsed.data.call as CallAnswers, lang);
-    if (assembledText.length > MAX_TEXT_LENGTH) {
-      return {
-        status: 400,
-        body: { error: `Call recap is too long (max ${MAX_TEXT_LENGTH} characters)` },
-      };
+  if (mode === "call" && !parsed.data.image) {
+    if (parsed.data.call && hasAnyCallAnswer(parsed.data.call)) {
+      assembledText = assembleCallRecap(parsed.data.call as CallAnswers, lang);
+    } else if (parsed.data.text) {
+      assembledText = `${getDict(lang).ui.recapHeader}\n${parsed.data.text}`;
     }
-    text = assembledText;
+    if (assembledText !== undefined) {
+      if (assembledText.length > MAX_TEXT_LENGTH) {
+        return {
+          status: 400,
+          body: { error: `Call recap is too long (max ${MAX_TEXT_LENGTH} characters)` },
+        };
+      }
+      text = assembledText;
+    }
   }
 
   // 0a'. Live call transcript (Listen mode): labelled as written down by the

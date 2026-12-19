@@ -78,11 +78,11 @@ describe("buildActions", () => {
 
   it("no scam signs stays exactly the one line (plus the call lines on calls)", () => {
     expect(buildActions({ lang: "en", level: "no_signs", scamType: "none", text: "", isCall: false })).toEqual([
-      "No scam signs found. If unsure, call your bank.",
+      "No scam signs found. If unsure, call the company on a number you trust.",
     ]);
     expect(buildActions({ lang: "en", level: "no_signs", scamType: "none", text: "", isCall: true })).toEqual([
       ...callFixedLines("en"),
-      "No scam signs found. If unsure, call your bank.",
+      "No scam signs found. If unsure, call the company on a number you trust.",
     ]);
   });
 

@@ -211,7 +211,7 @@ describe("runCheck", () => {
     expect(outcome.status).toBe(200);
     if (outcome.status !== 200) return;
     expect(outcome.body.verdict.level).toBe("no_signs");
-    expect(outcome.body.actions).toEqual(["No scam signs found. If unsure, call your bank."]);
+    expect(outcome.body.actions).toEqual(["No scam signs found. If unsure, call the company on a number you trust."]);
   });
 
   it("never logs the pasted text", async () => {

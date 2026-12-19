@@ -137,7 +137,7 @@ describe("runCheck in call mode", () => {
     if (out.status !== 200) return;
     expect(out.body.verdict.level).toBe("no_signs");
     expect(out.body.actions.slice(0, 2)).toEqual(callFixedLines("en"));
-    expect(out.body.actions).toContain("No scam signs found. If unsure, call your bank.");
+    expect(out.body.actions).toContain("No scam signs found. If unsure, call the company on a number you trust.");
   });
 
   it("rejects a call with every box empty", async () => {
@@ -160,6 +160,6 @@ describe("runCheck in call mode", () => {
       }),
     });
     const out = await runCheck({ text: "see you at 6" }, { client, fetch: fetchFn, dfpiSnapshot: [] });
-    expect(out.status === 200 && out.body.actions).toEqual(["No scam signs found. If unsure, call your bank."]);
+    expect(out.status === 200 && out.body.actions).toEqual(["No scam signs found. If unsure, call the company on a number you trust."]);
   });
 });

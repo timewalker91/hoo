@@ -81,7 +81,7 @@ describe("i18n", () => {
 
   it("en no_signs action is exactly the allowed wording", () => {
     expect(actionsFor("en", "no_signs")).toEqual([
-      "No scam signs found. If unsure, call your bank.",
+      "No scam signs found. If unsure, call the company on a number you trust.",
     ]);
   });
 

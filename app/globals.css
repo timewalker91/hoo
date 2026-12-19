@@ -1876,3 +1876,130 @@ details[open] > summary.paid-method-summary::before,
 .next-step-text {
   min-width: 0;
 }
+
+/* ---- 11a: module 1 — one box for every kind of message ---- */
+.compose-sheet {
+  padding: 0;
+}
+.compose-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px dashed var(--rule);
+  /* Solid sheet behind the tools so the ruled lines don't run behind buttons. */
+  background: var(--sheet);
+  border-radius: 0 0 6px 6px;
+}
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: max(0.9rem, 18px);
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1.5px solid var(--rule);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.tool-btn:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.tool-btn:disabled,
+.tool-btn--soon {
+  opacity: 0.6;
+  cursor: default;
+}
+/* The mic button (MicButton) wears the same tool shape inside the tools row. */
+.compose-tools .mic {
+  margin-top: 0;
+}
+.compose-tools .btn {
+  min-height: 48px;
+  padding: 6px 14px;
+  font-size: max(0.9rem, 18px);
+  font-weight: 600;
+  border: 1.5px solid var(--rule);
+  border-radius: 999px;
+  background: var(--sheet);
+  color: var(--ink);
+  gap: 6px;
+}
+.compose-tools .btn:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--sheet);
+}
+.compose-tools .btn[aria-pressed="true"] {
+  border-color: var(--redpen);
+}
+.kind-line {
+  margin: 10px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  color: var(--slate);
+  font-size: max(0.9rem, 18px);
+}
+.kind-select {
+  font: inherit;
+  font-size: max(0.9rem, 18px);
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--rule);
+  min-height: 44px;
+  padding: 4px 2px;
+  cursor: pointer;
+}
+.kind-select:focus-visible {
+  outline: var(--focus-width) solid var(--ink);
+  outline-offset: 2px;
+}
+.kind-static {
+  color: var(--ink);
+  font-weight: 600;
+}
+.call-guide {
+  margin: 4px 0 0;
+  font-size: max(0.9rem, 18px);
+}
+.call-guide summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--slate);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.call-guide-list {
+  margin: 0 0 8px;
+  padding-left: 1.2em;
+}
+.call-guide-list li {
+  margin: 0 0 4px;
+}
+.link-btn {
+  font: inherit;
+  font-size: max(0.9rem, 18px);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  padding: 8px 2px;
+  min-height: 48px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.try-example {
+  margin: 2px 0 0;
+}
+.btn-check {
+  min-width: 180px;
+}

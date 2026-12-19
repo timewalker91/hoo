@@ -50,11 +50,8 @@ export type UiKey =
   | "sourceLabel"
   | "sourceText"
   | "sourceScreenshot"
-  | "modeLabel"
-  | "modeText"
   | "modeEmail"
   | "modeScreenshot"
-  | "modeCall"
   | "emailLabel"
   | "emailPlaceholder"
   | "emailHint"
@@ -148,14 +145,6 @@ export type UiKey =
   | "askFamilyOrSend"
   | "askFamilyByText"
   | "askFamilyByWhatsapp"
-  | "exampleLabel"
-  | "exampleText"
-  | "exampleHl1"
-  | "exampleHl2"
-  | "exampleNote1"
-  | "exampleNote2"
-  | "exampleVerdict"
-  | "exampleCaption"
   | "onlyUsTitle"
   | "onlyUsFamilyBody"
   | "onlyUsFamilyYes"
@@ -168,6 +157,15 @@ export type UiKey =
   | "onlyUsGoodNote"
   | "onlyUsDodge"
   | "onlyUsTheySaid"
+  | "callPlaceholder"
+  | "kindLabel"
+  | "kindText"
+  | "kindCall"
+  | "toolCall"
+  | "callGuideSummary"
+  | "whyHeading"
+  | "moreDetails"
+  | "moreToDo"
   | "noFlags"
   | "statusFlag"
   | "statusOk"
@@ -195,19 +193,19 @@ const EN: Dict = {
   verdict: {
     reported: {
       title: "Reported scam",
-      explanation: "This matches a site listed in a state scam tracker. Do not pay or reply.",
+      explanation: "This matches a site listed in a state scam tracker — do not pay or reply.",
     },
     high_risk: {
       title: "High risk",
-      explanation: "Strong signs of a scam. Stop now and check before you pay anything.",
+      explanation: "Strong signs of a scam — stop now and check before you pay anything.",
     },
     careful: {
       title: "Be careful",
-      explanation: "Some warning signs. Don't click, call, or pay until you check another way.",
+      explanation: "Some warning signs — don't click, call or pay until you check another way.",
     },
     no_signs: {
       title: "No scam signs found",
-      explanation: "No scam signs found. If unsure, call your bank.",
+      explanation: "No scam signs found. If unsure, call the company on a number you trust.",
     },
   },
   reasons: {
@@ -262,7 +260,7 @@ const EN: Dict = {
       "Contact the company yourself using a number you already trust.",
       "Ask someone you trust before you pay or reply.",
     ],
-    no_signs: ["No scam signs found. If unsure, call your bank."],
+    no_signs: ["No scam signs found. If unsure, call the company on a number you trust."],
   },
   tracker: {
     heading: "Scam script progress",
@@ -280,11 +278,22 @@ const EN: Dict = {
   },
   ui: {
     messageLabel: "Message to check",
-    headline: "Got a message that feels off? Let's read it together.",
-    placeholder: "Hi, is this Linda? Sorry, wrong number 😊",
-    checkButton: "Check this message",
+    headline: "Got a message or call that feels off? Let's look at it together.",
+    placeholder:
+      "Paste a text, chat or email. Or add a screenshot, or tell us what a caller said.",
+    callPlaceholder:
+      "Tell us what the caller said: who they said they were, what they wanted, how they wanted to be paid, and anything they told you to keep secret.",
+    kindLabel: "Checking as:",
+    kindText: "Text or chat",
+    kindCall: "Phone call I had",
+    toolCall: "I'm on a call right now",
+    callGuideSummary: "What to include",
+    whyHeading: "Why",
+    moreDetails: "More details",
+    moreToDo: "More to do",
+    checkButton: "Check it",
     checking: "Checking…",
-    screenshotButton: "Use a screenshot",
+    screenshotButton: "Add a screenshot",
     screenshotSoon: "coming soon",
     examplesLabel: "Try an example",
     exampleWithdrawal: "Fake withdrawal fee",
@@ -315,11 +324,8 @@ const EN: Dict = {
     sourceLabel: "What we checked",
     sourceText: "Pasted text",
     sourceScreenshot: "Screenshot (the text we read from it is shown below)",
-    modeLabel: "How did it reach you?",
-    modeText: "Text message",
     modeEmail: "Email",
     modeScreenshot: "Screenshot",
-    modeCall: "Phone call",
     emailLabel: "Paste the whole email, including the From line",
     emailPlaceholder: "From: Valley Bank <alerts@valleybank-help.example>\nSubject: Your account is on hold\n\nDear customer, …",
     emailHint: "On a phone, tap the sender's name to see the real address.",
@@ -357,7 +363,7 @@ const EN: Dict = {
     recapPressure: "Pressure during the call",
     recapNumber: "Number shown on my phone",
     recapOther: "Other things they said",
-    micStart: "Speak instead",
+    micStart: "Speak",
     micStop: "Stop listening",
     micListening: "Listening…",
     micPrivacy:
@@ -429,15 +435,6 @@ const EN: Dict = {
     askFamilyOrSend: "Or send the summary:",
     askFamilyByText: "by text message",
     askFamilyByWhatsapp: "on WhatsApp",
-    exampleLabel: "Example",
-    exampleText:
-      "Hi Grandma, it's me. I lost my phone. Can you buy two $100 Apple gift cards and send me the codes? Don't tell Mom.",
-    exampleHl1: "buy two $100 Apple gift cards",
-    exampleHl2: "Don't tell Mom",
-    exampleNote1: "Asks for gift cards — a favorite scam payment.",
-    exampleNote2: "Asks to keep it secret from family.",
-    exampleVerdict: "High risk",
-    exampleCaption: "A made-up message, marked the way Second Look marks yours.",
     onlyUsTitle: "Ask something only the real one would know",
     onlyUsFamilyBody:
       "They say they're a relative or a friend. Ask about something only the two of you know, that isn't online. For example: \u201cWhat did we eat the last time you visited?\u201d Don't say their name first; let them say it.",
@@ -475,7 +472,7 @@ const ZH: Dict = {
     },
     no_signs: {
       title: "未发现诈骗迹象",
-      explanation: "未发现诈骗迹象。如果不确定，请打电话给您的银行。",
+      explanation: "未发现诈骗迹象。如果不确定，请用您信得过的号码打电话给这家公司。",
     },
   },
   reasons: {
@@ -522,7 +519,7 @@ const ZH: Dict = {
       "请用您自己信任的号码，主动联系那家公司。",
       "在付款或回复之前，先问问您信任的人。",
     ],
-    no_signs: ["未发现诈骗迹象。如果不确定，请打电话给您的银行。"],
+    no_signs: ["未发现诈骗迹象。如果不确定，请用您信得过的号码打电话给这家公司。"],
   },
   tracker: {
     heading: "骗局剧本进度",
@@ -573,11 +570,21 @@ const ZH: Dict = {
   },
   ui: {
     messageLabel: "要检查的消息",
-    headline: "收到一条让您觉得不对劲的消息？我们一起看看吧。",
-    placeholder: "你好，请问是琳达吗？不好意思，打错号码了 😊",
-    checkButton: "检查这条消息",
+    headline: "收到一条消息或电话，觉得不对劲？我们一起来看看。",
+    placeholder: "粘贴短信、聊天记录或邮件。也可以添加截图，或者告诉我们来电的人说了什么。",
+    callPlaceholder:
+      "告诉我们来电的人说了什么：他说自己是谁、想让您做什么、想让您怎么付款，以及有没有让您保密。",
+    kindLabel: "按以下类型检查：",
+    kindText: "短信或聊天",
+    kindCall: "我接到的电话",
+    toolCall: "我正在通话",
+    callGuideSummary: "可以说些什么",
+    whyHeading: "为什么",
+    moreDetails: "更多细节",
+    moreToDo: "还可以做",
+    checkButton: "检查",
     checking: "正在检查…",
-    screenshotButton: "使用截图",
+    screenshotButton: "添加截图",
     screenshotSoon: "即将推出",
     examplesLabel: "试试示例",
     exampleWithdrawal: "虚假提现手续费",
@@ -604,11 +611,8 @@ const ZH: Dict = {
     sourceLabel: "检查的内容",
     sourceText: "粘贴的文字",
     sourceScreenshot: "截图（下面显示的是从截图中读出的文字）",
-    modeLabel: "您是怎么收到的？",
-    modeText: "短信",
     modeEmail: "电子邮件",
     modeScreenshot: "截图",
-    modeCall: "电话",
     emailLabel: "粘贴整封邮件，包括“发件人”（From）那一行",
     emailPlaceholder: "From: Valley Bank <alerts@valleybank-help.example>\nSubject: 您的账户已被冻结\n\n尊敬的客户，……",
     emailHint: "在手机上，点一下发件人的名字就能看到真实的邮箱地址。",
@@ -643,7 +647,7 @@ const ZH: Dict = {
     recapPressure: "通话中的催促",
     recapNumber: "我手机上显示的号码",
     recapOther: "对方说的其他内容",
-    micStart: "用说的",
+    micStart: "说话",
     micStop: "停止听写",
     micListening: "正在听…",
     micPrivacy: "是您的浏览器把语音转成文字。在 Chrome 上会经过 Google，在 Safari 上会经过 Apple。Second Look 收不到您的声音，只收到文字。",
@@ -705,14 +709,6 @@ const ZH: Dict = {
     askFamilyOrSend: "或者只发摘要：",
     askFamilyByText: "用短信发送",
     askFamilyByWhatsapp: "用 WhatsApp 发送",
-    exampleLabel: "示例",
-    exampleText: "奶奶，是我。我手机丢了。你能买两张100美元的苹果礼品卡，把卡号发给我吗？别告诉妈妈。",
-    exampleHl1: "买两张100美元的苹果礼品卡",
-    exampleHl2: "别告诉妈妈",
-    exampleNote1: "要求买礼品卡——这是骗子最常用的付款方式。",
-    exampleNote2: "要求对家人保密。",
-    exampleVerdict: "高风险",
-    exampleCaption: "这是一条虚构的消息，标记方式就是 Second Look 标记您消息的方式。",
     onlyUsTitle: "问一件只有你们知道、骗子不知道的事",
     onlyUsFamilyBody:
       "对方自称是您的亲戚或朋友。问一件只有你们两个人知道、网上查不到的事。比如：“我上次去看你的时候，咱们吃的是什么？”先别说对方的名字，让对方自己说出来。",
@@ -738,19 +734,19 @@ const ES: Dict = {
   verdict: {
     reported: {
       title: "Estafa reportada",
-      explanation: "Coincide con un sitio de la lista de estafas de un estado. No pague ni responda.",
+      explanation: "Coincide con un sitio de la lista de estafas de un estado: no pague ni responda.",
     },
     high_risk: {
       title: "Riesgo alto",
-      explanation: "Hay señales claras de estafa. Deténgase ahora y verifique antes de pagar.",
+      explanation: "Hay señales claras de estafa: deténgase ahora y verifique antes de pagar.",
     },
     careful: {
       title: "Tenga cuidado",
-      explanation: "Hay algunas señales de alerta. No haga clic, no llame ni pague hasta verificarlo de otra manera.",
+      explanation: "Hay algunas señales de alerta: no haga clic, no llame ni pague hasta verificarlo de otra manera.",
     },
     no_signs: {
       title: "No se encontraron señales de estafa",
-      explanation: "No se encontraron señales de estafa. Si tiene dudas, llame a su banco.",
+      explanation: "No se encontraron señales de estafa. Si tiene dudas, llame a la empresa a un número de confianza.",
     },
   },
   reasons: {
@@ -805,7 +801,7 @@ const ES: Dict = {
       "Comuníquese con la empresa usted mismo usando un número de confianza.",
       "Pregunte a alguien de confianza antes de pagar o responder.",
     ],
-    no_signs: ["No se encontraron señales de estafa. Si tiene dudas, llame a su banco."],
+    no_signs: ["No se encontraron señales de estafa. Si tiene dudas, llame a la empresa a un número de confianza."],
   },
   tracker: {
     heading: "Progreso del guion de la estafa",
@@ -856,11 +852,22 @@ const ES: Dict = {
   },
   ui: {
     messageLabel: "Mensaje para revisar",
-    headline: "¿Recibió un mensaje que no le cuadra? Leámoslo juntos.",
-    placeholder: "Hola, ¿hablo con Linda? Perdón, número equivocado 😊",
-    checkButton: "Revisar este mensaje",
+    headline: "¿Recibió un mensaje o una llamada que no le cuadra? Vamos a verlo juntos.",
+    placeholder:
+      "Pegue un mensaje de texto, chat o correo. O agregue una captura de pantalla, o cuéntenos qué le dijo quien llamó.",
+    callPlaceholder:
+      "Cuéntenos qué le dijo quien llamó: quién dijo ser, qué quería, cómo quería que le pagara y si le pidió guardar algo en secreto.",
+    kindLabel: "Revisando como:",
+    kindText: "Texto o chat",
+    kindCall: "Llamada que recibí",
+    toolCall: "Estoy en una llamada ahora",
+    callGuideSummary: "Qué incluir",
+    whyHeading: "Por qué",
+    moreDetails: "Más detalles",
+    moreToDo: "También puede",
+    checkButton: "Revísalo",
     checking: "Revisando…",
-    screenshotButton: "Usar una captura de pantalla",
+    screenshotButton: "Agregar una captura",
     screenshotSoon: "próximamente",
     examplesLabel: "Pruebe un ejemplo",
     exampleWithdrawal: "Falsa comisión de retiro",
@@ -891,11 +898,8 @@ const ES: Dict = {
     sourceLabel: "Lo que revisamos",
     sourceText: "Texto pegado",
     sourceScreenshot: "Captura de pantalla (abajo se muestra el texto que leímos)",
-    modeLabel: "¿Cómo le llegó?",
-    modeText: "Mensaje de texto",
     modeEmail: "Correo electrónico",
     modeScreenshot: "Captura de pantalla",
-    modeCall: "Llamada",
     emailLabel: "Pegue el correo completo, incluida la línea «De» (From)",
     emailPlaceholder: "From: Valley Bank <alerts@valleybank-help.example>\nSubject: Su cuenta está retenida\n\nEstimado cliente, …",
     emailHint: "En el teléfono, toque el nombre del remitente para ver la dirección real.",
@@ -934,7 +938,7 @@ const ES: Dict = {
     recapPressure: "Presión durante la llamada",
     recapNumber: "Número que apareció en mi teléfono",
     recapOther: "Otras cosas que dijeron",
-    micStart: "Hablar en vez de escribir",
+    micStart: "Hablar",
     micStop: "Dejar de escuchar",
     micListening: "Escuchando…",
     micPrivacy:
@@ -1006,15 +1010,6 @@ const ES: Dict = {
     askFamilyOrSend: "O envíe el resumen:",
     askFamilyByText: "por mensaje de texto",
     askFamilyByWhatsapp: "por WhatsApp",
-    exampleLabel: "Ejemplo",
-    exampleText:
-      "Abuela, soy yo. Perdí mi teléfono. ¿Puedes comprar dos tarjetas de regalo de Apple de $100 y enviarme los códigos? No le digas a mamá.",
-    exampleHl1: "comprar dos tarjetas de regalo de Apple de $100",
-    exampleHl2: "No le digas a mamá",
-    exampleNote1: "Pide tarjetas de regalo, el pago favorito de los estafadores.",
-    exampleNote2: "Pide guardarlo en secreto.",
-    exampleVerdict: "Riesgo alto",
-    exampleCaption: "Un mensaje inventado, marcado como Second Look marca el suyo.",
     onlyUsTitle: "Pregunte algo que solo la persona real sabría",
     onlyUsFamilyBody:
       "Dice ser un familiar o un amigo. Pregúntele algo que solo ustedes dos sepan y que no esté en internet. Por ejemplo: «¿Qué comimos la última vez que nos vimos?». No diga su nombre primero; deje que lo diga la otra persona.",

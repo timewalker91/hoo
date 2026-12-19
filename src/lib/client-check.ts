@@ -80,6 +80,8 @@ type FetchFn = (input: string, init: RequestInit) => Promise<Response>;
 /** POST one check and turn the response into a reducer action. */
 export type CheckPayload =
   | { text: string; mode?: "text" | "email"; link?: string }
+  /** 11a: one free-text account of a phone call (the server adds the header). */
+  | { text: string; mode: "call" }
   | { image: string }
   | { mode: "call_transcript"; transcript: string; only_us_failed?: boolean }
   | { mode: "call"; call: Partial<Record<"who" | "want" | "how" | "pressure" | "number" | "other", string>> };

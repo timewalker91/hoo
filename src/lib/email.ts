@@ -207,3 +207,21 @@ export function emailChecks(email: ParsedEmail): EvidenceResult[] {
   }
   return out;
 }
+
+/**
+ * Auto-detect an email paste (11a): the same header rule the parser uses —
+ * a "From:" or "Reply-To:" line, or a "Name <addr>" line, among the first
+ * 25 lines. A "From:" line quoted deep in a thread doesn't count.
+ */
+export function looksLikeEmail(raw: string): boolean {
+  const lines = raw.split(/\r?\n/);
+  for (let i = 0; i < Math.min(lines.length, HEADER_SCAN_LINES); i++) {
+    const line = lines[i];
+    const m = line.match(HEADER_RE);
+    if (m && (m[1].toLowerCase() === "from" || m[1].toLowerCase() === "reply-to" || m[1].toLowerCase() === "reply to")) {
+      if (m[2].trim().length > 0) return true;
+    }
+    if (BARE_SENDER_RE.test(line)) return true;
+  }
+  return false;
+}
