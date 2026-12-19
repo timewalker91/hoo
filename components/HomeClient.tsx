@@ -18,6 +18,7 @@ import {
   type CallAnswers,
 } from "../src/lib/call.ts";
 import { ResultView } from "./ResultView.tsx";
+import { ExampleCard } from "./ExampleCard.tsx";
 import { MicButton, useSpeechSupported, VoiceNote } from "./MicButton.tsx";
 import { ListenMode } from "./ListenMode.tsx";
 import { appendTranscript } from "../src/lib/speech.ts";
@@ -205,6 +206,8 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
 
       <h1 className="hero-headline">{ui.headline}</h1>
 
+      <div className="home-layout">
+        <div className="home-main">
       <fieldset className="mode-picker">
         <legend className="mode-legend">{ui.modeLabel}</legend>
         <div className="mode-buttons">
@@ -239,7 +242,7 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
             <textarea
               id="message"
               name="message"
-              rows={6}
+              rows={5}
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder={ui.placeholder}
@@ -454,6 +457,9 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
           {error}
         </p>
       )}
+        </div>
+        <ExampleCard lang={lang} />
+      </div>
 
       <div ref={resultRef} aria-live="polite" aria-atomic="false">
         {result && checkedText !== null && (

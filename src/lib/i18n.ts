@@ -142,6 +142,14 @@ export type UiKey =
   | "askFamily"
   | "askFamilyCopied"
   | "askFamilyText"
+  | "exampleLabel"
+  | "exampleText"
+  | "exampleHl1"
+  | "exampleHl2"
+  | "exampleNote1"
+  | "exampleNote2"
+  | "exampleVerdict"
+  | "exampleCaption"
   | "noFlags"
   | "statusFlag"
   | "statusOk"
@@ -394,6 +402,15 @@ const EN: Dict = {
     askFamilyCopied: "Summary copied. Paste it in a text to someone you trust.",
     askFamilyText:
       "I got a message and checked it with Second Look. Result: {result}. Can you call me?",
+    exampleLabel: "Example",
+    exampleText:
+      "Hi Grandma, it's me. I lost my phone. Can you buy two $100 Apple gift cards and send me the codes? Don't tell Mom.",
+    exampleHl1: "buy two $100 Apple gift cards",
+    exampleHl2: "Don't tell Mom",
+    exampleNote1: "Asks for gift cards — a favorite scam payment.",
+    exampleNote2: "Asks to keep it secret from family.",
+    exampleVerdict: "High risk",
+    exampleCaption: "A made-up message, marked the way Second Look marks yours.",
     noFlags: "No red flags were found in the message text.",
     statusFlag: "Flag",
     statusOk: "Checked",
@@ -640,6 +657,14 @@ const ZH: Dict = {
     askFamily: "问问家人",
     askFamilyCopied: "摘要已复制。请把它粘贴到短信里，发给您信任的人。",
     askFamilyText: "我收到一条消息，用 Second Look 查了一下。结果：{result}。你能给我打个电话吗？",
+    exampleLabel: "示例",
+    exampleText: "奶奶，是我。我手机丢了。你能买两张100美元的苹果礼品卡，把卡号发给我吗？别告诉妈妈。",
+    exampleHl1: "买两张100美元的苹果礼品卡",
+    exampleHl2: "别告诉妈妈",
+    exampleNote1: "要求买礼品卡——这是骗子最常用的付款方式。",
+    exampleNote2: "要求对家人保密。",
+    exampleVerdict: "高风险",
+    exampleCaption: "这是一条虚构的消息，标记方式就是 Second Look 标记您消息的方式。",
     noFlags: "消息原文中没有发现危险信号。",
     statusFlag: "可疑",
     statusOk: "已核查",
@@ -910,6 +935,15 @@ const ES: Dict = {
     askFamilyCopied: "Resumen copiado. Péguelo en un mensaje a alguien de confianza.",
     askFamilyText:
       "Recibí un mensaje y lo revisé con Second Look. Resultado: {result}. ¿Me puedes llamar?",
+    exampleLabel: "Ejemplo",
+    exampleText:
+      "Abuela, soy yo. Perdí mi teléfono. ¿Puedes comprar dos tarjetas de regalo de Apple de $100 y enviarme los códigos? No le digas a mamá.",
+    exampleHl1: "comprar dos tarjetas de regalo de Apple de $100",
+    exampleHl2: "No le digas a mamá",
+    exampleNote1: "Pide tarjetas de regalo, el pago favorito de los estafadores.",
+    exampleNote2: "Pide guardarlo en secreto.",
+    exampleVerdict: "Riesgo alto",
+    exampleCaption: "Un mensaje inventado, marcado como Second Look marca el suyo.",
     noFlags: "No se encontraron señales de alerta en el texto del mensaje.",
     statusFlag: "Alerta",
     statusOk: "Verificado",
