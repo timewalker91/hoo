@@ -132,6 +132,10 @@ export type UiKey =
   | "live_code_request"
   | "live_dont_tell_others"
   | "live_tight_deadline"
+  | "liveModelNote"
+  | "liveModelNoteNoQuote"
+  | "liveModelOther"
+  | "liveAiStatus"
   | "noFlags"
   | "statusFlag"
   | "statusOk"
@@ -372,6 +376,10 @@ const EN: Dict = {
     live_code_request: "Stop. Never read out a code sent to your phone. That's how they get into your account. Hang up.",
     live_dont_tell_others: "Careful: being told to keep it secret is a warning sign.",
     live_tight_deadline: "Careful: pressure to act within minutes or hours is a warning sign.",
+    liveModelNote: "Possible {name}: {quotes}",
+    liveModelNoteNoQuote: "Possible {name} (the AI's reading of the call)",
+    liveModelOther: "scam signs",
+    liveAiStatus: "AI read the call {ago} s ago · answered in {sec} s by {model} via Fireworks Nexus",
     noFlags: "No red flags were found in the message text.",
     statusFlag: "Flag",
     statusOk: "Checked",
@@ -608,6 +616,10 @@ const ZH: Dict = {
     live_code_request: "停！绝不要念出发到您手机上的验证码，对方就是靠它进入您的账户。请挂断电话。",
     live_dont_tell_others: "小心：让您保密是一个警示信号。",
     live_tight_deadline: "小心：催您在几分钟或几小时内行动是一个警示信号。",
+    liveModelNote: "可能是{name}：{quotes}",
+    liveModelNoteNoQuote: "可能是{name}（AI 对通话的解读）",
+    liveModelOther: "诈骗迹象",
+    liveAiStatus: "AI 在 {ago} 秒前读过这通电话 · {sec} 秒内由 {model} 回答，经由 Fireworks Nexus",
     noFlags: "消息原文中没有发现危险信号。",
     statusFlag: "可疑",
     statusOk: "已核查",
@@ -866,6 +878,10 @@ const ES: Dict = {
     live_code_request: "Pare. Nunca lea en voz alta un código enviado a su teléfono; así entran a su cuenta. Cuelgue.",
     live_dont_tell_others: "Cuidado: que le pidan guardar el secreto es una señal de alerta.",
     live_tight_deadline: "Cuidado: la presión para actuar en minutos u horas es una señal de alerta.",
+    liveModelNote: "Posible {name}: {quotes}",
+    liveModelNoteNoQuote: "Posible {name} (lectura de la IA de la llamada)",
+    liveModelOther: "señales de estafa",
+    liveAiStatus: "La IA leyó la llamada hace {ago} s · respondió en {sec} s por {model} vía Fireworks Nexus",
     noFlags: "No se encontraron señales de alerta en el texto del mensaje.",
     statusFlag: "Alerta",
     statusOk: "Verificado",

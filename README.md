@@ -196,6 +196,7 @@ Most scam texts arrive on a phone, so the page is built phone-first: it works fr
 - **Share straight into it (Android):** once installed, "Share → Second Look" from Messages or Gmail sends the text, or a screenshot, straight into a check (Web Share Target). The shared message is handed to the page through the tab's session storage, never through the URL.
 - **iPhone and iPad don't support share targets.** There it's copy and paste, or the Screenshot button. The screenshot picker offers Photos and the camera; iPhone camera photos (HEIC) can't be read, and the page says so and asks for a screenshot (PNG) instead.
 - **The microphone ("Speak instead", "Listen to a call") needs HTTPS on phones.** On a laptop, `localhost` works. A phone needs the app served over HTTPS.
+- **Live AI during a call is a hint, not a verdict.** While "Listen to a call" runs, the last part of the transcript goes to the model about every 15 seconds (when at least 80 new characters have been heard). Its reading appears as an amber note with quotes verified word for word. Red "Stop. Hang up." banners come only from the code patterns, never from the model. The model may miss things or mishear through speech recognition.
 
 ## Deploy (Vercel)
 
@@ -210,7 +211,9 @@ Environment variables (set them in the Vercel project settings, never in the rep
 | `FIREWORKS_VISION_MODEL` | `auto` | The Nexus router picks the screenshot model. |
 | `RATE_LIMIT_PER_IP` | `10` | Checks per IP per window (0 turns it off). |
 | `RATE_LIMIT_WINDOW_MINUTES` | `10` | Length of that window. |
-| `RATE_LIMIT_DAILY` | `500` | Checks per UTC day for everyone together (0 turns it off). |
+| `RATE_LIMIT_DAILY` | `500` | Checks per UTC day for everyone together (0 turns it off). Live AI readings count toward the same cap. |
+| `LISTEN_PER_10S` | `1` | Live AI readings per IP per 10 seconds during "Listen to a call". |
+| `LISTEN_PER_HOUR` | `60` | Live AI readings per IP per hour. |
 | `LIVE_MODEL` | `on` / `off` | Kill switch. `off` stops every model call in one step: text checks fall back to the code checks only (labelled on the page), screenshots are paused. |
 
 Over the limit, the page says "Too many checks right now. Try again in a few minutes." (in English, Chinese or Spanish). **The limit is in memory and best-effort:** each server instance counts on its own and forgets on restart, so treat the numbers as approximate. It is there to stop runaway spending on a demo, not as a security control.

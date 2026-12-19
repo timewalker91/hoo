@@ -1149,3 +1149,22 @@ details[open] > summary.paid-method-summary::before,
     margin-top: 10px;
   }
 }
+
+/* ---- 9a: live AI notes during Listen to a call ---- */
+.live-banner--model {
+  font-weight: 600;
+  border-left-color: var(--amber);
+}
+.listen-ai-status {
+  margin: -4px 0 10px;
+  color: var(--slate);
+  font-family: var(--type-mono);
+  font-size: max(0.9rem, 18px);
+}
+.live-hl--caution {
+  text-decoration: underline 3px var(--amber);
+  text-underline-offset: 3px;
+}
+.live-hl--model {
+  text-decoration: none;
+}

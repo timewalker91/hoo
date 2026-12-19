@@ -11,7 +11,7 @@ import { getTracker } from "./scripts.ts";
 import { getDict, reasonText, verdictText, type Lang, LANGS } from "./i18n.ts";
 import { emailChecks, parseEmail } from "./email.ts";
 import { buildActions } from "./actions.ts";
-import { LIVE_TRANSCRIPT_MAX } from "./live-listen.ts";
+import { LIVE_TRANSCRIPT_MAX, labelLiveTranscript } from "./live-listen.ts";
 import {
   assembleCallRecap,
   CALL_FIELDS,
@@ -245,7 +245,7 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
   // 0a'. Live call transcript (Listen mode): labelled as written down by the
   //      browser, so mistakes in speech recognition are expected.
   if (mode === "call_transcript" && !parsed.data.image && parsed.data.transcript) {
-    assembledText = `${getDict(lang).ui.recapLiveHeader}\n${parsed.data.transcript}`;
+    assembledText = labelLiveTranscript(lang, parsed.data.transcript);
     text = assembledText;
   }
 

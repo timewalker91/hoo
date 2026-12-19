@@ -1,6 +1,6 @@
 import { detectPatterns } from "./evidence/patterns.ts";
 import { HIGH_RISK_PATTERNS, SOFT_PATTERNS } from "./verdict.ts";
-import type { Lang } from "./i18n.ts";
+import { getDict, type Lang } from "./i18n.ts";
 import { SPEECH_LANGS, getSpeechRecognitionCtor, type SpeechRecognitionCtor, type SpeechRecognitionLike } from "./speech.ts";
 
 /**
@@ -177,5 +177,10 @@ export function createListener(
   };
 }
 
-/** Label put in front of a live transcript before it is checked. */
+/** Longest transcript accepted by /api/check and /api/listen. */
 export const LIVE_TRANSCRIPT_MAX = 20000;
+
+/** Label put in front of a live transcript before it is read or checked. */
+export function labelLiveTranscript(lang: Lang, transcript: string): string {
+  return `${getDict(lang).ui.recapLiveHeader}\n${transcript}`;
+}
