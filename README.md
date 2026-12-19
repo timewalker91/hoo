@@ -4,6 +4,24 @@ Paste a suspicious message and get a clear second opinion in about two seconds �
 
 Built for older adults and the family members who help them.
 
+## Screenshots
+
+![Home page: the message box, the four ways in (Text message, Email, Screenshot, Phone call), and the Example card with a marked-up made-up scam text](docs/screenshots/home.png)
+
+*Home page. A made-up example sits beside the form, marked the way Second Look marks yours.*
+
+![High risk result: red "!" badge and HIGH RISK verdict, the message with yellow highlighter marks and red-pen margin notes, and the script timeline](docs/screenshots/high-risk.png)
+
+*High risk: the verdict, the exact words that gave it away, and where the script usually goes next. (Fixture result from `/dev/preview`.)*
+
+![Be careful result: yellow "!" badge and BE CAREFUL verdict, and the "Before you reply or pay" panel with Ask my family, call the company yourself, and the AARP helpline](docs/screenshots/be-careful.png)
+
+*Be careful: the "Before you reply or pay" panel, starting with Ask my family. (Fixture result.)*
+
+![Listen to a call on a second device: a red code-request banner, amber notes from the AI reading and a dodged-question prompt, the "Ask something only the real one would know" card with "They said: it's me", and the live transcript with highlighted words](docs/screenshots/listen.png)
+
+*Listen to a call: a code pattern fires the red banner; the AI adds amber notes only; the card asks something only the real person would know. (Static fixture of the mid-call state — the live version uses the microphone.)*
+
 ## The problem
 
 Older adults lose billions to text and chat scams. The FBI's 2025 IC3 report says people 60 and older **reported** $7.75 billion in losses (see the annual reports at https://www.ic3.gov/). Most of these scams follow a script: a "wrong number" text, then friendship, then an investment app, then fake fees to withdraw the money. People need a fast, plain answer to one question — "is this a scam?" — before they pay or reply.
@@ -29,6 +47,23 @@ All four feed the same pipeline and the same verdict rules. The result page show
 - **What we checked** — each evidence item with its source, and the time taken.
 
 Available in **English, 中文 (Simplified Chinese), and Español**.
+
+## More screenshots
+
+![Chinese result: 高风险 verdict with highlighted quotes and Chinese margin notes](docs/screenshots/zh-high-risk.png)
+
+*A result in Chinese (高风险). The interface, the model's notes and the code-checked patterns all work in 中文 and Español.*
+
+![Email result: "Sent from: gmail.com", "Replies go to: help@valley-secure-desk.example", and a HIGH RISK verdict for a spoofed bank email](docs/screenshots/email.png)
+
+*Email mode: "Sent from:" and "Replies go to:" show the sender's real domain and where replies would go.*
+
+![Phone-width home page, 390 px wide](docs/screenshots/phone-home.png)
+![Phone-width Be careful result, 390 px wide, with the "Before you reply or pay" panel](docs/screenshots/phone-be-careful.png)
+
+*At 390 px (a phone): the form and the panel stack, the Check button stays above the fold, nothing scrolls sideways.*
+
+The cover image for the submission is `docs/cover.png` (1920 × 1080, rendered from the dev-only `/dev/cover` route).
 
 ## How it works
 

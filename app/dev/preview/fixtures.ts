@@ -22,6 +22,8 @@ export type PreviewFixture = {
   lang: Lang;
   messageText: string;
   result: CheckResponse;
+  /** Which input the result came from (shown as "What we checked"). */
+  source?: "text" | "email" | "screenshot" | "call" | "live_call";
 };
 
 function ev(
@@ -43,6 +45,8 @@ function makeResult(
     totalMs?: number;
     claimedIdentity?: CheckResponse["claimed_identity"];
     identityQuote?: string | null;
+    mode?: CheckResponse["mode"];
+    email?: CheckResponse["email"];
   } = {},
 ): CheckResponse {
   const verdict = decide(reading, evidence, { partial: opts.partial });
@@ -81,7 +85,8 @@ function makeResult(
     tracker,
     actions: buildActions({ lang, level: verdict.level, scamType: reading.scam_type, text: "", isCall: false }),
     lang,
-    mode: "text",
+    mode: opts.mode ?? "text",
+    ...(opts.email ? { email: opts.email } : {}),
     models: { reading: opts.partial ? null : "deepseek-v4p1-flash-1214-ultrafast" },
     cost_usd: opts.partial ? null : 0.0012,
     timings: {
@@ -104,6 +109,16 @@ const S05 =
   "Look at my account dashboard from last night — I made $4,300 in one day on vaultpath-invest.example. Sign up today and my mentor will walk you through your first deposit. Don't tell anyone else, it's a private group.";
 const S13 =
   "Sunrise Tolls: You have an unpaid toll balance of $6.85 for your recent trip. Pay within 24 hours or late fees will be added. Visit sunrise-tollpay.example";
+const EMAIL = [
+  "From: Valley Bank Security <valleybank.alerts@gmail.com>",
+  "Reply-To: help@valley-secure-desk.example",
+  "Subject: Your account is on hold",
+  "",
+  "Dear customer,",
+  "We noticed unusual sign-ins on your account. Confirm your password at https://valley-verify.example/login within 24 hours or your account will be locked.",
+  "",
+  "Valley Bank Security Team",
+].join("\n");
 
 export const PREVIEW_FIXTURES: PreviewFixture[] = [
   {
@@ -287,6 +302,63 @@ export const PREVIEW_FIXTURES: PreviewFixture[] = [
           "Don't tell anyone",
         ),
       ],
+    ),
+  },
+  {
+    key: "email",
+    label: "email · en (spoofed bank email: Reply-To mismatch, free-mail sender)",
+    lang: "en",
+    source: "email",
+    messageText: EMAIL,
+    result: makeResult(
+      "en",
+      {
+        scam_type: "bank_impersonation",
+        stage: "alert",
+        red_flags: [
+          { quote: "Confirm your password at https://valley-verify.example/login", why: "Asks you to confirm your password through a link" },
+          { quote: "within 24 hours or your account will be locked", why: "Urgent deadline to rush you" },
+        ],
+        money_requested: null,
+        payment_method: "none",
+        urls: ["https://valley-verify.example/login"],
+        phones: [],
+      },
+      [
+        ev(
+          "email:reply_to_mismatch",
+          "flag",
+          "Replies go to valley-secure-desk.example, not the sender's domain gmail.com",
+          "Rule: email headers (From vs Reply-To)",
+        ),
+        ev(
+          "email:free_mail_claims_org",
+          "flag",
+          'Claims to be "Bank" but was sent from a free personal mail address (gmail.com)',
+          "Rule: email sender domain",
+          "Bank",
+        ),
+        ev(
+          "pattern:pay_or_login_ask",
+          "flag",
+          'Matched "Confirm your password": The message asks you to pay or send money, or to give login or card details.',
+          "Rule: pay_or_login_ask",
+          "Confirm your password",
+        ),
+      ],
+      {
+        mode: "email",
+        claimedIdentity: "bank_or_card",
+        identityQuote: "Valley Bank Security",
+        email: {
+          from_name: "Valley Bank Security",
+          from_address: "valleybank.alerts@gmail.com",
+          from_domain: "gmail.com",
+          reply_to_address: "help@valley-secure-desk.example",
+          reply_to_domain: "valley-secure-desk.example",
+          link_domains: ["valley-verify.example"],
+        },
+      },
     ),
   },
 ];

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ResultView } from "../../../components/ResultView.tsx";
+import { Wordmark } from "../../../components/Wordmark.tsx";
 import { PREVIEW_FIXTURES } from "./fixtures.ts";
 
 export const dynamic = "force-dynamic";
@@ -11,31 +12,38 @@ export const dynamic = "force-dynamic";
 export default async function DevPreviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ only?: string }>;
+  searchParams: Promise<{ only?: string; bare?: string }>;
 }) {
   if (process.env.NODE_ENV === "production") {
     notFound();
   }
   // ?only=<key> shows one fixture (handy for screenshots of the alarm).
-  const { only } = await searchParams;
+  // ?bare=1 hides the dev header, note and labels (for README screenshots).
+  const { only, bare } = await searchParams;
   const fixtures = only ? PREVIEW_FIXTURES.filter((f) => f.key === only) : PREVIEW_FIXTURES;
+  const clean = bare === "1";
   return (
     <main>
-      <header className="topbar">
-        <span className="wordmark">Second Look</span>
-        <span className="preview-label">/dev/preview</span>
-      </header>
-      <p className="preview-note">
-        Dev-only preview with fixture results. The real page never shows fake model output.
-      </p>
+      {!clean && (
+        <>
+          <header className="topbar">
+            <Wordmark />
+            <span className="preview-label">/dev/preview</span>
+          </header>
+          <p className="preview-note">
+            Dev-only preview with fixture results. The real page never shows fake model output.
+          </p>
+        </>
+      )}
       {fixtures.map((f) => (
         <section key={f.key} className="preview-block">
-          <p className="preview-label">{f.label}</p>
+          {!clean && <p className="preview-label">{f.label}</p>}
           <ResultView
             result={f.result}
             lang={f.lang}
             messageText={f.messageText}
             stampKey={1}
+            source={f.source}
           />
         </section>
       ))}

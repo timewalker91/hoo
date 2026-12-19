@@ -598,6 +598,8 @@ mark.hl {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
+  /* Keep phone numbers and domains whole (no break at hyphens). */
+  white-space: nowrap;
   overflow-wrap: anywhere;
 }
 
@@ -1723,4 +1725,154 @@ details[open] > summary.paid-method-summary::before,
 }
 .only-us-dodge {
   font-weight: 600;
+}
+
+/* Identity quote line on the only-us card (evidence first) */
+.only-us-quote {
+  margin: 8px 0 0;
+  font-size: 1.02rem;
+  line-height: 1.45;
+}
+.only-us-quote-label {
+  font-weight: 700;
+}
+.only-us-quote-text {
+  font-weight: 600;
+}
+
+/* ---- 9f: cover image (1920 x 1080, /dev/cover → docs/cover.png) ---- */
+.cover {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 92px 112px 88px;
+  background: var(--paper);
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 900px;
+  gap: 72px;
+}
+.cover-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 8px 0 12px;
+}
+.cover-left .wordmark {
+  font-size: 3.2rem;
+  line-height: 1.1;
+}
+.cover-headline {
+  margin: 0;
+  font-size: 4.15rem;
+  line-height: 1.16;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  max-width: 15.5ch;
+}
+.cover-hl {
+  padding: 0 0.08em;
+  background: linear-gradient(transparent 52%, var(--highlighter) 52%, var(--highlighter) 94%, transparent 94%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.cover-built {
+  margin: 0;
+  font-family: var(--type-mono);
+  font-size: 1.45rem;
+  color: var(--ink);
+  text-decoration: underline 3px var(--redpen);
+  text-underline-offset: 9px;
+}
+.cover-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 36px;
+  min-width: 0;
+}
+.cover-sheet {
+  position: relative;
+  padding: 54px 60px 56px;
+  background-color: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow:
+    0 2px 0 rgba(15, 27, 45, 0.06),
+    0 26px 60px rgba(15, 27, 45, 0.12);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 55px,
+    rgba(169, 193, 214, 0.45) 55px,
+    rgba(169, 193, 214, 0.45) 56px
+  );
+  background-position: 0 26px;
+  transform: rotate(-1.1deg);
+}
+.cover-verdict {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 26px;
+}
+.cover-badge {
+  /* The app's badge fades in after the alarm splash; on the static cover it is simply there. */
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  width: 92px;
+  height: 92px;
+  font-size: 4.6rem;
+  padding-bottom: 6px;
+  box-shadow: 0 0 0 7px rgba(200, 16, 46, 0.16);
+}
+.cover-word {
+  font-size: 6.4rem;
+  letter-spacing: 0.035em;
+}
+.cover-msg {
+  margin: 0;
+  font-size: 2.1rem;
+  line-height: 56px;
+}
+.cover-msg .note-ref {
+  font-size: 0.55em;
+}
+.cover-notes {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 28px;
+  display: grid;
+  gap: 14px;
+}
+.cover-notes li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--redpen);
+  font-size: 1.55rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.cover-note-num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2.5px solid var(--redpen);
+  font-weight: 700;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+/* One text flow per step, so a nowrap phone link never becomes its own column. */
+.next-step-text {
+  min-width: 0;
 }
