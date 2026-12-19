@@ -142,6 +142,12 @@ export type UiKey =
   | "askFamily"
   | "askFamilyCopied"
   | "askFamilyText"
+  | "askFamilyTextNoReasons"
+  | "askFamilyIncludeMessage"
+  | "askFamilyMessageLabel"
+  | "askFamilyOrSend"
+  | "askFamilyByText"
+  | "askFamilyByWhatsapp"
   | "exampleLabel"
   | "exampleText"
   | "exampleHl1"
@@ -401,7 +407,14 @@ const EN: Dict = {
     askFamily: "Ask my family",
     askFamilyCopied: "Summary copied. Paste it in a text to someone you trust.",
     askFamilyText:
-      "I got a message and checked it with Second Look. Result: {result}. Can you call me?",
+      "I got a message and checked it with Second Look. Result: {result}. Warning signs: {reasons}. Can you call me? {link}",
+    askFamilyTextNoReasons:
+      "I got a message and checked it with Second Look. Result: {result}. Can you call me? {link}",
+    askFamilyIncludeMessage: "Include the message itself",
+    askFamilyMessageLabel: "The message I got:",
+    askFamilyOrSend: "Or send the summary:",
+    askFamilyByText: "by text message",
+    askFamilyByWhatsapp: "on WhatsApp",
     exampleLabel: "Example",
     exampleText:
       "Hi Grandma, it's me. I lost my phone. Can you buy two $100 Apple gift cards and send me the codes? Don't tell Mom.",
@@ -656,7 +669,13 @@ const ZH: Dict = {
     nextStepsHelp: "免费求助：AARP 反诈骗观察网络热线 877-908-3360",
     askFamily: "问问家人",
     askFamilyCopied: "摘要已复制。请把它粘贴到短信里，发给您信任的人。",
-    askFamilyText: "我收到一条消息，用 Second Look 查了一下。结果：{result}。你能给我打个电话吗？",
+    askFamilyText: "我收到一条消息，用 Second Look 查了一下。结果：{result}。警示信号：{reasons}。你能给我打个电话吗？{link}",
+    askFamilyTextNoReasons: "我收到一条消息，用 Second Look 查了一下。结果：{result}。你能给我打个电话吗？{link}",
+    askFamilyIncludeMessage: "附上这条消息的原文",
+    askFamilyMessageLabel: "我收到的消息：",
+    askFamilyOrSend: "或者只发摘要：",
+    askFamilyByText: "用短信发送",
+    askFamilyByWhatsapp: "用 WhatsApp 发送",
     exampleLabel: "示例",
     exampleText: "奶奶，是我。我手机丢了。你能买两张100美元的苹果礼品卡，把卡号发给我吗？别告诉妈妈。",
     exampleHl1: "买两张100美元的苹果礼品卡",
@@ -934,7 +953,14 @@ const ES: Dict = {
     askFamily: "Preguntar a mi familia",
     askFamilyCopied: "Resumen copiado. Péguelo en un mensaje a alguien de confianza.",
     askFamilyText:
-      "Recibí un mensaje y lo revisé con Second Look. Resultado: {result}. ¿Me puedes llamar?",
+      "Recibí un mensaje y lo revisé con Second Look. Resultado: {result}. Señales de alerta: {reasons}. ¿Me puedes llamar? {link}",
+    askFamilyTextNoReasons:
+      "Recibí un mensaje y lo revisé con Second Look. Resultado: {result}. ¿Me puedes llamar? {link}",
+    askFamilyIncludeMessage: "Incluir el mensaje original",
+    askFamilyMessageLabel: "El mensaje que recibí:",
+    askFamilyOrSend: "O envíe el resumen:",
+    askFamilyByText: "por mensaje de texto",
+    askFamilyByWhatsapp: "por WhatsApp",
     exampleLabel: "Ejemplo",
     exampleText:
       "Abuela, soy yo. Perdí mi teléfono. ¿Puedes comprar dos tarjetas de regalo de Apple de $100 y enviarme los códigos? No le digas a mamá.",

@@ -8,7 +8,18 @@ import { AskFamily } from "./AskFamily.tsx";
  * 1. Ask my family (big button), 2. call the company or agency yourself,
  * 3. free help: AARP Fraud Watch Network Helpline.
  */
-export function NextStepsPanel({ lang, resultTitle }: { lang: Lang; resultTitle: string }) {
+export function NextStepsPanel({
+  lang,
+  resultTitle,
+  reasons,
+  messageText,
+}: {
+  lang: Lang;
+  resultTitle: string;
+  /** 1–2 short reasons go into the "Ask my family" summary. */
+  reasons: string[];
+  messageText?: string;
+}) {
   const ui = getDict(lang).ui;
   return (
     <section className="next-steps" aria-labelledby="next-steps-heading">
@@ -17,7 +28,13 @@ export function NextStepsPanel({ lang, resultTitle }: { lang: Lang; resultTitle:
       </h2>
       <ol className="next-steps-list">
         <li className="next-step next-step--family">
-          <AskFamily lang={lang} resultTitle={resultTitle} big />
+          <AskFamily
+            lang={lang}
+            resultTitle={resultTitle}
+            reasons={reasons}
+            messageText={messageText}
+            big
+          />
         </li>
         <li className="next-step">
           <ActionText text={ui.nextStepsCall} />

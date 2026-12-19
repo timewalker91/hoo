@@ -10,6 +10,7 @@ import { formatSeconds } from "../src/lib/format.ts";
 import { Stamp } from "./Stamp.tsx";
 import { AlarmVerdict } from "./AlarmLight.tsx";
 import { NextStepsPanel } from "./NextStepsPanel.tsx";
+import { AskFamily } from "./AskFamily.tsx";
 import { alarmKindFor } from "../src/lib/alarm.ts";
 import { MarkedMessage, type MarkNote } from "./MarkedMessage.tsx";
 import { ScriptTracker } from "./ScriptTracker.tsx";
@@ -63,6 +64,8 @@ export function ResultView({
 
   const seconds = formatSeconds(result.timings.total_ms);
   const alarmKind = alarmKindFor(result.verdict.level);
+  // 1–2 short reasons for the "Ask my family" summary.
+  const familyReasons = result.verdict.reasons.map((r) => r.text).slice(0, 2);
   // "Add to Home Screen" hint, hidden when already running as an installed app.
   const [installed, setInstalled] = useState(true);
   useEffect(() => {
@@ -149,7 +152,12 @@ export function ResultView({
 
       {/* "Before you reply or pay": directly under a "Be careful" verdict. */}
       {result.verdict.level === "careful" && (
-        <NextStepsPanel lang={lang} resultTitle={result.verdict.title} />
+        <NextStepsPanel
+          lang={lang}
+          resultTitle={result.verdict.title}
+          reasons={familyReasons}
+          messageText={messageText}
+        />
       )}
 
       {/* c. The marked-up message */}
@@ -193,7 +201,24 @@ export function ResultView({
 
       {/* "Before you reply or pay": under the actions on "High risk". */}
       {result.verdict.level === "high_risk" && (
-        <NextStepsPanel lang={lang} resultTitle={result.verdict.title} />
+        <NextStepsPanel
+          lang={lang}
+          resultTitle={result.verdict.title}
+          reasons={familyReasons}
+          messageText={messageText}
+        />
+      )}
+
+      {/* Reported scam: the "Ask my family" button under the actions too. */}
+      {result.verdict.level === "reported" && (
+        <section className="section ask-family-section" aria-label={ui.askFamily}>
+          <AskFamily
+            lang={lang}
+            resultTitle={result.verdict.title}
+            reasons={familyReasons}
+            messageText={messageText}
+          />
+        </section>
       )}
 
       {/* f. What we checked */}
