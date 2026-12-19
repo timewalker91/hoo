@@ -2,7 +2,8 @@ import { z } from "zod";
 import { readMessage, MISSING_KEY_MESSAGE, type ChatClient, type ReadResult } from "./read.ts";
 import { detectImageKind, MAX_IMAGE_BYTES, transcribeImage } from "./vision.ts";
 import type { Reading } from "./schema.ts";
-import { verifyQuotes } from "./quotes.ts";
+import { verifyQuotes, verifyShortQuote } from "./quotes.ts";
+import type { ClaimedIdentity } from "./schema.ts";
 import { gatherEvidence, type EvidenceResult } from "./evidence/index.ts";
 import { checkDomains, collectDomains, type FetchLike } from "./evidence/domain.ts";
 import type { DfpiEntry } from "./evidence/dfpi.ts";
@@ -110,6 +111,13 @@ export type CheckResponse = {
   };
   verified_flags: { quote: string; why: string }[];
   dropped_quotes: number;
+  /**
+   * Who the message claims to be from (10a). "none" unless the model named an
+   * identity AND its quote was found word for word in the message.
+   */
+  claimed_identity: ClaimedIdentity;
+  /** The verified words where they claim to be that, or null. */
+  identity_quote: string | null;
   evidence: EvidenceResult[];
   tracker: {
     scam_type: string;
@@ -295,6 +303,11 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
   const { kept, dropped } = verifyQuotes(text, reading.red_flags);
   const verifiedReading: Reading = { ...reading, red_flags: kept };
 
+  // 2b. The claimed identity counts only if its quote is really in the message.
+  const claimedRaw = reading.claimed_identity ?? "none";
+  const identityQuoteRaw = claimedRaw !== "none" ? verifyShortQuote(text, reading.identity_quote) : null;
+  const claimedIdentity: ClaimedIdentity = claimedRaw !== "none" && identityQuoteRaw ? claimedRaw : "none";
+
   // 3. If the model found domains the raw-text regex missed, check those too.
   const evidence: EvidenceResult[] = [...evidenceResult.results, ...emailEvidence];
   const known = new Set(collectDomains(text, []));
@@ -359,6 +372,8 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
       },
       verified_flags: kept,
       dropped_quotes: dropped.length,
+      claimed_identity: claimedIdentity,
+      identity_quote: claimedIdentity !== "none" ? identityQuoteRaw : null,
       evidence: shownEvidence,
       tracker,
       // Tailored to who the message claims to be; phone calls start with the

@@ -4,6 +4,16 @@ import { z } from "zod";
  * The model's reading of a message. The model only reads and extracts —
  * it never decides the verdict (code does that, in later steps).
  */
+/** Who the message claims to be from (10a). Drives the "ask something only the real one would know" card. */
+export const CLAIMED_IDENTITIES = [
+  "family_or_friend",
+  "bank_or_card",
+  "government_or_police",
+  "company_or_tech",
+  "none",
+] as const;
+export type ClaimedIdentity = (typeof CLAIMED_IDENTITIES)[number];
+
 export const ReadingSchema = z.object({
   scam_type: z.enum([
     "pig_butchering",
@@ -40,6 +50,21 @@ export const ReadingSchema = z.object({
   ]),
   urls: z.array(z.string()),
   phones: z.array(z.string()),
+  /**
+   * Who the message claims to be from. Optional in the TypeScript type (older
+   * fixtures omit it) but always required in the JSON schema sent to the model.
+   * `identity_quote` must be copied word for word from the message; check-flow
+   * drops the identity to "none" if the quote is not really there.
+   */
+  claimed_identity: z.enum(CLAIMED_IDENTITIES).optional(),
+  identity_quote: z.string().nullable().optional(),
+  /**
+   * Only meaningful when the person has asked a question only the real one
+   * would know (Listen mode): did the caller dodge it? `dodge_quote` is the
+   * exact words showing it. Always false / null otherwise.
+   */
+  dodged_question: z.boolean().optional(),
+  dodge_quote: z.string().nullable().optional(),
 });
 
 export type Reading = z.infer<typeof ReadingSchema>;

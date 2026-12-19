@@ -44,3 +44,16 @@ export function verifyQuotes(input: string, red_flags: RedFlag[]): QuoteVerifica
   }
   return { kept, dropped };
 }
+
+/**
+ * Verify the short quote where the message claims to be someone (10a), or
+ * the words showing a dodged question. Same normalization as red-flag quotes;
+ * at least 3 characters after normalization (a claim can be short: "IRS").
+ */
+export function verifyShortQuote(input: string, quote: string | null | undefined): string | null {
+  if (typeof quote !== "string") return null;
+  const q = quote.trim();
+  const nq = normalizeForQuoteMatch(q);
+  if (nq.length < 3) return null;
+  return normalizeForQuoteMatch(input).includes(nq) ? q : null;
+}

@@ -38,7 +38,12 @@ function makeResult(
   lang: Lang,
   reading: Reading,
   evidence: EvidenceResult[],
-  opts: { partial?: boolean; totalMs?: number } = {},
+  opts: {
+    partial?: boolean;
+    totalMs?: number;
+    claimedIdentity?: CheckResponse["claimed_identity"];
+    identityQuote?: string | null;
+  } = {},
 ): CheckResponse {
   const verdict = decide(reading, evidence, { partial: opts.partial });
   const dict = getDict(lang);
@@ -70,6 +75,8 @@ function makeResult(
     },
     verified_flags: reading.red_flags,
     dropped_quotes: 0,
+    claimed_identity: opts.claimedIdentity ?? "none",
+    identity_quote: opts.identityQuote ?? null,
     evidence,
     tracker,
     actions: buildActions({ lang, level: verdict.level, scamType: reading.scam_type, text: "", isCall: false }),
