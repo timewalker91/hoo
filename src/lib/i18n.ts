@@ -136,6 +136,12 @@ export type UiKey =
   | "liveModelNoteNoQuote"
   | "liveModelOther"
   | "liveAiStatus"
+  | "nextStepsHeading"
+  | "nextStepsCall"
+  | "nextStepsHelp"
+  | "askFamily"
+  | "askFamilyCopied"
+  | "askFamilyText"
   | "noFlags"
   | "statusFlag"
   | "statusOk"
@@ -380,6 +386,14 @@ const EN: Dict = {
     liveModelNoteNoQuote: "Possible {name} (the AI's reading of the call)",
     liveModelOther: "scam signs",
     liveAiStatus: "AI read the call {ago} s ago · answered in {sec} s by {model} via Fireworks Nexus",
+    nextStepsHeading: "Before you reply or pay",
+    nextStepsCall:
+      "Call the company or agency yourself, using the number on your card, bill or its official website.",
+    nextStepsHelp: "Free help: AARP Fraud Watch Network Helpline 877-908-3360",
+    askFamily: "Ask my family",
+    askFamilyCopied: "Summary copied. Paste it in a text to someone you trust.",
+    askFamilyText:
+      "I got a message and checked it with Second Look. Result: {result}. Can you call me?",
     noFlags: "No red flags were found in the message text.",
     statusFlag: "Flag",
     statusOk: "Checked",
@@ -620,6 +634,12 @@ const ZH: Dict = {
     liveModelNoteNoQuote: "可能是{name}（AI 对通话的解读）",
     liveModelOther: "诈骗迹象",
     liveAiStatus: "AI 在 {ago} 秒前读过这通电话 · {sec} 秒内由 {model} 回答，经由 Fireworks Nexus",
+    nextStepsHeading: "在回复或付款之前",
+    nextStepsCall: "自己打电话给这家公司或机构，号码用您卡上、账单上或其官方网站上的。",
+    nextStepsHelp: "免费求助：AARP 反诈骗观察网络热线 877-908-3360",
+    askFamily: "问问家人",
+    askFamilyCopied: "摘要已复制。请把它粘贴到短信里，发给您信任的人。",
+    askFamilyText: "我收到一条消息，用 Second Look 查了一下。结果：{result}。你能给我打个电话吗？",
     noFlags: "消息原文中没有发现危险信号。",
     statusFlag: "可疑",
     statusOk: "已核查",
@@ -882,6 +902,14 @@ const ES: Dict = {
     liveModelNoteNoQuote: "Posible {name} (lectura de la IA de la llamada)",
     liveModelOther: "señales de estafa",
     liveAiStatus: "La IA leyó la llamada hace {ago} s · respondió en {sec} s por {model} vía Fireworks Nexus",
+    nextStepsHeading: "Antes de responder o pagar",
+    nextStepsCall:
+      "Llame usted mismo a la empresa o agencia, al número que aparece en su tarjeta, factura o sitio web oficial.",
+    nextStepsHelp: "Ayuda gratuita: línea de ayuda de AARP Fraud Watch Network 877-908-3360",
+    askFamily: "Preguntar a mi familia",
+    askFamilyCopied: "Resumen copiado. Péguelo en un mensaje a alguien de confianza.",
+    askFamilyText:
+      "Recibí un mensaje y lo revisé con Second Look. Resultado: {result}. ¿Me puedes llamar?",
     noFlags: "No se encontraron señales de alerta en el texto del mensaje.",
     statusFlag: "Alerta",
     statusOk: "Verificado",

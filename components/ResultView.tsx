@@ -8,6 +8,9 @@ import type { VerdictRule } from "../src/lib/verdict.ts";
 import { buildShareText } from "../src/lib/share.ts";
 import { formatSeconds } from "../src/lib/format.ts";
 import { Stamp } from "./Stamp.tsx";
+import { AlarmVerdict } from "./AlarmLight.tsx";
+import { NextStepsPanel } from "./NextStepsPanel.tsx";
+import { alarmKindFor } from "../src/lib/alarm.ts";
 import { MarkedMessage, type MarkNote } from "./MarkedMessage.tsx";
 import { ScriptTracker } from "./ScriptTracker.tsx";
 import { PaidHelpPanel } from "./PaidHelpPanel.tsx";
@@ -59,6 +62,7 @@ export function ResultView({
   }
 
   const seconds = formatSeconds(result.timings.total_ms);
+  const alarmKind = alarmKindFor(result.verdict.level);
   // "Add to Home Screen" hint, hidden when already running as an installed app.
   const [installed, setInstalled] = useState(true);
   useEffect(() => {
@@ -125,8 +129,14 @@ export function ResultView({
             )}
         </div>
       )}
-      {/* a. The stamp */}
-      <Stamp level={result.verdict.level} title={result.verdict.title} stampKey={stampKey} />
+      {/* a. Arrival: the red / amber "!" alarm for reported, high risk and
+          be careful; the plain stamp for no scam signs. Re-keyed on each new
+          result so the alarm plays again. */}
+      {alarmKind ? (
+        <AlarmVerdict key={stampKey} kind={alarmKind} title={result.verdict.title} />
+      ) : (
+        <Stamp level={result.verdict.level} title={result.verdict.title} stampKey={stampKey} />
+      )}
 
       {/* b. One plain sentence explaining the verdict */}
       <p className="verdict-explanation">{result.verdict.explanation}</p>
@@ -135,6 +145,11 @@ export function ResultView({
         <p className="partial-note" role="note">
           {ui.partialNote}
         </p>
+      )}
+
+      {/* "Before you reply or pay": directly under a "Be careful" verdict. */}
+      {result.verdict.level === "careful" && (
+        <NextStepsPanel lang={lang} resultTitle={result.verdict.title} />
       )}
 
       {/* c. The marked-up message */}
@@ -175,6 +190,11 @@ export function ResultView({
         </ol>
         {result.verdict.level !== "no_signs" && <PaidHelpPanel lang={lang} />}
       </section>
+
+      {/* "Before you reply or pay": under the actions on "High risk". */}
+      {result.verdict.level === "high_risk" && (
+        <NextStepsPanel lang={lang} resultTitle={result.verdict.title} />
+      )}
 
       {/* f. What we checked */}
       <section className="section" aria-labelledby="evidence-heading">

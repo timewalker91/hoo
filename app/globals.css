@@ -1168,3 +1168,226 @@ details[open] > summary.paid-method-summary::before,
 .live-hl--model {
   text-decoration: none;
 }
+
+/* ---- 9d: the alarm — a huge "!" that pulses, then shrinks into a badge ---- */
+.verdict-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 10px 0 6px;
+}
+.alarm-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--redpen);
+  color: #ffffff;
+  font-family: var(--type-stamp);
+  font-weight: 800;
+  font-size: 2.8rem;
+  line-height: 1;
+  padding-bottom: 4px;
+  box-shadow: 0 0 0 4px rgba(200, 16, 46, 0.16);
+}
+.verdict-word {
+  font-family: var(--type-stamp);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 9vw, 4rem);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--redpen);
+}
+.alarm-head--warn .alarm-badge {
+  background: var(--amber);
+  box-shadow: 0 0 0 4px rgba(180, 83, 9, 0.16);
+}
+.alarm-head--warn .verdict-word {
+  color: var(--amber);
+}
+
+/* The full-screen splash exists only when motion is welcome; with
+   prefers-reduced-motion the badge and verdict word are simply static. */
+.alarm-splash {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .alarm-splash {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    /* grow in (0.4 s) -> hold through 3 pulses (4.2 s) -> shrink up toward
+       the top of the result and fade (0.6 s). */
+    animation: alarm-splash 4.9s ease-in-out both;
+  }
+  .alarm-splash-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(68vmin, 500px);
+    height: min(68vmin, 500px);
+    border-radius: 50%;
+    background: var(--redpen);
+    color: #ffffff;
+    font-family: var(--type-stamp);
+    font-weight: 800;
+    font-size: min(48vmin, 350px);
+    line-height: 1;
+    padding-bottom: 0.08em;
+    box-shadow:
+      0 0 0 10px rgba(200, 16, 46, 0.22),
+      0 0 120px 30px rgba(200, 16, 46, 0.5);
+    /* 3 soft pulses, one peak every 1.4 s (0.71 per second): opacity only
+       dips to 0.62 and scale to 0.94 — a glow, never an on/off strobe. */
+    animation: alarm-pulse 1.4s ease-in-out 0.2s 3 both;
+  }
+  .alarm-head--warn .alarm-splash-mark {
+    background: var(--amber);
+    box-shadow:
+      0 0 0 10px rgba(180, 83, 9, 0.2),
+      0 0 100px 24px rgba(180, 83, 9, 0.4);
+    animation-name: alarm-pulse-soft;
+  }
+  .alarm-badge {
+    animation: badge-in 0.45s ease-out 4.4s both;
+  }
+}
+
+@keyframes alarm-splash {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  8% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  88% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-44vh) scale(0.08);
+  }
+}
+@keyframes alarm-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(0.94);
+  }
+}
+@keyframes alarm-pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.74;
+    transform: scale(0.965);
+  }
+}
+@keyframes badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---- 9d: "Before you reply or pay" next-step panel ---- */
+.next-steps {
+  margin: 18px 0 0;
+  padding: 16px 18px 18px;
+  background: var(--sheet);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 0 10px 24px rgba(15, 27, 45, 0.1);
+}
+.next-steps-heading {
+  margin: 0 0 14px;
+  font-size: 1.35rem;
+  line-height: 1.3;
+  display: inline-block;
+  background: linear-gradient(transparent 58%, var(--highlighter) 58%);
+  padding: 0 4px;
+}
+.next-steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.next-step {
+  counter-increment: step;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+.next-steps-list {
+  counter-reset: step;
+}
+.next-step::before {
+  content: counter(step);
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+.next-step--family {
+  align-items: center;
+}
+.next-step--family::before {
+  margin-top: 0;
+}
+.next-step--family .btn {
+  min-height: 60px;
+  font-size: 1.25rem;
+  padding: 12px 28px;
+}
+.ask-family {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.ask-family-copied {
+  font-weight: 600;
+  color: var(--ink);
+}
+@media (max-width: 600px) {
+  .next-step--family .btn {
+    width: 100%;
+  }
+}

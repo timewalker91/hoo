@@ -8,10 +8,17 @@ export const dynamic = "force-dynamic";
  * Dev-only visual preview: renders each verdict level from fixture results
  * (including the tracker and a Chinese example). 404 in production.
  */
-export default function DevPreviewPage() {
+export default async function DevPreviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ only?: string }>;
+}) {
   if (process.env.NODE_ENV === "production") {
     notFound();
   }
+  // ?only=<key> shows one fixture (handy for screenshots of the alarm).
+  const { only } = await searchParams;
+  const fixtures = only ? PREVIEW_FIXTURES.filter((f) => f.key === only) : PREVIEW_FIXTURES;
   return (
     <main>
       <header className="topbar">
@@ -21,7 +28,7 @@ export default function DevPreviewPage() {
       <p className="preview-note">
         Dev-only preview with fixture results. The real page never shows fake model output.
       </p>
-      {PREVIEW_FIXTURES.map((f) => (
+      {fixtures.map((f) => (
         <section key={f.key} className="preview-block">
           <p className="preview-label">{f.label}</p>
           <ResultView
