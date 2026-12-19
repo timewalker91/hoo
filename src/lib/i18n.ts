@@ -156,6 +156,17 @@ export type UiKey =
   | "exampleNote2"
   | "exampleVerdict"
   | "exampleCaption"
+  | "onlyUsTitle"
+  | "onlyUsFamilyBody"
+  | "onlyUsFamilyYes"
+  | "onlyUsFamilyNo"
+  | "onlyUsOfficialBody"
+  | "onlyUsOfficialYes"
+  | "onlyUsOfficialNo"
+  | "onlyUsSmall"
+  | "onlyUsFailedBanner"
+  | "onlyUsGoodNote"
+  | "onlyUsDodge"
   | "noFlags"
   | "statusFlag"
   | "statusOk"
@@ -220,6 +231,8 @@ const EN: Dict = {
       "It claims to be a company, bank or agency but was sent from a free personal email account.",
     "pattern:pay_or_login_ask": "Asks you to pay or send money, or to give login or card details.",
     "pattern:authority_claim": "Claims to be the police, an embassy or immigration.",
+    failed_only_us_check:
+      "You asked something only the real one would know, and they couldn't answer or pushed back.",
     authority_with_ask:
       "It claims to be the police, an embassy or immigration and asks for money or login details. They never do that by phone or text.",
     new_domain_with_scam_type:
@@ -424,6 +437,19 @@ const EN: Dict = {
     exampleNote2: "Asks to keep it secret from family.",
     exampleVerdict: "High risk",
     exampleCaption: "A made-up message, marked the way Second Look marks yours.",
+    onlyUsTitle: "Ask something only the real one would know",
+    onlyUsFamilyBody:
+      "They say they're a relative or a friend. Ask about something only the two of you know, that isn't online. For example: \u201cWhat did we eat the last time you visited?\u201d Don't say their name first; let them say it.",
+    onlyUsFamilyYes: "They answered",
+    onlyUsFamilyNo: "They couldn't, or changed the subject",
+    onlyUsOfficialBody:
+      "Say: \u201cI'll call you back at the number on my card\u201d (or the number on the bill, letter or official website). A real bank, agency or company says yes. A scammer pushes you to stay on the line.",
+    onlyUsOfficialYes: "They agreed",
+    onlyUsOfficialNo: "They pushed back",
+    onlyUsSmall: "AI can copy a voice. It can't copy what only you two know.",
+    onlyUsFailedBanner: "Hang up. Call them back on the number you already have.",
+    onlyUsGoodNote: "Good. Still don't send money or codes until you've called back on a number you trust.",
+    onlyUsDodge: "It sounds like they didn't answer your question",
     noFlags: "No red flags were found in the message text.",
     statusFlag: "Flag",
     statusOk: "Checked",
@@ -468,6 +494,7 @@ const ZH: Dict = {
     "email:free_mail_claims_org": "自称是公司、银行或政府机构，却是用免费的个人邮箱发出的。",
     "pattern:pay_or_login_ask": "要求您付款或汇钱，或提供登录或银行卡信息。",
     "pattern:authority_claim": "自称是公安、大使馆或移民局。",
+    failed_only_us_check: "您问了只有本人知道的事，对方答不上来或推脱了。",
     authority_with_ask: "自称是公安、大使馆或移民局，并且要钱或要登录信息。这些机构从不通过电话或短信这样要求。",
     new_domain_with_scam_type: "消息中的网站在最近 90 天内注册，而且消息有诈骗迹象。",
     model_claim_only: "消息显示出可能的诈骗迹象，但还没有强有力的证据。",
@@ -684,6 +711,19 @@ const ZH: Dict = {
     exampleNote2: "要求对家人保密。",
     exampleVerdict: "高风险",
     exampleCaption: "这是一条虚构的消息，标记方式就是 Second Look 标记您消息的方式。",
+    onlyUsTitle: "问一件只有你们知道、骗子不知道的事",
+    onlyUsFamilyBody:
+      "对方自称是您的亲戚或朋友。问一件只有你们两个人知道、网上查不到的事。比如：“我上次去看你的时候，咱们吃的是什么？”先别说对方的名字，让对方自己说出来。",
+    onlyUsFamilyYes: "对方答上来了",
+    onlyUsFamilyNo: "对方答不上来，或者岔开了话题",
+    onlyUsOfficialBody:
+      "您可以说：“我打您卡上（或账单、信件、官方网站上）的号码给您回过去。”真正的银行、机构或公司会同意；骗子会催您别挂电话。",
+    onlyUsOfficialYes: "对方同意了",
+    onlyUsOfficialNo: "对方推脱了",
+    onlyUsSmall: "AI 可以模仿声音，但模仿不了只有你们俩知道的事。",
+    onlyUsFailedBanner: "请挂断。用您本来就有的号码打回去。",
+    onlyUsGoodNote: "很好。在您用信得过的号码打回去核实之前，还是不要汇钱，也不要给验证码。",
+    onlyUsDodge: "听起来对方没有回答您的问题",
     noFlags: "消息原文中没有发现危险信号。",
     statusFlag: "可疑",
     statusOk: "已核查",
@@ -732,6 +772,8 @@ const ES: Dict = {
       "Dice ser una empresa, banco o agencia, pero se envió desde una cuenta de correo personal gratuita.",
     "pattern:pay_or_login_ask": "Le pide pagar o enviar dinero, o dar datos de acceso o de su tarjeta.",
     "pattern:authority_claim": "Dice ser la policía, una embajada o inmigración.",
+    failed_only_us_check:
+      "Preguntó algo que solo la persona real sabría, y no supo responder o se puso a la defensiva.",
     authority_with_ask:
       "Dice ser la policía, una embajada o inmigración y pide dinero o datos de acceso. Nunca lo hacen por teléfono o mensaje.",
     new_domain_with_scam_type:
@@ -970,6 +1012,19 @@ const ES: Dict = {
     exampleNote2: "Pide guardarlo en secreto.",
     exampleVerdict: "Riesgo alto",
     exampleCaption: "Un mensaje inventado, marcado como Second Look marca el suyo.",
+    onlyUsTitle: "Pregunte algo que solo la persona real sabría",
+    onlyUsFamilyBody:
+      "Dice ser un familiar o un amigo. Pregúntele algo que solo ustedes dos sepan y que no esté en internet. Por ejemplo: «¿Qué comimos la última vez que nos vimos?». No diga su nombre primero; deje que lo diga la otra persona.",
+    onlyUsFamilyYes: "Respondió",
+    onlyUsFamilyNo: "No supo responder o cambió de tema",
+    onlyUsOfficialBody:
+      "Diga: «Lo llamo de vuelta al número que aparece en mi tarjeta» (o en la factura, la carta o el sitio web oficial). Un banco, una agencia o una empresa de verdad dicen que sí. Un estafador insiste en que no cuelgue.",
+    onlyUsOfficialYes: "Aceptó",
+    onlyUsOfficialNo: "Se puso a la defensiva",
+    onlyUsSmall: "La IA puede imitar una voz, pero no puede imitar lo que solo ustedes dos saben.",
+    onlyUsFailedBanner: "Cuelgue. Llame de vuelta al número que ya tiene.",
+    onlyUsGoodNote: "Bien. Aun así, no envíe dinero ni códigos hasta haber llamado de vuelta a un número de confianza.",
+    onlyUsDodge: "Parece que no respondió su pregunta",
     noFlags: "No se encontraron señales de alerta en el texto del mensaje.",
     statusFlag: "Alerta",
     statusOk: "Verificado",

@@ -4,6 +4,7 @@ import { detectImageKind, MAX_IMAGE_BYTES, transcribeImage } from "./vision.ts";
 import type { Reading } from "./schema.ts";
 import { verifyQuotes, verifyShortQuote } from "./quotes.ts";
 import type { ClaimedIdentity } from "./schema.ts";
+import { ONLY_US_FAILED_CHECK, ONLY_US_FAILED_DETAIL, ONLY_US_FAILED_SOURCE } from "./only-us.ts";
 import { gatherEvidence, type EvidenceResult } from "./evidence/index.ts";
 import { checkDomains, collectDomains, type FetchLike } from "./evidence/domain.ts";
 import type { DfpiEntry } from "./evidence/dfpi.ts";
@@ -56,6 +57,12 @@ export const CheckRequestSchema = z
     mode: z.enum(INPUT_MODES).optional().default("text"),
     /** Email mode only: an optional link copied out of the email. */
     link: z.string().trim().max(2000, "Link is too long").optional(),
+    /**
+     * The person asked something only the real one would know and tapped
+     * "couldn't answer / pushed back". Recorded as the code-side verdict
+     * reason failed_only_us_check (call and call_transcript modes).
+     */
+    only_us_failed: z.boolean().optional(),
     /** call_transcript mode: words written down live by the browser (Listen mode). */
     transcript: z
       .string()
@@ -309,7 +316,19 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
   const claimedIdentity: ClaimedIdentity = claimedRaw !== "none" && identityQuoteRaw ? claimedRaw : "none";
 
   // 3. If the model found domains the raw-text regex missed, check those too.
-  const evidence: EvidenceResult[] = [...evidenceResult.results, ...emailEvidence];
+  const onlyUsEvidence: EvidenceResult[] =
+    parsed.data.only_us_failed && (mode === "call_transcript" || mode === "call")
+      ? [
+          {
+            check: ONLY_US_FAILED_CHECK,
+            status: "flag",
+            detail: ONLY_US_FAILED_DETAIL,
+            source: ONLY_US_FAILED_SOURCE,
+            ms: 0,
+          },
+        ]
+      : [];
+  const evidence: EvidenceResult[] = [...evidenceResult.results, ...emailEvidence, ...onlyUsEvidence];
   const known = new Set(collectDomains(text, []));
   const extraDomains = collectDomains("", reading.urls).filter((d) => !known.has(d));
   let extraDomainsMs = 0;

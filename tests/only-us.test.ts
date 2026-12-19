@@ -133,3 +133,84 @@ describe("10a: the identity quote must be word for word in the message", () => {
     expect(out.status === 200 && out.body.claimed_identity).toBe("none");
   });
 });
+
+describe("10b: the card content per identity", () => {
+  it("family_or_friend asks about a shared memory and lets them say their name", async () => {
+    const { onlyUsCardFor } = await import("../src/lib/only-us.ts");
+    const c = onlyUsCardFor("en", "family_or_friend")!;
+    expect(c.title).toBe("Ask something only the real one would know");
+    expect(c.kind).toBe("family");
+    expect(c.body).toContain("only the two of you know");
+    expect(c.body).toContain("Don't say their name first");
+    expect(c.yesLabel).toBe("They answered");
+    expect(c.noLabel).toBe("They couldn't, or changed the subject");
+    expect(c.small).toBe("AI can copy a voice. It can't copy what only you two know.");
+  });
+
+  it("bank, government and company all use the real-number call-back advice", async () => {
+    const { onlyUsCardFor } = await import("../src/lib/only-us.ts");
+    for (const id of ["bank_or_card", "government_or_police", "company_or_tech"] as const) {
+      const c = onlyUsCardFor("en", id)!;
+      expect(c.kind, id).toBe("official");
+      expect(c.body).toContain("I'll call you back at the number on my card");
+      expect(c.body).toContain("A real bank, agency or company says yes");
+      expect(c.yesLabel).toBe("They agreed");
+      expect(c.noLabel).toBe("They pushed back");
+      expect(c.small).toBe("AI can copy a voice. It can't copy what only you two know.");
+    }
+    expect(onlyUsCardFor("en", "none")).toBeNull();
+  });
+
+  it("has every string in zh and es too", async () => {
+    const { onlyUsCardFor } = await import("../src/lib/only-us.ts");
+    expect(onlyUsCardFor("zh", "family_or_friend")!.title).toBe("问一件只有你们知道、骗子不知道的事");
+    expect(onlyUsCardFor("zh", "bank_or_card")!.noLabel).toBe("对方推脱了");
+    expect(onlyUsCardFor("es", "family_or_friend")!.title).toBe("Pregunte algo que solo la persona real sabría");
+    expect(onlyUsCardFor("es", "government_or_police")!.yesLabel).toBe("Aceptó");
+  });
+});
+
+describe("10b: the person's answer — only 'no' raises the alarm", () => {
+  it("maps answers to the alarm and the calm note", async () => {
+    const { onlyUsOutcome } = await import("../src/lib/only-us.ts");
+    expect(onlyUsOutcome("no")).toEqual({ alarm: true, bannerKey: "onlyUsFailedBanner" });
+    expect(onlyUsOutcome("yes")).toEqual({ alarm: false, bannerKey: "onlyUsGoodNote" });
+  });
+
+  it("decide(): failed only-us check is high risk with reason failed_only_us_check", async () => {
+    const { decide } = await import("../src/lib/verdict.ts");
+    const v = decide(
+      { scam_type: "none", stage: null, red_flags: [] },
+      [{ check: "only_us_check:failed", status: "flag", detail: "asked, dodged", source: "your check", ms: 0 }],
+    );
+    expect(v.level).toBe("high_risk");
+    expect(v.reasons[0].rule).toBe("failed_only_us_check");
+  });
+
+  it("runCheck: only_us_failed in a call transcript adds the reason; text mode ignores it", async () => {
+    const { runCheck } = await import("../src/lib/check-flow.ts");
+    const fetchFn: FetchLike = async () => new Response(JSON.stringify({ services: [] }), { status: 200 });
+    const client: ChatClient = async () => ({
+      ok: true,
+      content: JSON.stringify({ ...BASE_READING, scam_type: "none", red_flags: [] }),
+    });
+    resetRdapBootstrapCache();
+    const call = await runCheck(
+      { mode: "call_transcript", transcript: "I asked what we ate last time and they hung up", only_us_failed: true },
+      { client, fetch: fetchFn, dfpiSnapshot: [] },
+    );
+    expect(call.status).toBe(200);
+    if (call.status === 200) {
+      expect(call.body.verdict.level).toBe("high_risk");
+      expect(call.body.verdict.reasons.map((r) => r.rule)).toContain("failed_only_us_check");
+      expect(call.body.verdict.reasons[0].text).toBe(
+        "You asked something only the real one would know, and they couldn't answer or pushed back.",
+      );
+    }
+    const text = await runCheck(
+      { text: "hello there", only_us_failed: true },
+      { client, fetch: fetchFn, dfpiSnapshot: [] },
+    );
+    expect(text.status === 200 && text.body.verdict.level).toBe("no_signs");
+  });
+});

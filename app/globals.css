@@ -1597,3 +1597,113 @@ details[open] > summary.paid-method-summary::before,
 .ask-family-section {
   margin-top: 20px;
 }
+
+/* ---- 9f: the wordmark — highlighter swipe behind "Look" ---- */
+.wordmark-look {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  padding: 0 0.06em;
+}
+.wordmark-look::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -0.06em;
+  right: -0.1em;
+  bottom: 0.02em;
+  height: 0.5em;
+  background: var(--highlighter);
+  border-radius: 2px 7px 3px 6px;
+  transform: skewX(-7deg) rotate(-0.8deg);
+}
+.wordmark--large {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+}
+
+/* ---- 10b: "Ask something only the real one would know" card ---- */
+.only-us {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin: 14px 0 0;
+  padding: 14px 16px 14px 14px;
+  background: var(--sheet);
+  border: 2px solid var(--redpen);
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 rgba(200, 16, 46, 0.14);
+}
+.only-us-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border: 2.5px solid var(--redpen);
+  border-radius: 52% 48% 55% 45% / 50% 55% 45% 50%;
+  color: var(--redpen);
+  font-family: var(--type-stamp);
+  font-weight: 800;
+  font-size: 1.9rem;
+  line-height: 1;
+  transform: rotate(-4deg);
+}
+.only-us-title {
+  display: inline;
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.35;
+  font-weight: 700;
+  background: linear-gradient(transparent 55%, var(--highlighter) 55%);
+  padding: 0 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.only-us-text {
+  margin: 8px 0 0;
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+.only-us-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.only-us-no {
+  border-color: var(--redpen);
+  color: var(--redpen);
+}
+.only-us-small {
+  margin: 12px 0 0;
+  font-family: var(--type-mono);
+  font-size: max(0.9rem, 18px);
+  line-height: 1.45;
+  color: var(--ink);
+  text-decoration: underline 2px var(--redpen);
+  text-underline-offset: 5px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .only-us--slide {
+    animation: only-us-in 0.35s ease-out both;
+  }
+}
+@keyframes only-us-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 600px) {
+  .only-us {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .only-us-actions .btn {
+    flex: 1 1 100%;
+  }
+}
