@@ -16,6 +16,7 @@ export function NextStepsPanel({
   reasons,
   messageText,
   claimedIdentity,
+  identityQuote,
 }: {
   lang: Lang;
   resultTitle: string;
@@ -28,6 +29,7 @@ export function NextStepsPanel({
    * yourself" line.
    */
   claimedIdentity: ClaimedIdentity;
+  identityQuote?: string | null;
 }) {
   const ui = getDict(lang).ui;
   return (
@@ -47,13 +49,17 @@ export function NextStepsPanel({
         </li>
         <li className="next-step">
           {claimedIdentity !== "none" ? (
-            <OnlyUsCard lang={lang} identity={claimedIdentity} compact />
+            <OnlyUsCard lang={lang} identity={claimedIdentity} quote={identityQuote} compact />
           ) : (
-            <ActionText text={ui.nextStepsCall} />
+            <span className="next-step-text">
+              <ActionText text={ui.nextStepsCall} />
+            </span>
           )}
         </li>
         <li className="next-step">
-          <ActionText text={ui.nextStepsHelp} />
+          <span className="next-step-text">
+            <ActionText text={ui.nextStepsHelp} />
+          </span>
         </li>
       </ol>
     </section>

@@ -167,6 +167,7 @@ export type UiKey =
   | "onlyUsFailedBanner"
   | "onlyUsGoodNote"
   | "onlyUsDodge"
+  | "onlyUsTheySaid"
   | "noFlags"
   | "statusFlag"
   | "statusOk"
@@ -450,6 +451,7 @@ const EN: Dict = {
     onlyUsFailedBanner: "Hang up. Call them back on the number you already have.",
     onlyUsGoodNote: "Good. Still don't send money or codes until you've called back on a number you trust.",
     onlyUsDodge: "It sounds like they didn't answer your question",
+    onlyUsTheySaid: "They said:",
     noFlags: "No red flags were found in the message text.",
     statusFlag: "Flag",
     statusOk: "Checked",
@@ -724,6 +726,7 @@ const ZH: Dict = {
     onlyUsFailedBanner: "请挂断。用您本来就有的号码打回去。",
     onlyUsGoodNote: "很好。在您用信得过的号码打回去核实之前，还是不要汇钱，也不要给验证码。",
     onlyUsDodge: "听起来对方没有回答您的问题",
+    onlyUsTheySaid: "对方说：",
     noFlags: "消息原文中没有发现危险信号。",
     statusFlag: "可疑",
     statusOk: "已核查",
@@ -1025,6 +1028,7 @@ const ES: Dict = {
     onlyUsFailedBanner: "Cuelgue. Llame de vuelta al número que ya tiene.",
     onlyUsGoodNote: "Bien. Aun así, no envíe dinero ni códigos hasta haber llamado de vuelta a un número de confianza.",
     onlyUsDodge: "Parece que no respondió su pregunta",
+    onlyUsTheySaid: "Dijeron:",
     noFlags: "No se encontraron señales de alerta en el texto del mensaje.",
     statusFlag: "Alerta",
     statusOk: "Verificado",

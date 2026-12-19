@@ -1,4 +1,6 @@
-import type { Lang } from "../src/lib/i18n.ts";
+"use client";
+
+import { getDict, type Lang } from "../src/lib/i18n.ts";
 import { onlyUsCardFor, type OnlyUsAnswer } from "../src/lib/only-us.ts";
 import type { ClaimedIdentity } from "../src/lib/schema.ts";
 
@@ -10,12 +12,15 @@ import type { ClaimedIdentity } from "../src/lib/schema.ts";
 export function OnlyUsCard({
   lang,
   identity,
+  quote,
   interactive,
   onAnswer,
   compact,
 }: {
   lang: Lang;
   identity: ClaimedIdentity;
+  /** The verified words where they claimed to be someone (evidence first). */
+  quote?: string | null;
   /** Show the [yes] / [no] buttons (Listen mode only). */
   interactive?: boolean;
   onAnswer?: (answer: OnlyUsAnswer) => void;
@@ -23,6 +28,7 @@ export function OnlyUsCard({
 }) {
   const card = onlyUsCardFor(lang, identity);
   if (!card) return null;
+  const ui = getDict(lang).ui;
   return (
     <aside
       className={`only-us${compact ? " only-us--compact" : ""}${card.kind === "official" ? " only-us--official" : ""}`}
@@ -33,6 +39,12 @@ export function OnlyUsCard({
       </span>
       <div className="only-us-body">
         <h3 className="only-us-title">{card.title}</h3>
+        {quote && (
+          <p className="only-us-quote">
+            <span className="only-us-quote-label">{ui.onlyUsTheySaid}</span>{" "}
+            <mark className="hl only-us-quote-text">“{quote}”</mark>
+          </p>
+        )}
         <p className="only-us-text">{card.body}</p>
         {interactive && card.yesLabel && card.noLabel && (
           <div className="only-us-actions">

@@ -159,6 +159,7 @@ export function ResultView({
           reasons={familyReasons}
           messageText={messageText}
           claimedIdentity={result.claimed_identity}
+          identityQuote={result.identity_quote}
         />
       )}
 
@@ -209,6 +210,7 @@ export function ResultView({
           reasons={familyReasons}
           messageText={messageText}
           claimedIdentity={result.claimed_identity}
+          identityQuote={result.identity_quote}
         />
       )}
 
@@ -224,7 +226,7 @@ export function ResultView({
           {/* 10c: who the message claims to be from → the "only the real one
               would know" card (question + call-back advice, no buttons). */}
           {result.claimed_identity !== "none" && (
-            <OnlyUsCard lang={lang} identity={result.claimed_identity} />
+            <OnlyUsCard lang={lang} identity={result.claimed_identity} quote={result.identity_quote} />
           )}
         </section>
       )}

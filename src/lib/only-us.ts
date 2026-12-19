@@ -82,6 +82,8 @@ export type OnlyUsState = {
   /** The card has appeared (once per call). */
   shown: boolean;
   identity: ClaimedIdentity;
+  /** The verified words where they claimed to be someone (shown on the card). */
+  identityQuote: string | null;
   /** The person's tap: "yes" or "no", or null before they tap. */
   answer: OnlyUsAnswer | null;
   /** The model heard the caller dodge the question (amber prompt). */
@@ -92,6 +94,7 @@ export type OnlyUsState = {
 export const INITIAL_ONLY_US_STATE: OnlyUsState = {
   shown: false,
   identity: "none",
+  identityQuote: null,
   answer: null,
   dodged: false,
   dodgeQuote: null,
@@ -99,6 +102,7 @@ export const INITIAL_ONLY_US_STATE: OnlyUsState = {
 
 export type ListenReadingForOnlyUs = {
   claimed_identity: ClaimedIdentity;
+  identity_quote?: string | null;
   dodged_question: boolean;
   dodge_quote: string | null;
 };
@@ -112,7 +116,12 @@ export type ListenReadingForOnlyUs = {
 export function applyListenReading(state: OnlyUsState, r: ListenReadingForOnlyUs): OnlyUsState {
   if (!state.shown) {
     if (r.claimed_identity && r.claimed_identity !== "none") {
-      return { ...state, shown: true, identity: r.claimed_identity };
+      return {
+        ...state,
+        shown: true,
+        identity: r.claimed_identity,
+        identityQuote: r.identity_quote ?? null,
+      };
     }
     return state;
   }

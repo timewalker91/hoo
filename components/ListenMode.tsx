@@ -134,6 +134,7 @@ export function ListenMode({
           const cur = onlyUsRef.current;
           const next = applyListenReading(cur, {
             claimed_identity: data.claimed_identity ?? "none",
+            identity_quote: data.identity_quote ?? null,
             dodged_question: Boolean(data.dodged_question),
             dodge_quote: data.dodge_quote ?? null,
           });
@@ -303,6 +304,7 @@ export function ListenMode({
           <OnlyUsCard
             lang={lang}
             identity={onlyUs.identity}
+            quote={onlyUs.identityQuote}
             interactive={onlyUs.answer === null}
             onAnswer={answerOnlyUs}
             compact

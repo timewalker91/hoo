@@ -238,6 +238,22 @@ describe("10c: Listen mode card — once per call, AI dodge is amber only", () =
     expect(st.identity).toBe("family_or_friend");
   });
 
+  it("keeps the verified identity quote for the card's 'They said:' line (null when none)", () => {
+    const withQ = applyListenReading(INITIAL_ONLY_US_STATE, {
+      claimed_identity: "family_or_friend",
+      identity_quote: "it's me",
+      dodged_question: false,
+      dodge_quote: null,
+    });
+    expect(withQ.identityQuote).toBe("it's me");
+    const noQ = applyListenReading(INITIAL_ONLY_US_STATE, {
+      claimed_identity: "bank_or_card",
+      dodged_question: false,
+      dodge_quote: null,
+    });
+    expect(noQ.identityQuote).toBeNull();
+  });
+
   it("a dodged question from the model is an amber prompt only: the person still has to tap", () => {
     let st = applyListenReading(INITIAL_ONLY_US_STATE, {
       claimed_identity: "family_or_friend",
