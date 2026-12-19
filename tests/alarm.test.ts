@@ -44,7 +44,7 @@ describe("alarm safety limits (checked against the CSS)", () => {
   it("no animation at all under prefers-reduced-motion", () => {
     // The splash is display:none by default; every alarm animation lives inside
     // a prefers-reduced-motion: no-preference block.
-    expect(css).toMatch(/\.alarm-splash \{\s*display: none;\s*\}/);
+    expect(css).toMatch(/\.alarm-splash,\s*\.alarm-wash \{\s*display: none;\s*\}/);
     // Collect every prefers-reduced-motion: no-preference block (brace-matched).
     const blocks: string[] = [];
     const marker = "@media (prefers-reduced-motion: no-preference) {";
@@ -68,9 +68,69 @@ describe("alarm safety limits (checked against the CSS)", () => {
     expect(noPref).toContain("animation: alarm-splash");
     expect(noPref).toContain("animation: alarm-pulse");
     expect(noPref).toContain("animation: badge-in");
+    expect(noPref).toContain("animation: alarm-wash-fade");
+    expect(noPref).toContain("animation-name: alarm-pulse-soft");
     // No alarm animation rules outside those blocks.
     const outside = blocks.reduce((acc, b) => acc.replace(b, ""), css);
     expect(outside).not.toMatch(/animation[^;]*alarm-/);
     expect(outside).not.toMatch(/animation[^;]*badge-in/);
+    expect(outside).not.toMatch(/animation[^;]*alarm-wash/);
+  });
+
+  it("the wash covers the whole viewport behind the mark, pulsing with the same timing", () => {
+    expect(css).toMatch(/\.alarm-wash \{\s*display: block;\s*position: fixed;\s*inset: 0;\s*z-index: 55;/);
+    expect(css).toMatch(/\.alarm-wash-glow \{[\s\S]*?inset: 0;[\s\S]*?animation: alarm-pulse 1\.4s ease-in-out|alarm-pulse 1\.4s ease-in-out 0\.2s 3 both/);
+    // A tint over the page plus a glow from the edges, red for alarm, yellow for warn.
+    expect(css).toContain("background: rgba(200, 16, 46, 0.12);");
+    expect(css).toContain("inset 0 0 160px 40px rgba(200, 16, 46, 0.6)");
+    expect(css).toContain("background: rgba(255, 208, 0, 0.16);");
+    expect(css).toContain("inset 0 0 160px 40px rgba(255, 208, 0, 0.7)");
+  });
+
+  it("the '!' is about 70-80% of the shorter screen side", () => {
+    expect(css).toMatch(/\.alarm-splash-mark \{[\s\S]*?width: 76vmin;\s*height: 76vmin;/);
+  });
+
+  it("be careful is bright yellow with an ink mark and an ink word on a yellow band", () => {
+    expect(css).toMatch(/--alarm-yellow: #ffd000;/);
+    const warnMark = css.match(/\.alarm-head--warn \.alarm-splash-mark \{([\s\S]*?)\n  \}/)?.[1] ?? "";
+    expect(warnMark).toContain("background: var(--alarm-yellow);");
+    expect(warnMark).toContain("color: var(--ink);");
+    const warnBadge = css.match(/\.alarm-head--warn \.alarm-badge \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(warnBadge).toContain("background: var(--alarm-yellow);");
+    expect(warnBadge).toContain("color: var(--ink);");
+    const warnWord = css.match(/\.alarm-head--warn \.verdict-word \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(warnWord).toContain("color: var(--ink);");
+    expect(warnWord).toContain("var(--highlighter)");
+    expect(warnWord).not.toContain("var(--amber)");
+  });
+});
+
+describe("alarm contrast (WCAG AA, at least 4.5:1 for normal text)", () => {
+  const lum = (hex: string) => {
+    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const ratio = (a: string, b: string) => {
+    const l1 = lum(a);
+    const l2 = lum(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  };
+  const INK = "#0f1b2d";
+  const PAPER = "#eef3f6";
+  const SHEET = "#ffffff";
+  const RED = "#c8102e";
+  const YELLOW = "#ffd000";
+  const HIGHLIGHTER = "#ffe14d";
+
+  it.each([
+    ["white ! on the red splash and badge", SHEET, RED],
+    ["red verdict word on paper", RED, PAPER],
+    ["ink ! on the bright yellow splash and badge", INK, YELLOW],
+    ["ink BE CAREFUL on the highlighter band", INK, HIGHLIGHTER],
+    ["ink body text on paper", INK, PAPER],
+    ["red pen notes on the sheet", RED, SHEET],
+  ])("%s >= 4.5", (_name, fg, bg) => {
+    expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -13,6 +13,8 @@
   --highlighter: #ffe14d; /* behind quoted red flags */
   --rule: #a9c1d6; /* ruled lines and dividers, like a notepad */
   --amber: #b45309; /* "careful" stamp */
+  --alarm-yellow: #ffd000; /* "be careful" alarm: bright road-sign yellow, ink mark */
+  --amber-ink: #a04a06; /* amber dark enough for text on paper (5.4:1) */
   --slate: #3f5368; /* "no signs found" stamp, quiet text */
 
   --max-width: 760px;
@@ -888,7 +890,7 @@ mark.hl {
   font-style: italic;
 }
 .mic-error {
-  color: var(--amber);
+  color: var(--amber-ink);
   font-size: 0.9rem;
 }
 .mic-privacy {
@@ -1206,17 +1208,30 @@ details[open] > summary.paid-method-summary::before,
   text-transform: uppercase;
   color: var(--redpen);
 }
+/* Be careful: bright yellow, ink mark — like a road warning sign. */
 .alarm-head--warn .alarm-badge {
-  background: var(--amber);
-  box-shadow: 0 0 0 4px rgba(180, 83, 9, 0.16);
+  background: var(--alarm-yellow);
+  color: var(--ink);
+  box-shadow: 0 0 0 4px rgba(255, 208, 0, 0.4);
 }
+/* Ink on a yellow highlighter band (ink on yellow: about 13:1). */
 .alarm-head--warn .verdict-word {
-  color: var(--amber);
+  color: var(--ink);
+  background: linear-gradient(
+    transparent 10%,
+    var(--highlighter) 10%,
+    var(--highlighter) 92%,
+    transparent 92%
+  );
+  padding: 0 0.16em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
-/* The full-screen splash exists only when motion is welcome; with
+/* The full-screen wash and splash exist only when motion is welcome; with
    prefers-reduced-motion the badge and verdict word are simply static. */
-.alarm-splash {
+.alarm-splash,
+.alarm-wash {
   display: none;
 }
 
@@ -1233,18 +1248,42 @@ details[open] > summary.paid-method-summary::before,
        the top of the result and fade (0.6 s). */
     animation: alarm-splash 4.9s ease-in-out both;
   }
+  /* Full-viewport wash: a light tint over the whole page plus a glow
+     coming in from all four edges. Same fade in / hold / fade out timing
+     as the splash; the glow pulses with the same 3 x 1.4 s timing. */
+  .alarm-wash {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    pointer-events: none;
+    animation: alarm-wash-fade 4.9s ease-in-out both;
+  }
+  .alarm-wash-glow {
+    position: absolute;
+    inset: 0;
+    background: rgba(200, 16, 46, 0.12);
+    box-shadow: inset 0 0 160px 40px rgba(200, 16, 46, 0.6);
+    animation: alarm-pulse 1.4s ease-in-out 0.2s 3 both;
+  }
+  .alarm-head--warn .alarm-wash-glow {
+    background: rgba(255, 208, 0, 0.16);
+    box-shadow: inset 0 0 160px 40px rgba(255, 208, 0, 0.7);
+    animation-name: alarm-pulse-soft;
+  }
   .alarm-splash-mark {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: min(68vmin, 500px);
-    height: min(68vmin, 500px);
+    /* About 76% of the shorter screen side: full-screen on phones too. */
+    width: 76vmin;
+    height: 76vmin;
     border-radius: 50%;
     background: var(--redpen);
     color: #ffffff;
     font-family: var(--type-stamp);
     font-weight: 800;
-    font-size: min(48vmin, 350px);
+    font-size: 54vmin;
     line-height: 1;
     padding-bottom: 0.08em;
     box-shadow:
@@ -1254,11 +1293,13 @@ details[open] > summary.paid-method-summary::before,
        dips to 0.62 and scale to 0.94 — a glow, never an on/off strobe. */
     animation: alarm-pulse 1.4s ease-in-out 0.2s 3 both;
   }
+  /* Be careful: bright yellow circle with an ink "!" (road warning sign). */
   .alarm-head--warn .alarm-splash-mark {
-    background: var(--amber);
+    background: var(--alarm-yellow);
+    color: var(--ink);
     box-shadow:
-      0 0 0 10px rgba(180, 83, 9, 0.2),
-      0 0 100px 24px rgba(180, 83, 9, 0.4);
+      0 0 0 10px rgba(255, 208, 0, 0.35),
+      0 0 100px 24px rgba(255, 208, 0, 0.55);
     animation-name: alarm-pulse-soft;
   }
   .alarm-badge {
@@ -1282,6 +1323,20 @@ details[open] > summary.paid-method-summary::before,
   100% {
     opacity: 0;
     transform: translateY(-44vh) scale(0.08);
+  }
+}
+@keyframes alarm-wash-fade {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }
 @keyframes alarm-pulse {
