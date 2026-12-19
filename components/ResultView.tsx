@@ -1,18 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { InputSource } from "../src/lib/client-check.ts";
 import type { CheckResponse } from "../src/lib/check-flow.ts";
 import { getDict, reasonText, type Lang } from "../src/lib/i18n.ts";
 import type { VerdictRule } from "../src/lib/verdict.ts";
-import { buildShareText } from "../src/lib/share.ts";
 import { formatSeconds } from "../src/lib/format.ts";
 import { Stamp } from "./Stamp.tsx";
 import { AlarmVerdict } from "./AlarmLight.tsx";
-import { NextStepsPanel } from "./NextStepsPanel.tsx";
 import { AskFamily } from "./AskFamily.tsx";
 import { OnlyUsCard } from "./OnlyUsCard.tsx";
 import { alarmKindFor } from "../src/lib/alarm.ts";
+import { planSteps } from "../src/lib/result-steps.ts";
 import { MarkedMessage, type MarkNote } from "./MarkedMessage.tsx";
 import { ScriptTracker } from "./ScriptTracker.tsx";
 import { PaidHelpPanel } from "./PaidHelpPanel.tsx";
@@ -25,6 +24,16 @@ function statusLabel(lang: Lang, status: "flag" | "ok" | "unknown"): string {
   return ui.statusUnknown;
 }
 
+/**
+ * Module 2, the result (11b). Visible by default, in this order:
+ * 1. the verdict (full-screen alarm, badge, verdict word, one sentence);
+ * 2. "What to do now": at most 3 steps, plus the big [Ask my family] button;
+ * 3. "Why": the marked-up message with highlights and red-pen notes.
+ * Everything else is folded under one "More details" disclosure: the script
+ * tracker, "Already paid or shared something?", the evidence list with
+ * sources, the remaining action lines (report links, AARP helpline), the
+ * footer.
+ */
 export function ResultView({
   result,
   lang,
@@ -36,14 +45,11 @@ export function ResultView({
   lang: Lang;
   messageText: string;
   stampKey?: number;
-  /** Which input this result came from; shown above the stamp. */
+  /** Which input this result came from (shown under More details). */
   source?: InputSource;
 }) {
   const d = getDict(lang);
   const ui = d.ui;
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
   // Red-pen notes: verified model quotes first, then deterministic pattern hits.
   const notes: MarkNote[] = [];
@@ -67,6 +73,15 @@ export function ResultView({
   const alarmKind = alarmKindFor(result.verdict.level);
   // 1–2 short reasons for the "Ask my family" summary.
   const familyReasons = result.verdict.reasons.map((r) => r.text).slice(0, 2);
+  const isCall = result.mode === "call" || result.mode === "call_transcript";
+  const { steps, more } = planSteps({
+    lang,
+    level: result.verdict.level,
+    actions: result.actions,
+    claimedIdentity: result.claimed_identity,
+    identityQuote: result.identity_quote,
+    isCall,
+  });
   // "Add to Home Screen" hint, hidden when already running as an installed app.
   const [installed, setInstalled] = useState(true);
   useEffect(() => {
@@ -76,203 +91,164 @@ export function ResultView({
     );
   }, []);
 
-  async function share() {
-    const text = buildShareText({
-      lang,
-      level: result.verdict.level,
-      quotes: result.verified_flags.map((f) => f.quote),
-      actions: result.actions,
-    });
-    try {
-      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-        await navigator.share({ text });
-        return;
-      }
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // User cancelled the share sheet, or clipboard was blocked: no state change.
-    }
-  }
+  const sourceText =
+    source === "screenshot"
+      ? ui.sourceScreenshot
+      : source === "email"
+        ? ui.sourceEmail
+        : source === "call"
+          ? ui.sourceCall
+          : source === "live_call"
+            ? ui.sourceLiveCall
+            : ui.sourceText;
 
   return (
     <article className="result" aria-label={result.verdict.title}>
-      {source && (
-        <p className="result-source">
-          <span className="result-source-label">{ui.sourceLabel}:</span>{" "}
-          {source === "screenshot"
-            ? ui.sourceScreenshot
-            : source === "email"
-              ? ui.sourceEmail
-              : source === "call"
-                ? ui.sourceCall
-                : source === "live_call"
-                  ? ui.sourceLiveCall
-                  : ui.sourceText}
-        </p>
-      )}
-      {result.email?.from_domain && (
-        <div className="sent-from">
-          <p className="sent-from-line">
-            <span className="sent-from-label">{ui.sentFrom}:</span>{" "}
-            <strong className="sent-from-domain">{result.email.from_domain}</strong>
-          </p>
-          {result.email.from_address && (
-            <p className="sent-from-address">
-              {result.email.from_name ? `${result.email.from_name} · ` : ""}
-              {result.email.from_address}
-            </p>
-          )}
-          {result.email.reply_to_domain &&
-            result.email.reply_to_domain !== result.email.from_domain && (
-              <p className="sent-from-address">
-                {ui.replyGoesTo}: {result.email.reply_to_address}
-              </p>
-            )}
-        </div>
-      )}
-      {/* a. Arrival: the red / amber "!" alarm for reported, high risk and
-          be careful; the plain stamp for no scam signs. Re-keyed on each new
-          result so the alarm plays again. */}
+      {/* 1. The verdict: alarm (red / yellow), badge, verdict word, one sentence. */}
       {alarmKind ? (
         <AlarmVerdict key={stampKey} kind={alarmKind} title={result.verdict.title} />
       ) : (
         <Stamp level={result.verdict.level} title={result.verdict.title} stampKey={stampKey} />
       )}
-
-      {/* b. One plain sentence explaining the verdict */}
       <p className="verdict-explanation">{result.verdict.explanation}</p>
-
       {result.verdict.partial && (
         <p className="partial-note" role="note">
           {ui.partialNote}
         </p>
       )}
 
-      {/* "Before you reply or pay": directly under a "Be careful" verdict. */}
-      {result.verdict.level === "careful" && (
-        <NextStepsPanel
-          lang={lang}
-          resultTitle={result.verdict.title}
-          reasons={familyReasons}
-          messageText={messageText}
-          claimedIdentity={result.claimed_identity}
-          identityQuote={result.identity_quote}
-        />
-      )}
-
-      {/* c. The marked-up message */}
-      <MarkedMessage
-        text={messageText}
-        notes={notes}
-        heading={ui.markedHeading}
-        notesLabel={ui.notesLabel}
-        noFlagsText={ui.noFlags}
-      />
-
-      {/* d. Where this script goes next */}
-      {result.tracker && (
-        <ScriptTracker
-          tracker={result.tracker}
-          heading={ui.trackerHeading}
-          currentLabel={d.tracker.current}
-          nextPrefix={ui.trackerNextPrefix}
-        />
-      )}
-
-      {/* e. What to do now */}
-      <section className="section" aria-labelledby="actions-heading">
-        <h2 id="actions-heading" className="section-heading">
-          {ui.actionsHeading}
-        </h2>
-        <ol className="actions">
-          {result.actions.map((a, i) => (
-            <li key={i} className="action">
-              <span className="action-num" aria-hidden="true">
-                {i + 1}
-              </span>
-              <span className="action-text">
-                <ActionText text={a} />
-              </span>
-            </li>
-          ))}
-        </ol>
-        {result.verdict.level !== "no_signs" && <PaidHelpPanel lang={lang} />}
-      </section>
-
-      {/* "Before you reply or pay": under the actions on "High risk". */}
-      {result.verdict.level === "high_risk" && (
-        <NextStepsPanel
-          lang={lang}
-          resultTitle={result.verdict.title}
-          reasons={familyReasons}
-          messageText={messageText}
-          claimedIdentity={result.claimed_identity}
-          identityQuote={result.identity_quote}
-        />
-      )}
-
-      {/* Reported scam: the "Ask my family" button under the actions too. */}
-      {result.verdict.level === "reported" && (
-        <section className="section ask-family-section" aria-label={ui.askFamily}>
-          <AskFamily
-            lang={lang}
-            resultTitle={result.verdict.title}
-            reasons={familyReasons}
-            messageText={messageText}
-          />
-          {/* 10c: who the message claims to be from → the "only the real one
-              would know" card (question + call-back advice, no buttons). */}
-          {result.claimed_identity !== "none" && (
-            <OnlyUsCard lang={lang} identity={result.claimed_identity} quote={result.identity_quote} />
-          )}
+      {/* 2. What to do now: at most 3 steps + the big Ask my family button. */}
+      {result.verdict.level !== "no_signs" && (
+        <section className="section steps-section" aria-labelledby="actions-heading">
+          <h2 id="actions-heading" className="section-heading">
+            {ui.actionsHeading}
+          </h2>
+          <ol className="actions">
+            {steps.map((s, i) => (
+              <li key={i} className={s.kind === "onlyUs" ? "action action--card" : "action"}>
+                <span className="action-num" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span className="action-text">
+                  {s.kind === "onlyUs" ? (
+                    <OnlyUsCard lang={lang} identity={s.identity} quote={s.quote} compact />
+                  ) : (
+                    <ActionText text={s.text} />
+                  )}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div className="steps-family">
+            <AskFamily
+              lang={lang}
+              resultTitle={result.verdict.title}
+              reasons={familyReasons}
+              messageText={messageText}
+              big
+            />
+          </div>
         </section>
       )}
 
-      {/* f. What we checked */}
-      <section className="section" aria-labelledby="evidence-heading">
-        <h2 id="evidence-heading" className="section-heading">
-          {ui.evidenceHeading}
-        </h2>
-        {result.evidence.length === 0 ? (
-          <p className="notes-empty">{ui.noFlags}</p>
-        ) : (
-          <ul className="evidence">
-            {result.evidence.map((e, i) => {
-              const isPattern = e.check.startsWith("pattern:");
-              const detail = isPattern && e.matched
-                ? `“${e.matched}” — ${reasonText(lang, e.check as VerdictRule)}`
-                : e.detail;
-              return (
-                <li key={i} className={`ev ev--${e.status}`}>
-                  <span className="ev-status">{statusLabel(lang, e.status)}</span>
-                  <span className="ev-detail">{detail}</span>
-                  <span className="ev-source">{e.source}</span>
-                </li>
-              );
-            })}
-          </ul>
+      {/* 3. Why: the marked-up message with highlights and numbered red-pen notes. */}
+      <div className="why">
+        {result.email?.from_domain && (
+          <div className="sent-from">
+            <p className="sent-from-line">
+              <span className="sent-from-label">{ui.sentFrom}:</span>{" "}
+              <strong className="sent-from-domain">{result.email.from_domain}</strong>
+            </p>
+            {result.email.from_address && (
+              <p className="sent-from-address">
+                {result.email.from_name ? `${result.email.from_name} · ` : ""}
+                {result.email.from_address}
+              </p>
+            )}
+            {result.email.reply_to_domain &&
+              result.email.reply_to_domain !== result.email.from_domain && (
+                <p className="sent-from-address">
+                  {ui.replyGoesTo}: {result.email.reply_to_address}
+                </p>
+              )}
+          </div>
         )}
-      </section>
-
-      {/* h. Send to family */}
-      <div className="share-row">
-        <button type="button" className="btn btn-secondary" onClick={share}>
-          {ui.shareButton}
-        </button>
-        <span className="copied" role="status" aria-live="polite">
-          {copied ? ui.copied : ""}
-        </span>
+        <MarkedMessage
+          text={messageText}
+          notes={notes}
+          heading={ui.whyHeading}
+          notesLabel={ui.notesLabel}
+          noFlagsText={ui.noFlags}
+        />
       </div>
 
-      {/* g. Quiet footer line — the model line only when the model answered */}
-      <p className="result-footer">
-        {(result.verdict.partial ? ui.footerPartial : ui.footer)
-          .replace("{seconds}", seconds)
-          .replace("{model}", result.models?.reading || ui.modelUnknown)}
-      </p>
+      {/* Everything else, under one collapsed disclosure. */}
+      <details className="more-details">
+        <summary className="more-details-summary">{ui.moreDetails}</summary>
+        <div className="more-details-body">
+          {source && (
+            <p className="result-source">
+              <span className="result-source-label">{ui.sourceLabel}:</span> {sourceText}
+            </p>
+          )}
+
+          {more.length > 0 && (
+            <section className="section more-to-do" aria-label={ui.moreToDo}>
+              <h3 className="more-heading">{ui.moreToDo}</h3>
+              <ul className="more-actions">
+                {more.map((a, i) => (
+                  <li key={i}>
+                    <ActionText text={a} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {result.tracker && (
+            <ScriptTracker
+              tracker={result.tracker}
+              heading={ui.trackerHeading}
+              currentLabel={d.tracker.current}
+              nextPrefix={ui.trackerNextPrefix}
+            />
+          )}
+
+          {result.verdict.level !== "no_signs" && <PaidHelpPanel lang={lang} />}
+
+          <section className="section" aria-labelledby="evidence-heading">
+            <h2 id="evidence-heading" className="section-heading">
+              {ui.evidenceHeading}
+            </h2>
+            {result.evidence.length === 0 ? (
+              <p className="notes-empty">{ui.noFlags}</p>
+            ) : (
+              <ul className="evidence">
+                {result.evidence.map((e, i) => {
+                  const isPattern = e.check.startsWith("pattern:");
+                  const detail =
+                    isPattern && e.matched
+                      ? `“${e.matched}” — ${reasonText(lang, e.check as VerdictRule)}`
+                      : e.detail;
+                  return (
+                    <li key={i} className={`ev ev--${e.status}`}>
+                      <span className="ev-status">{statusLabel(lang, e.status)}</span>
+                      <span className="ev-detail">{detail}</span>
+                      <span className="ev-source">{e.source}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <p className="result-footer">
+            {(result.verdict.partial ? ui.footerPartial : ui.footer)
+              .replace("{seconds}", seconds)
+              .replace("{model}", result.models?.reading || ui.modelUnknown)}
+          </p>
+        </div>
+      </details>
       {!installed && <p className="install-hint">{ui.installHint}</p>}
     </article>
   );
