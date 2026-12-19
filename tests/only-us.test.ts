@@ -4,6 +4,14 @@ import { verifyShortQuote } from "../src/lib/quotes.ts";
 import { readMessage, type ChatClient, type ChatRequestBody } from "../src/lib/read.ts";
 import { runCheck } from "../src/lib/check-flow.ts";
 import { resetRdapBootstrapCache, type FetchLike } from "../src/lib/evidence/domain.ts";
+import {
+  applyListenReading,
+  applyOnlyUsAnswer,
+  INITIAL_ONLY_US_STATE,
+  onlyUsFailedFlag,
+  shouldAskOnlyUs,
+} from "../src/lib/only-us.ts";
+import { readLiveTranscript } from "../src/lib/listen-read.ts";
 
 const BASE_READING = {
   scam_type: "bank_impersonation",
@@ -212,5 +220,136 @@ describe("10b: the person's answer — only 'no' raises the alarm", () => {
       { client, fetch: fetchFn, dfpiSnapshot: [] },
     );
     expect(text.status === 200 && text.body.verdict.level).toBe("no_signs");
+  });
+});
+
+describe("10c: Listen mode card — once per call, AI dodge is amber only", () => {
+  it("the card appears once, on the first reading that names an identity", () => {
+    let st = INITIAL_ONLY_US_STATE;
+    expect(shouldAskOnlyUs(st)).toBe(false);
+    st = applyListenReading(st, { claimed_identity: "none", dodged_question: false, dodge_quote: null });
+    expect(st.shown).toBe(false);
+    st = applyListenReading(st, { claimed_identity: "family_or_friend", dodged_question: false, dodge_quote: null });
+    expect(st.shown).toBe(true);
+    expect(st.identity).toBe("family_or_friend");
+    expect(shouldAskOnlyUs(st)).toBe(true);
+    // A later reading with a different identity does not swap the card out.
+    st = applyListenReading(st, { claimed_identity: "bank_or_card", dodged_question: false, dodge_quote: null });
+    expect(st.identity).toBe("family_or_friend");
+  });
+
+  it("a dodged question from the model is an amber prompt only: the person still has to tap", () => {
+    let st = applyListenReading(INITIAL_ONLY_US_STATE, {
+      claimed_identity: "family_or_friend",
+      dodged_question: false,
+      dodge_quote: null,
+    });
+    st = applyListenReading(st, {
+      claimed_identity: "family_or_friend",
+      dodged_question: true,
+      dodge_quote: "anyway let's talk about the money",
+    });
+    expect(st.dodged).toBe(true);
+    expect(st.dodgeQuote).toBe("anyway let's talk about the money");
+    // The AI never answers for the person: no alarm until they tap.
+    expect(st.answer).toBeNull();
+    expect(onlyUsFailedFlag(st)).toBe(false);
+  });
+
+  it("'couldn't answer / pushed back' raises the alarm and is recorded; 'answered' is calm", () => {
+    const shown = applyListenReading(INITIAL_ONLY_US_STATE, {
+      claimed_identity: "bank_or_card",
+      dodged_question: false,
+      dodge_quote: null,
+    });
+    const yes = applyOnlyUsAnswer(shown, "yes");
+    expect(yes.answer).toBe("yes");
+    expect(onlyUsFailedFlag(yes)).toBe(false);
+    expect(shouldAskOnlyUs(yes)).toBe(false);
+    const no = applyOnlyUsAnswer(shown, "no");
+    expect(no.answer).toBe("no");
+    expect(onlyUsFailedFlag(no)).toBe(true);
+    expect(no.dodged).toBe(false);
+  });
+
+  it("a dodge after the person already said they answered changes nothing", () => {
+    let st = applyListenReading(INITIAL_ONLY_US_STATE, {
+      claimed_identity: "family_or_friend",
+      dodged_question: false,
+      dodge_quote: null,
+    });
+    st = applyOnlyUsAnswer(st, "yes");
+    st = applyListenReading(st, { claimed_identity: "family_or_friend", dodged_question: true, dodge_quote: "x" });
+    expect(st.dodged).toBe(false);
+    expect(st.answer).toBe("yes");
+  });
+});
+
+describe("10c: /api/listen returns claimed_identity and dodged_question (verified)", () => {
+  const modelReturning = (over: Record<string, unknown>): ChatClient => async () => ({
+    ok: true,
+    content: JSON.stringify({
+      scam_type: "bank_impersonation",
+      stage: "code",
+      red_flags: [],
+      money_requested: null,
+      payment_method: "none",
+      urls: [],
+      phones: [],
+      claimed_identity: "family_or_friend",
+      identity_quote: "it's me",
+      dodged_question: false,
+      dodge_quote: null,
+      ...over,
+    }),
+    model: "deepseek-v4p1-flash-1214-ultrafast",
+  });
+
+  it("returns the identity only with a verified quote", async () => {
+    const ok = await readLiveTranscript("Hi Grandma, it's me, I need help", "en", {
+      client: modelReturning({}),
+    });
+    expect(ok.status === 200 && ok.body.claimed_identity).toBe("family_or_friend");
+    expect(ok.status === 200 && ok.body.identity_quote).toBe("it's me");
+    const fake = await readLiveTranscript("Hi Grandma, it's me, I need help", "en", {
+      client: modelReturning({ identity_quote: "this is your grandson" }),
+    });
+    expect(fake.status === 200 && fake.body.claimed_identity).toBe("none");
+  });
+
+  it("reports dodged_question only when asked_only_us was sent and the quote is real", async () => {
+    const text = "I asked what we ate last time. Anyway, send the money now.";
+    const asked = await readLiveTranscript(text, "en", {
+      client: modelReturning({ dodged_question: true, dodge_quote: "Anyway, send the money now" }),
+      askedOnlyUs: true,
+    });
+    expect(asked.status === 200 && asked.body.dodged_question).toBe(true);
+    expect(asked.status === 200 && asked.body.dodge_quote).toBe("Anyway, send the money now");
+    const notAsked = await readLiveTranscript(text, "en", {
+      client: modelReturning({ dodged_question: true, dodge_quote: "Anyway, send the money now" }),
+    });
+    expect(notAsked.status === 200 && notAsked.body.dodged_question).toBe(false);
+    const invented = await readLiveTranscript(text, "en", {
+      client: modelReturning({ dodged_question: true, dodge_quote: "I won't answer that" }),
+      askedOnlyUs: true,
+    });
+    expect(invented.status === 200 && invented.body.dodged_question).toBe(false);
+    expect(invented.status === 200 && invented.body.dodge_quote).toBeNull();
+  });
+
+  it("the route accepts asked_only_us (not a 400) and passes it on", async () => {
+    const { POST } = await import("../app/api/listen/route.ts");
+    vi.stubEnv("FIREWORKS_API_KEY", "");
+    vi.stubEnv("LIVE_MODEL", "");
+    const r = await POST(
+      new Request("http://localhost/api/listen", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.99" },
+        body: JSON.stringify({ transcript: "hello there", lang: "en", asked_only_us: true }),
+      }),
+    );
+    // No key in the test env: it gets past validation and the limit to the model call.
+    expect(r.status).toBe(503);
+    vi.unstubAllEnvs();
   });
 });

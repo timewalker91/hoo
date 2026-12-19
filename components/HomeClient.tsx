@@ -19,6 +19,7 @@ import {
 } from "../src/lib/call.ts";
 import { ResultView } from "./ResultView.tsx";
 import { ExampleCard } from "./ExampleCard.tsx";
+import { Wordmark } from "./Wordmark.tsx";
 import { MicButton, useSpeechSupported, VoiceNote } from "./MicButton.tsx";
 import { ListenMode } from "./ListenMode.tsx";
 import { appendTranscript } from "../src/lib/speech.ts";
@@ -186,7 +187,7 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
   return (
     <main>
       <header className="topbar">
-        <span className="wordmark">Second Look</span>
+        <Wordmark />
         <nav className="lang-switch" aria-label="Language">
           {LANGS.map((l, i) => (
             <span key={l} style={{ display: "inline-flex", alignItems: "center" }}>
@@ -376,7 +377,12 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
         <ListenMode
           lang={lang}
           busy={loading}
-          onCheck={(transcript) => void postCheck({ mode: "call_transcript", transcript }, lang)}
+          onCheck={(transcript, onlyUsFailed) =>
+            void postCheck(
+              { mode: "call_transcript", transcript, ...(onlyUsFailed ? { only_us_failed: true } : {}) },
+              lang,
+            )
+          }
           onBack={() => setCallView("questions")}
         />
       )}

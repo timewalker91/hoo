@@ -11,6 +11,8 @@ export const maxDuration = 30;
 const BodySchema = z.object({
   transcript: z.string().trim().min(1).max(LIVE_AI_MAX_CHARS),
   lang: z.enum(LANGS).optional().default("en"),
+  /** The "ask something only the real one would know" card is up: judge dodged_question. */
+  asked_only_us: z.boolean().optional().default(false),
 });
 
 /**
@@ -51,6 +53,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const outcome = await readLiveTranscript(parsed.data.transcript, parsed.data.lang);
+  const outcome = await readLiveTranscript(parsed.data.transcript, parsed.data.lang, {
+    askedOnlyUs: parsed.data.asked_only_us,
+  });
   return NextResponse.json(outcome.body, { status: outcome.status });
 }

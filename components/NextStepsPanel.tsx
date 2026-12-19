@@ -1,6 +1,8 @@
 import { getDict, type Lang } from "../src/lib/i18n.ts";
 import { ActionText } from "./ActionText.tsx";
 import { AskFamily } from "./AskFamily.tsx";
+import { OnlyUsCard } from "./OnlyUsCard.tsx";
+import type { ClaimedIdentity } from "../src/lib/schema.ts";
 
 /**
  * "Before you reply or pay": the next-step panel. Shown directly under the
@@ -13,12 +15,19 @@ export function NextStepsPanel({
   resultTitle,
   reasons,
   messageText,
+  claimedIdentity,
 }: {
   lang: Lang;
   resultTitle: string;
   /** 1–2 short reasons go into the "Ask my family" summary. */
   reasons: string[];
   messageText?: string;
+  /**
+   * 10c: when the message claims to be someone, the "Ask something only the
+   * real one would know" card replaces the generic "call the company
+   * yourself" line.
+   */
+  claimedIdentity: ClaimedIdentity;
 }) {
   const ui = getDict(lang).ui;
   return (
@@ -37,7 +46,11 @@ export function NextStepsPanel({
           />
         </li>
         <li className="next-step">
-          <ActionText text={ui.nextStepsCall} />
+          {claimedIdentity !== "none" ? (
+            <OnlyUsCard lang={lang} identity={claimedIdentity} compact />
+          ) : (
+            <ActionText text={ui.nextStepsCall} />
+          )}
         </li>
         <li className="next-step">
           <ActionText text={ui.nextStepsHelp} />

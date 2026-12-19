@@ -1707,3 +1707,20 @@ details[open] > summary.paid-method-summary::before,
     flex: 1 1 100%;
   }
 }
+
+/* 10c: the card slides up above the transcript (once per call) */
+@media (prefers-reduced-motion: no-preference) {
+  .only-us-slot {
+    animation: only-us-in 0.35s ease-out both;
+  }
+}
+.only-us-good {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  background: var(--sheet);
+  border-left: 6px solid var(--ink);
+  font-weight: 600;
+}
+.only-us-dodge {
+  font-weight: 600;
+}

@@ -1,5 +1,6 @@
 import { getDict, type Lang } from "./i18n.ts";
 import { findQuoteRange } from "./highlight.ts";
+import type { ClaimedIdentity } from "./schema.ts";
 
 /**
  * Live AI during "Listen to a call": every so often, the last few thousand
@@ -57,6 +58,11 @@ export type ListenAiResponse = {
   stage: string | null;
   /** Verified word for word against the transcript. */
   flags: { quote: string; why: string }[];
+  /** 10a/10c: who the caller claims to be (verified quote), and whether they dodged the question. */
+  claimed_identity?: ClaimedIdentity;
+  identity_quote?: string | null;
+  dodged_question?: boolean;
+  dodge_quote?: string | null;
   model: string | null;
   reading_ms: number | null;
   total_ms: number;

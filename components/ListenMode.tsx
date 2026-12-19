@@ -1,7 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getDict, type Lang, type UiKey } from "../src/lib/i18n.ts";
+import { getDict, verdictText, type Lang, type UiKey } from "../src/lib/i18n.ts";
+import { findQuoteRange } from "../src/lib/highlight.ts";
+import {
+  applyListenReading,
+  applyOnlyUsAnswer,
+  INITIAL_ONLY_US_STATE,
+  onlyUsFailedFlag,
+  shouldAskOnlyUs,
+  type OnlyUsAnswer,
+  type OnlyUsState,
+} from "../src/lib/only-us.ts";
+import { OnlyUsCard } from "./OnlyUsCard.tsx";
+import { AlarmVerdict } from "./AlarmLight.tsx";
 import { getSpeechRecognitionCtor } from "../src/lib/speech.ts";
 import { formatSeconds } from "../src/lib/format.ts";
 import {
@@ -37,7 +49,7 @@ export function ListenMode({
   lang: Lang;
   busy: boolean;
   /** Send the transcript once through the normal pipeline. */
-  onCheck: (transcript: string) => void;
+  onCheck: (transcript: string, onlyUsFailed: boolean) => void;
   onBack: () => void;
 }) {
   const ui = getDict(lang).ui;
@@ -63,6 +75,13 @@ export function ListenMode({
   const latestSeqRef = useRef(0);
   const langRef = useRef(lang);
   langRef.current = lang;
+  // 10c: the "ask something only the real one would know" card (once per call).
+  const [onlyUs, setOnlyUs] = useState<OnlyUsState>(INITIAL_ONLY_US_STATE);
+  const onlyUsRef = useRef<OnlyUsState>(INITIAL_ONLY_US_STATE);
+  function putOnlyUs(next: OnlyUsState) {
+    onlyUsRef.current = next;
+    setOnlyUs(next);
+  }
 
   // Stop listening when leaving the mode or the page.
   useEffect(() => () => listener.current?.stop(), []);
@@ -94,7 +113,11 @@ export function ListenMode({
       fetch("/api/listen", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ transcript, lang: reqLang }),
+        body: JSON.stringify({
+          transcript,
+          lang: reqLang,
+          asked_only_us: shouldAskOnlyUs(onlyUsRef.current),
+        }),
       })
         .then(async (res) => (res.ok ? ((await res.json().catch(() => null)) as ListenAiResponse | null) : null))
         .then((data) => {
@@ -106,6 +129,15 @@ export function ListenMode({
           if (!data) return;
           setModelFindings(extractModelFindings(data, finalRef.current, reqLang));
           setAiStatus({ at: Date.now(), totalMs: data.total_ms, model: data.model ?? "" });
+          // The card appears once, on the first reading that names an identity;
+          // after that the model may flag a dodged question (amber only).
+          const cur = onlyUsRef.current;
+          const next = applyListenReading(cur, {
+            claimed_identity: data.claimed_identity ?? "none",
+            dodged_question: Boolean(data.dodged_question),
+            dodge_quote: data.dodge_quote ?? null,
+          });
+          if (next !== cur) putOnlyUs(next);
         })
         .catch(() => {
           inFlightRef.current = false;
@@ -127,6 +159,7 @@ export function ListenMode({
     inFlightRef.current = false;
     seqRef.current = 0;
     latestSeqRef.current = 0;
+    putOnlyUs(INITIAL_ONLY_US_STATE);
     setStage("listening");
     listener.current = createListener(ctor, lang, {
       onFinalChunk: (chunk) => {
@@ -153,7 +186,11 @@ export function ListenMode({
     listener.current?.stop();
     setStage("stopped");
     const t = finalText.trim();
-    if (t) onCheck(t);
+    if (t) onCheck(t, onlyUsFailedFlag(onlyUsRef.current));
+  }
+
+  function answerOnlyUs(answer: OnlyUsAnswer) {
+    putOnlyUs(applyOnlyUsAnswer(onlyUsRef.current, answer));
   }
 
   function back() {
@@ -166,6 +203,7 @@ export function ListenMode({
     setWarnings([]);
     setModelFindings(null);
     setAiStatus(null);
+    putOnlyUs(INITIAL_ONLY_US_STATE);
     warned.current.clear();
     onBack();
   }
@@ -222,6 +260,25 @@ export function ListenMode({
             {buildModelNote(modelFindings, lang)}
           </p>
         )}
+        {/* 10c: the model heard the caller dodge the question — amber prompt
+            pointing at the card's red button. The AI never raises the alarm. */}
+        {onlyUs.shown && onlyUs.answer === null && onlyUs.dodged && onlyUs.dodgeQuote && (
+          <p className="live-banner live-banner--caution only-us-dodge">
+            {ui.onlyUsDodge}: “{onlyUs.dodgeQuote}”
+          </p>
+        )}
+        {/* The person tapped "couldn't answer / pushed back": their judgement
+            raises the red alarm (code-side reason failed_only_us_check). */}
+        {onlyUs.shown && onlyUs.answer === "no" && (
+          <p className="live-banner live-banner--stop only-us-failed" role="alert">
+            {ui.onlyUsFailedBanner}
+          </p>
+        )}
+        {onlyUs.shown && onlyUs.answer === "yes" && (
+          <p className="only-us-good" role="status">
+            {ui.onlyUsGoodNote}
+          </p>
+        )}
       </div>
 
       <p className="listen-status">
@@ -237,10 +294,31 @@ export function ListenMode({
         </p>
       )}
 
+      {/* 10c: the card slides up above the transcript, once per call. */}
+      {onlyUs.shown && (
+        <div className="only-us-slot">
+          {onlyUs.answer === "no" && (
+            <AlarmVerdict kind="alarm" title={verdictText(lang, "high_risk").title} />
+          )}
+          <OnlyUsCard
+            lang={lang}
+            identity={onlyUs.identity}
+            interactive={onlyUs.answer === null}
+            onAnswer={answerOnlyUs}
+            compact
+          />
+        </div>
+      )}
+
       <div className="sheet listen-transcript" aria-label={ui.listenTranscriptLabel}>
         {finalText || interim ? (
           <p>
-            <Highlighted text={finalText} warnings={warnings} model={modelFindings} />
+            <Highlighted
+              text={finalText}
+              warnings={warnings}
+              model={modelFindings}
+              dodgeQuote={onlyUs.answer === null ? onlyUs.dodgeQuote : null}
+            />
             {interim && <span className="listen-interim"> {interim}</span>}
           </p>
         ) : (
@@ -278,17 +356,24 @@ function Highlighted({
   text,
   warnings,
   model,
+  dodgeQuote,
 }: {
   text: string;
   warnings: LiveWarning[];
   model: ModelFindings | null;
+  /** The words where the caller dodged the only-us question (amber underline). */
+  dodgeQuote?: string | null;
 }) {
   // Code-pattern hits first (stop / caution), then the model's quotes in the
   // gaps between them.
   const code = warningRanges(text, warnings);
   const ranges: MarkRange[] = [...code];
+  const dodge = dodgeQuote ? findQuoteRange(text, dodgeQuote) : null;
+  if (dodge && !code.some((c) => dodge.start < c.end && c.start < dodge.end)) {
+    ranges.push({ ...dodge, level: "caution" });
+  }
   for (const r of modelQuoteRanges(text, model)) {
-    if (code.some((c) => r.start < c.end && c.start < r.end)) continue;
+    if (ranges.some((c) => r.start < c.end && c.start < r.end)) continue;
     ranges.push({ ...r, level: "model" });
   }
   ranges.sort((a, b) => a.start - b.start);

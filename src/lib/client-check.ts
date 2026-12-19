@@ -81,7 +81,7 @@ type FetchFn = (input: string, init: RequestInit) => Promise<Response>;
 export type CheckPayload =
   | { text: string; mode?: "text" | "email"; link?: string }
   | { image: string }
-  | { mode: "call_transcript"; transcript: string }
+  | { mode: "call_transcript"; transcript: string; only_us_failed?: boolean }
   | { mode: "call"; call: Partial<Record<"who" | "want" | "how" | "pressure" | "number" | "other", string>> };
 
 export async function requestCheck(

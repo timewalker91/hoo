@@ -11,6 +11,7 @@ import { Stamp } from "./Stamp.tsx";
 import { AlarmVerdict } from "./AlarmLight.tsx";
 import { NextStepsPanel } from "./NextStepsPanel.tsx";
 import { AskFamily } from "./AskFamily.tsx";
+import { OnlyUsCard } from "./OnlyUsCard.tsx";
 import { alarmKindFor } from "../src/lib/alarm.ts";
 import { MarkedMessage, type MarkNote } from "./MarkedMessage.tsx";
 import { ScriptTracker } from "./ScriptTracker.tsx";
@@ -157,6 +158,7 @@ export function ResultView({
           resultTitle={result.verdict.title}
           reasons={familyReasons}
           messageText={messageText}
+          claimedIdentity={result.claimed_identity}
         />
       )}
 
@@ -206,6 +208,7 @@ export function ResultView({
           resultTitle={result.verdict.title}
           reasons={familyReasons}
           messageText={messageText}
+          claimedIdentity={result.claimed_identity}
         />
       )}
 
@@ -218,6 +221,11 @@ export function ResultView({
             reasons={familyReasons}
             messageText={messageText}
           />
+          {/* 10c: who the message claims to be from → the "only the real one
+              would know" card (question + call-back advice, no buttons). */}
+          {result.claimed_identity !== "none" && (
+            <OnlyUsCard lang={lang} identity={result.claimed_identity} />
+          )}
         </section>
       )}
 
