@@ -31,7 +31,7 @@ const HIGH_CONTACT: Record<ActionCategory, UiKey[]> = {
   government: ["actGovernment"],
   bank: ["actBank"],
   tech: ["actTechPopups", "actTechShutdown"],
-  relationship: ["actStopSending", "actTalkTrusted"],
+  relationship: ["actTalkTrusted"],
   general: ["actBank"],
 };
 
@@ -62,8 +62,11 @@ export function buildActions(opts: {
 
   let lines: string[];
   if (level === "reported" || level === "high_risk") {
-    // base: [stop, bank, report, aarp] -> [stop, <contact lines>, report, aarp]
-    lines = [base[0], ...HIGH_CONTACT[category].filter(keep).map((k) => ui[k]), ...base.slice(2)];
+    // base: [stop, bank, report, aarp] -> [stop, <contact lines>, report, aarp].
+    // Romance / investment results say "stop" in one merged line that also
+    // covers "even if they say it's the last payment" (no second stop line).
+    const stopLine = category === "relationship" ? ui.actStopSending : base[0];
+    lines = [stopLine, ...HIGH_CONTACT[category].filter(keep).map((k) => ui[k]), ...base.slice(2)];
   } else if (level === "careful") {
     // base: [no-click, contact-trusted, ask-trusted]
     const k = CAREFUL_CONTACT[category];

@@ -18,7 +18,7 @@ import {
   type CallAnswers,
 } from "../src/lib/call.ts";
 import { ResultView } from "./ResultView.tsx";
-import { MicButton, useSpeechSupported } from "./MicButton.tsx";
+import { MicButton, useSpeechSupported, VoiceNote } from "./MicButton.tsx";
 import { ListenMode } from "./ListenMode.tsx";
 import { appendTranscript } from "../src/lib/speech.ts";
 
@@ -252,7 +252,7 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
                 controls="message"
                 onFinal={(t) => setText((cur) => appendTranscript(cur, t))}
               />
-              <p className="field-hint mic-privacy">{ui.micPrivacy}</p>
+              <VoiceNote lang={lang} />
             </div>
           )}
 
@@ -435,7 +435,7 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
             ))}
           </div>
           {speechSupported ? (
-            <p className="field-hint mic-privacy">{ui.micPrivacy}</p>
+            <VoiceNote lang={lang} />
           ) : (
             <p className="field-hint">{ui.callDictationHint}</p>
           )}

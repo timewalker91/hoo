@@ -4,6 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import { getDict, type Lang } from "../src/lib/i18n.ts";
 import { createDictation, getSpeechRecognitionCtor, type Dictation } from "../src/lib/speech.ts";
 
+/**
+ * "How voice works": the privacy note folded behind a small disclosure so the
+ * Check button stays above the fold.
+ */
+export function VoiceNote({ lang }: { lang: Lang }) {
+  const ui = getDict(lang).ui;
+  return (
+    <details className="voice-note">
+      <summary>{ui.micHow}</summary>
+      <p>{ui.micPrivacy}</p>
+    </details>
+  );
+}
+
 /** True only in a browser with the Web Speech API (checked after mount). */
 export function useSpeechSupported(): boolean {
   const [supported, setSupported] = useState(false);

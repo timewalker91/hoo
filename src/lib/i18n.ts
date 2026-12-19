@@ -93,6 +93,7 @@ export type UiKey =
   | "micListening"
   | "micPrivacy"
   | "micError"
+  | "micHow"
   | "callIphoneRecording"
   | "listenButton"
   | "listenWhat"
@@ -323,6 +324,7 @@ const EN: Dict = {
     micListening: "Listening…",
     micPrivacy:
       "Your browser turns speech into text. On Chrome this goes through Google, on Safari through Apple. Second Look never receives your voice, only the text.",
+    micHow: "How voice works",
     micError: "The microphone didn't work here. You can type instead, or use your keyboard's microphone.",
     callIphoneRecording:
       "If your iPhone recorded the call (it announces this to everyone on the call), copy the transcript from Notes and paste it here.",
@@ -349,7 +351,7 @@ const EN: Dict = {
     actBank: "Call your bank using the number on the back of your card.",
     actTechPopups: "Don't call numbers that appear in pop-ups or messages. Close the window.",
     actTechShutdown: "If someone has remote access to your computer, shut it down now.",
-    actStopSending: "Stop sending money, even if they say it's the last payment.",
+    actStopSending: "Stop all payments and replies, even if they say it's the last payment.",
     actTalkTrusted: "Talk to someone you trust before you do anything else.",
     actNoMoneyStrangers: "Don't send money to someone you've only met online or by text.",
     actContactTrusted: "Contact the company yourself using a number you already trust.",
@@ -564,6 +566,7 @@ const ZH: Dict = {
     micStop: "停止听写",
     micListening: "正在听…",
     micPrivacy: "是您的浏览器把语音转成文字。在 Chrome 上会经过 Google，在 Safari 上会经过 Apple。Second Look 收不到您的声音，只收到文字。",
+    micHow: "语音是怎么工作的",
     micError: "这里的麦克风用不了。您可以打字，或者用键盘上的麦克风。",
     callIphoneRecording: "如果您的 iPhone 录下了这通电话（录音时会向通话双方播报提示），可以从“备忘录”里复制文字记录，粘贴到这里。",
     listenButton: "旁听一通电话（用另一台设备）",
@@ -587,7 +590,7 @@ const ZH: Dict = {
     actBank: "拨打您银行卡背面的电话号码，联系您的银行。",
     actTechPopups: "不要拨打弹窗或消息里出现的号码。关掉那个窗口。",
     actTechShutdown: "如果有人能远程控制您的电脑，现在就关机。",
-    actStopSending: "停止汇钱，即使对方说这是最后一笔。",
+    actStopSending: "停止一切付款和回复，即使对方说这是最后一笔。",
     actTalkTrusted: "在做任何事之前，先跟您信任的人谈一谈。",
     actNoMoneyStrangers: "不要给只在网上或短信里认识的人汇钱。",
     actContactTrusted: "自己用一个您本来就信得过的号码联系这家公司。",
@@ -815,6 +818,7 @@ const ES: Dict = {
     micListening: "Escuchando…",
     micPrivacy:
       "Su navegador convierte la voz en texto. En Chrome pasa por Google y en Safari por Apple. Second Look nunca recibe su voz, solo el texto.",
+    micHow: "Cómo funciona la voz",
     micError: "El micrófono no funcionó aquí. Puede escribir, o usar el micrófono del teclado.",
     callIphoneRecording:
       "Si su iPhone grabó la llamada (lo anuncia a todos en la llamada), copie la transcripción desde Notas y péguela aquí.",
@@ -841,7 +845,7 @@ const ES: Dict = {
     actBank: "Llame a su banco al número que está al reverso de su tarjeta.",
     actTechPopups: "No llame a números que aparecen en ventanas emergentes o mensajes. Cierre la ventana.",
     actTechShutdown: "Si alguien tiene acceso remoto a su computadora, apáguela ahora.",
-    actStopSending: "Deje de enviar dinero, aunque le digan que es el último pago.",
+    actStopSending: "Deje de pagar y de responder, aunque le digan que es el último pago.",
     actTalkTrusted: "Hable con alguien de su confianza antes de hacer cualquier otra cosa.",
     actNoMoneyStrangers: "No envíe dinero a alguien que solo conoce por internet o por mensajes.",
     actContactTrusted: "Comuníquese usted mismo con la empresa, a un número en el que ya confía.",

@@ -58,9 +58,11 @@ describe("buildActions", () => {
 
   it("romance and investment scams: stop sending money, talk to someone you trust", () => {
     const a = buildActions({ lang: "en", level: "reported", scamType: "pig_butchering", text: "", isCall: false });
-    expect(a).toContain(ui.actStopSending);
+    expect(a[0]).toBe(ui.actStopSending);
     expect(a).toContain(ui.actTalkTrusted);
     expect(a).not.toContain(BANK);
+    // One stop line, not "Stop all payments and replies." plus a second "stop sending".
+    expect(a.filter((l) => /^stop/i.test(l))).toEqual([ui.actStopSending]);
   });
 
   it("careful results get a tailored contact line", () => {
