@@ -2,6 +2,8 @@
 
 **Scam or not? Hoo tells you in seconds.**
 
+**Try it: https://askhoo.vercel.app**
+
 Hoo is a phone-first helper for older adults and the family members who look out for them. Tap one button and ask Hoo, or type, paste or add a screenshot. In about a second you see what's wrong and what to do — before money moves. Hoo the owl is the agent; the verdict always comes from fixed rules in code.
 
 ## How to use it
@@ -262,12 +264,12 @@ Most scam texts arrive on a phone, so the page is built phone-first: it works fr
 - **Install it:** Hoo is an installable web app (manifest with name, icons and theme colour). In the browser menu choose "Add to Home Screen" (iPhone: the Share button) or "Install app". There is no service worker and nothing is cached offline, so results are never stored on the device.
 - **Share straight into it (Android):** once installed, "Share → Hoo" from Messages or Gmail sends the text, or a screenshot, straight into a check (Web Share Target). The shared message is handed to the page through the tab's session storage, never through the URL.
 - **iPhone and iPad don't support share targets.** There it's copy and paste, or the Screenshot button. The screenshot picker offers Photos and the camera; iPhone camera photos (HEIC) can't be read, and the page says so and asks for a screenshot (PNG) instead.
-- **The microphone ("Speak instead", "Listen to a call") needs HTTPS on phones.** On a laptop, `localhost` works. A phone needs the app served over HTTPS.
+- **The microphone ("Speak instead", "Check with Hoo", "Listen to a call") needs HTTPS on phones.** The live app at https://askhoo.vercel.app is served over HTTPS, so the microphone works on a phone there. When running it yourself, `localhost` works on a laptop, but a phone needs the app served over HTTPS (for example a Vercel deployment).
 - **Live AI during a call is a hint, not a verdict.** While "Listen to a call" runs, the last part of the transcript goes to the model about every 15 seconds (when at least 80 new characters have been heard). Its reading appears as an amber note with quotes verified word for word. Red "Stop. Hang up." banners come only from the code patterns, never from the model. The model may miss things or mishear through speech recognition.
 
 ## Deploy (Vercel)
 
-Hoo is a plain Next.js app, so it deploys to Vercel as is. Build command: `npm run build` (that is, `next build`); no database, no other services.
+Hoo is live at **https://askhoo.vercel.app** — Vercel, auto-deploying from GitHub `main`. It is a plain Next.js app, so it deploys to Vercel as is. Build command: `npm run build` (that is, `next build`); no database, no other services.
 
 Environment variables (set them in the Vercel project settings, never in the repo):
 
