@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Wordmark } from "../../../../components/Wordmark.tsx";
 import { OnlyUsCard } from "../../../../components/OnlyUsCard.tsx";
+import { Owl } from "../../../../components/Owl.tsx";
 import { getDict, type UiKey } from "../../../../src/lib/i18n.ts";
 import { scanTranscript, warningRanges, type LiveWarning } from "../../../../src/lib/live-listen.ts";
 import { findQuoteRange } from "../../../../src/lib/highlight.ts";
@@ -73,63 +74,75 @@ export default async function ListenPreviewPage({
         </>
       )}
       <section className="listen" aria-label={ui.listenTranscriptLabel}>
-        <p className="listen-told-badge" role="status">
-          {ui.agentCallToldBadge}
-        </p>
-        <div aria-live="assertive">
-          {stops.map((w) => (
-            <p key={w.rule} className="live-banner live-banner--stop">
-              {ui[`live_${w.rule}` as UiKey]}
-            </p>
-          ))}
-        </div>
-        <div aria-live="polite">
-          {cautions.map((w) => (
-            <p key={w.rule} className="live-banner live-banner--caution">
-              {ui[`live_${w.rule}` as UiKey]}
-            </p>
-          ))}
-          {findings && (
-            <p className="live-banner live-banner--caution live-banner--model">
-              {buildModelNote(findings, "en")}
-            </p>
-          )}
-          {/* 10c: amber prompt when the model hears the caller dodge the question. */}
-          <p className="live-banner live-banner--caution only-us-dodge">
-            {ui.onlyUsDodge}: “{DODGE_QUOTE}”
+        <div className="listen-top">
+          <p className="listen-told-badge" role="status">
+            {ui.agentCallToldBadge}
           </p>
+          <div className="listen-head">
+            <Owl state={stops.length > 0 ? "alert-red" : cautions.length > 0 ? "alert-yellow" : "listening"} size="sm" label={ui.eyesLabel} />
+            <p className="listen-status">
+              <span className="mic-dot mic-dot--on" aria-hidden="true" /> {ui.listenListening}
+            </p>
+          </div>
         </div>
 
-        <p className="listen-status">
-          <span className="mic-dot mic-dot--on" aria-hidden="true" /> {ui.listenListening}
-        </p>
-        <p className="listen-ai-status">
-          {ui.liveAiStatus
-            .replace("{ago}", "4")
-            .replace("{sec}", "0.9")
-            .replace("{model}", MODEL.model ?? "")}
-        </p>
+        <div className="listen-scroll">
+          <div className="listen-alerts">
+            <div aria-live="assertive">
+              {stops.map((w) => (
+                <p key={w.rule} className="live-banner live-banner--stop">
+                  {ui[`live_${w.rule}` as UiKey]}
+                </p>
+              ))}
+            </div>
+            <div aria-live="polite">
+              {cautions.map((w) => (
+                <p key={w.rule} className="live-banner live-banner--caution">
+                  {ui[`live_${w.rule}` as UiKey]}
+                </p>
+              ))}
+              {findings && (
+                <p className="live-banner live-banner--caution live-banner--model">
+                  {buildModelNote(findings, "en")}
+                </p>
+              )}
+              {/* 10c: amber prompt when the model hears the caller dodge the question. */}
+              <p className="live-banner live-banner--caution only-us-dodge">
+                {ui.onlyUsDodge}: “{DODGE_QUOTE}”
+              </p>
+            </div>
+          </div>
 
-        <div className="only-us-slot">
-          <OnlyUsCard lang="en" identity="family_or_friend" quote="it's me" interactive compact />
-        </div>
-
-        <div className="sheet listen-transcript" aria-label={ui.listenTranscriptLabel}>
-          <p>
-            <Highlighted text={TRANSCRIPT} warnings={warnings} findings={findings} dodgeQuote={DODGE_QUOTE} />
-            <span className="listen-interim"> — hold on, someone is at the door</span>
+          <p className="listen-ai-status">
+            {ui.liveAiStatus
+              .replace("{ago}", "4")
+              .replace("{sec}", "0.9")
+              .replace("{model}", MODEL.model ?? "")}
           </p>
+
+          <div className="only-us-slot">
+            <OnlyUsCard lang="en" identity="family_or_friend" quote="it's me" interactive compact />
+          </div>
+
+          <div className="sheet listen-transcript" aria-label={ui.listenTranscriptLabel}>
+            <p>
+              <Highlighted text={TRANSCRIPT} warnings={warnings} findings={findings} dodgeQuote={DODGE_QUOTE} />
+              <span className="listen-interim"> — hold on, someone is at the door</span>
+            </p>
+          </div>
         </div>
 
-        <div className="form-row">
-          <button type="button" className="btn btn-primary">
-            {ui.listenStopCheck}
-          </button>
-          <button type="button" className="btn btn-secondary">
-            {ui.listenBack}
-          </button>
+        <div className="listen-bottom">
+          <div className="form-row">
+            <button type="button" className="btn btn-primary">
+              {ui.listenStopCheck}
+            </button>
+            <button type="button" className="btn btn-secondary">
+              {ui.listenBack}
+            </button>
+          </div>
+          <p className="field-hint mic-privacy">{ui.listenPrivacy}</p>
         </div>
-        <p className="field-hint mic-privacy">{ui.listenPrivacy}</p>
       </section>
     </main>
   );

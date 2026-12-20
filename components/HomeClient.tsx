@@ -354,9 +354,6 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
 
       {view === "call" && (
         <section className="panel">
-          <button type="button" className="back-pill" onClick={goHome}>
-            <BackIcon /> {ui.backHome}
-          </button>
           <ListenMode
             lang={lang}
             busy={loading}
@@ -369,10 +366,7 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
 
       {view === "guard" && (
         <section className="panel">
-          <button type="button" className="back-pill" onClick={goHome}>
-            <BackIcon /> {ui.backHome}
-          </button>
-          <CallGuard lang={lang} busy={loading} intro={guardIntro} onHungUp={guardHungUp} />
+          <CallGuard lang={lang} busy={loading} intro={guardIntro} onHungUp={guardHungUp} onBack={goHome} />
         </section>
       )}
 

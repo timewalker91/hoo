@@ -117,6 +117,14 @@ describe("12c: red alarms vibrate where supported (and never break where not)", 
     expect(alarmVibrate({ vibrate: (p) => (calls.push(p), true) })).toBe(true);
     expect(calls).toEqual([ALARM_VIBRATION]);
   });
+  it("does not call vibrate before the person has tapped the page (Chrome blocks it and logs an error)", () => {
+    const calls: number[][] = [];
+    const nav = { vibrate: (p: number[]) => (calls.push(p), true), userActivation: { hasBeenActive: false } };
+    expect(alarmVibrate(nav)).toBe(false);
+    expect(calls).toEqual([]);
+    expect(alarmVibrate({ ...nav, userActivation: { hasBeenActive: true } })).toBe(true);
+    expect(calls).toEqual([ALARM_VIBRATION]);
+  });
   it("is a no-op without a vibration API (iPhone Safari) or when it throws", () => {
     expect(alarmVibrate({})).toBe(false);
     expect(alarmVibrate(undefined)).toBe(false);

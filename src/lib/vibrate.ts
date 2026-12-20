@@ -5,9 +5,17 @@
  */
 export const ALARM_VIBRATION = [220, 120, 220];
 
-export function alarmVibrate(nav: { vibrate?: (pattern: number[]) => boolean } | undefined =
-  typeof navigator !== "undefined" ? (navigator as { vibrate?: (pattern: number[]) => boolean }) : undefined): boolean {
+type VibrateNav = {
+  vibrate?: (pattern: number[]) => boolean;
+  userActivation?: { hasBeenActive?: boolean };
+};
+
+export function alarmVibrate(nav: VibrateNav | undefined =
+  typeof navigator !== "undefined" ? (navigator as VibrateNav) : undefined): boolean {
   if (!nav || typeof nav.vibrate !== "function") return false;
+  // Chrome blocks (and logs an error for) vibrate before the person has
+  // tapped the page; skip it instead of calling into a blocked API.
+  if (nav.userActivation && nav.userActivation.hasBeenActive === false) return false;
   try {
     return nav.vibrate(ALARM_VIBRATION);
   } catch {

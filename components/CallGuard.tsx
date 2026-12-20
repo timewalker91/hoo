@@ -14,6 +14,7 @@ import { alarmVibrate } from "../src/lib/vibrate.ts";
 import { AlarmVerdict } from "./AlarmLight.tsx";
 import { OnlyUsCard } from "./OnlyUsCard.tsx";
 import { Owl } from "./Owl.tsx";
+import { BackIcon } from "./Icons.tsx";
 
 /**
  * Call Guard (12d): for when the call is on this same phone and the mic is
@@ -28,12 +29,15 @@ export function CallGuard({
   busy,
   intro,
   onHungUp,
+  onBack,
 }: {
   lang: Lang;
   busy: boolean;
   /** Shown above the title, e.g. "Looks like your phone is on a call…". */
   intro?: string;
   onHungUp: (reasons: CallGuardReason[], onlyUsFailed: boolean) => void;
+  /** Leave Call Guard (back home). */
+  onBack?: () => void;
 }) {
   const ui = getDict(lang).ui;
   const [selected, setSelected] = useState<CallGuardReason[]>([]);
@@ -52,7 +56,13 @@ export function CallGuard({
 
   return (
     <section className="guard" aria-labelledby="guard-title">
-      {red ? (
+      <div className="guard-scroll">
+        {onBack && (
+          <button type="button" className="back-pill guard-back" onClick={onBack}>
+            <BackIcon /> {ui.backHome}
+          </button>
+        )}
+        {red ? (
         <div className="guard-alarm" role="alert">
           <AlarmVerdict key={alarmKey} kind="alarm" title={ui.guardHangUp} />
           <ul className="guard-why">
@@ -94,20 +104,23 @@ export function CallGuard({
         onAnswer={setAnswer}
         compact
       />
-      {answer === "yes" && (
-        <p className="only-us-good" role="status">
-          {ui.onlyUsGoodNote}
-        </p>
-      )}
+        {answer === "yes" && (
+          <p className="only-us-good" role="status">
+            {ui.onlyUsGoodNote}
+          </p>
+        )}
+      </div>
 
-      <button
-        type="button"
-        className="pill pill--ink guard-hungup"
-        disabled={busy}
-        onClick={() => onHungUp(selected, answer === "no")}
-      >
-        {busy ? ui.checking : ui.guardHungUp}
-      </button>
+      <div className="guard-bottom">
+        <button
+          type="button"
+          className="pill pill--ink guard-hungup"
+          disabled={busy}
+          onClick={() => onHungUp(selected, answer === "no")}
+        >
+          {busy ? ui.checking : ui.guardHungUp}
+        </button>
+      </div>
     </section>
   );
 }

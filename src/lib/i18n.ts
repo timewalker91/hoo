@@ -185,7 +185,6 @@ export type UiKey =
   | "agentMicFail"
   | "agentChipCall"
   | "agentChipTalk"
-  | "agentChipTap"
   | "agentUnclear"
   | "agentError"
   | "agentOff"
@@ -193,7 +192,6 @@ export type UiKey =
   | "agentStatusListening"
   | "agentEnd"
   | "agentKeyboard"
-  | "agentModes"
   | "agentMicDenied"
   | "agentTapInstead"
   | "agentTypeInstead"
@@ -378,7 +376,6 @@ const EN: Dict = {
     agentMicFail: "Looks like your phone is on a call. Tap what they're asking for.",
     agentChipCall: "I'm on a call",
     agentChipTalk: "Talk to me",
-    agentChipTap: "Tap screen instead",
     agentUnclear: "Is this a call, or are you talking to me?",
     agentError: "I couldn't reach the assistant just now. You can type instead.",
     agentOff: "Voice help is paused right now. Type what happened instead.",
@@ -386,7 +383,6 @@ const EN: Dict = {
     agentStatusListening: "Listening",
     agentEnd: "End",
     agentKeyboard: "Type instead",
-    agentModes: "More options",
     agentMicDenied: "Hoo needs your microphone. Allow it in your browser settings, or tap instead / type instead.",
     agentTapInstead: "Tap instead",
     agentTypeInstead: "Type instead",
@@ -737,7 +733,6 @@ const ZH: Dict = {
     agentMicFail: "看起来您的手机正在通话。点一下对方在要什么。",
     agentChipCall: "我在通话",
     agentChipTalk: "跟我说",
-    agentChipTap: "改用点按屏幕",
     agentUnclear: "这是一通电话，还是您在跟我说话？",
     agentError: "暂时连不上助手。您可以改为打字。",
     agentOff: "语音帮助暂时停用。请改为打字说明发生了什么。",
@@ -745,7 +740,6 @@ const ZH: Dict = {
     agentStatusListening: "正在听",
     agentEnd: "结束",
     agentKeyboard: "改为打字",
-    agentModes: "更多选项",
     agentMicDenied: "Hoo 需要使用麦克风。请在浏览器设置里允许，或者改用点按，或者改为打字。",
     agentTapInstead: "改用点按",
     agentTypeInstead: "改为打字",
@@ -1088,7 +1082,6 @@ const ES: Dict = {
     agentMicFail: "Parece que su teléfono está en una llamada. Toque lo que le están pidiendo.",
     agentChipCall: "Estoy en una llamada",
     agentChipTalk: "Hábleme",
-    agentChipTap: "Usar la pantalla táctil",
     agentUnclear: "¿Es una llamada o me está hablando a mí?",
     agentError: "No pude conectar con el asistente. Puede escribir en su lugar.",
     agentOff: "La ayuda por voz está en pausa. Escriba lo que pasó.",
@@ -1096,7 +1089,6 @@ const ES: Dict = {
     agentStatusListening: "Escuchando",
     agentEnd: "Terminar",
     agentKeyboard: "Escribir",
-    agentModes: "Más opciones",
     agentMicDenied: "Hoo necesita su micrófono. Permítalo en la configuración del navegador, o use la pantalla táctil, o escriba.",
     agentTapInstead: "Usar la pantalla",
     agentTypeInstead: "Escribir",

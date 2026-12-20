@@ -210,6 +210,37 @@ export function ListenMode({
     lastRed.current = redCount;
   }, [redCount]);
 
+  // 12i: the middle scrolls, the bottom actions stay put. Follow the newest
+  // words; when the only-us card appears, bring it into view first.
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const cardShown = onlyUs.shown && onlyUs.answer === null;
+  const stopCount = warnings.filter((w) => w.level === "stop").length;
+  const prevCard = useRef(false);
+  const prevStops = useRef(0);
+  const prevAnswer = useRef<OnlyUsAnswer | null>(null);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const newStop = stopCount > prevStops.current;
+    prevStops.current = stopCount;
+    const justFailed = onlyUs.answer === "no" && prevAnswer.current !== "no";
+    prevAnswer.current = onlyUs.answer;
+    // A new red warning, the only-us card, or "They couldn't": top into view.
+    if (cardShown && !prevCard.current && !newStop && !justFailed) {
+      const slot = el.querySelector<HTMLElement>(".only-us-slot");
+      if (slot) {
+        const top = slot.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 8;
+        el.scrollTo({ top: Math.max(0, top) });
+        prevCard.current = cardShown;
+        return;
+      }
+    }
+    if (newStop || justFailed || (cardShown && !prevCard.current)) el.scrollTo({ top: 0 });
+    // Otherwise follow the newest words (unless the card is waiting for an answer).
+    else if (!cardShown) el.scrollTo({ top: el.scrollHeight });
+    prevCard.current = cardShown;
+  }, [finalText, interim, onlyUs, cardShown, stopCount]);
+
   function stopAndCheck() {
     stageRef.current = "stopped";
     latestSeqRef.current = seqRef.current + 1; // any in-flight reply is now stale
@@ -243,131 +274,142 @@ export function ListenMode({
 
   return (
     <section className="listen" aria-label={ui.listenTranscriptLabel}>
-      <p className="listen-told-badge" role="status">
-        {ui.agentCallToldBadge}
-      </p>
-      <div aria-live="assertive">
-        {stops.map((w) => (
-          <p key={w.rule} className="live-banner live-banner--stop" role="alert">
-            {ui[`live_${w.rule}` as UiKey]}
-          </p>
-        ))}
-      </div>
-      <div aria-live="polite">
-        {cautions.map((w) => (
-          <p key={w.rule} className="live-banner live-banner--caution">
-            {ui[`live_${w.rule}` as UiKey]}
-          </p>
-        ))}
-        {/* The model's reading is an amber note only — never a red banner. */}
-        {modelFindings && (
-          <p className="live-banner live-banner--caution live-banner--model">
-            {buildModelNote(modelFindings, lang)}
-          </p>
-        )}
-        {/* 10c: the model heard the caller dodge the question — amber prompt
-            pointing at the card's red button. The AI never raises the alarm. */}
-        {onlyUs.shown && onlyUs.answer === null && onlyUs.dodged && onlyUs.dodgeQuote && (
-          <p className="live-banner live-banner--caution only-us-dodge">
-            {ui.onlyUsDodge}: “{onlyUs.dodgeQuote}”
-          </p>
-        )}
-        {/* The person tapped "couldn't answer / pushed back": their judgement
-            raises the red alarm (code-side reason failed_only_us_check). */}
-        {onlyUs.shown && onlyUs.answer === "no" && (
-          <p className="live-banner live-banner--stop only-us-failed" role="alert">
-            {ui.onlyUsFailedBanner}
-          </p>
-        )}
-        {onlyUs.shown && onlyUs.answer === "yes" && (
-          <p className="only-us-good" role="status">
-            {ui.onlyUsGoodNote}
-          </p>
-        )}
-      </div>
-
-      <div className="listen-head">
-        {/* Hoo, live: listening, or alarmed when a code pattern fires. */}
-        <Owl
-          state={
-            stops.length > 0 || onlyUs.answer === "no"
-              ? "alert-red"
-              : cautions.length > 0 || modelFindings
-                ? "alert-yellow"
-                : listening
-                  ? "listening"
-                  : "calm"
-          }
-          size="sm"
-          label={ui.eyesLabel}
-        />
-        <p className="listen-status">
-          <span className={`mic-dot${listening ? " mic-dot--on" : ""}`} aria-hidden="true" />{" "}
-          {listening ? ui.listenListening : ui.listenPaused}
+      <div className="listen-top">
+        <p className="listen-told-badge" role="status">
+          {ui.agentCallToldBadge}
         </p>
-      </div>
-      {aiStatus && (
-        <p className="listen-ai-status" data-tick={tick}>
-          {ui.liveAiStatus
-            .replace("{ago}", String(Math.max(0, Math.round((Date.now() - aiStatus.at) / 1000))))
-            .replace("{sec}", formatSeconds(aiStatus.totalMs))
-            .replace("{model}", aiStatus.model || ui.modelUnknown)}
-        </p>
-      )}
-
-      {/* 10c: the card slides up above the transcript, once per call. */}
-      {onlyUs.shown && (
-        <div className="only-us-slot">
-          {onlyUs.answer === "no" && (
-            <AlarmVerdict kind="alarm" title={verdictText(lang, "high_risk").title} />
-          )}
-          <OnlyUsCard
-            lang={lang}
-            identity={onlyUs.identity}
-            quote={onlyUs.identityQuote}
-            interactive={onlyUs.answer === null}
-            onAnswer={answerOnlyUs}
-            compact
+        <div className="listen-head">
+          {/* Hoo, live: listening, or alarmed when a code pattern fires. */}
+          <Owl
+            state={
+              stops.length > 0 || onlyUs.answer === "no"
+                ? "alert-red"
+                : cautions.length > 0 || modelFindings
+                  ? "alert-yellow"
+                  : listening
+                    ? "listening"
+                    : "calm"
+            }
+            size="sm"
+            label={ui.eyesLabel}
           />
-        </div>
-      )}
-
-      <div className="sheet listen-transcript" aria-label={ui.listenTranscriptLabel}>
-        {finalText || interim ? (
-          <p>
-            <Highlighted
-              text={finalText}
-              warnings={warnings}
-              model={modelFindings}
-              dodgeQuote={onlyUs.answer === null ? onlyUs.dodgeQuote : null}
-            />
-            {interim && <span className="listen-interim"> {interim}</span>}
+          <p className="listen-status">
+            <span className={`mic-dot${listening ? " mic-dot--on" : ""}`} aria-hidden="true" />{" "}
+            {listening ? ui.listenListening : ui.listenPaused}
           </p>
-        ) : (
-          <p className="listen-empty">{ui.listenNothingYet}</p>
+        </div>
+        {/* 12i: the alarm splash is full-viewport, so it lives here (outside
+            the animated/scrolling card slot, which would trap position:fixed). */}
+        {onlyUs.shown && onlyUs.answer === "no" && (
+          <AlarmVerdict kind="alarm" title={verdictText(lang, "high_risk").title} />
         )}
       </div>
 
-      {fatal && (
-        <p className="error" role="alert">
-          {ui.listenError}
-        </p>
-      )}
-
-      <div className="form-row">
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={busy || !finalText.trim()}
-          onClick={stopAndCheck}
-        >
-          {busy ? ui.checking : ui.listenStopCheck}
-        </button>
-        <button type="button" className="btn btn-secondary" onClick={back}>
-          {ui.listenBack}
-        </button>
+      <div className="listen-scroll" ref={scrollRef}>
+      <div className="listen-alerts">
+        <div aria-live="assertive">
+          {stops.map((w) => (
+            <p key={w.rule} className="live-banner live-banner--stop" role="alert">
+              {ui[`live_${w.rule}` as UiKey]}
+            </p>
+          ))}
+        </div>
+        <div aria-live="polite">
+          {cautions.map((w) => (
+            <p key={w.rule} className="live-banner live-banner--caution">
+              {ui[`live_${w.rule}` as UiKey]}
+            </p>
+          ))}
+          {/* The model's reading is an amber note only — never a red banner. */}
+          {modelFindings && (
+            <p className="live-banner live-banner--caution live-banner--model">
+              {buildModelNote(modelFindings, lang)}
+            </p>
+          )}
+          {/* 10c: the model heard the caller dodge the question — amber prompt
+              pointing at the card's red button. The AI never raises the alarm. */}
+          {onlyUs.shown && onlyUs.answer === null && onlyUs.dodged && onlyUs.dodgeQuote && (
+            <p className="live-banner live-banner--caution only-us-dodge">
+              {ui.onlyUsDodge}: “{onlyUs.dodgeQuote}”
+            </p>
+          )}
+          {/* The person tapped "couldn't answer / pushed back": their judgement
+              raises the red alarm (code-side reason failed_only_us_check). */}
+          {onlyUs.shown && onlyUs.answer === "no" && (
+            <p className="live-banner live-banner--stop only-us-failed" role="alert">
+              {ui.onlyUsFailedBanner}
+            </p>
+          )}
+          {onlyUs.shown && onlyUs.answer === "yes" && (
+            <p className="only-us-good" role="status">
+              {ui.onlyUsGoodNote}
+            </p>
+          )}
+        </div>
       </div>
-      <p className="field-hint mic-privacy">{ui.listenPrivacy}</p>
+
+        {aiStatus && (
+          <p className="listen-ai-status" data-tick={tick}>
+            {ui.liveAiStatus
+              .replace("{ago}", String(Math.max(0, Math.round((Date.now() - aiStatus.at) / 1000))))
+              .replace("{sec}", formatSeconds(aiStatus.totalMs))
+              .replace("{model}", aiStatus.model || ui.modelUnknown)}
+          </p>
+        )}
+
+        {/* 10c: the card slides up above the transcript, once per call. */}
+        {onlyUs.shown && (
+          <div className="only-us-slot">
+            <OnlyUsCard
+              lang={lang}
+              identity={onlyUs.identity}
+              quote={onlyUs.identityQuote}
+              interactive={onlyUs.answer === null}
+              onAnswer={answerOnlyUs}
+              compact
+            />
+          </div>
+        )}
+
+        <div className="sheet listen-transcript" aria-label={ui.listenTranscriptLabel}>
+          {finalText || interim ? (
+            <p>
+              <Highlighted
+                text={finalText}
+                warnings={warnings}
+                model={modelFindings}
+                dodgeQuote={onlyUs.answer === null ? onlyUs.dodgeQuote : null}
+              />
+              {interim && <span className="listen-interim"> {interim}</span>}
+            </p>
+          ) : (
+            <p className="listen-empty">{ui.listenNothingYet}</p>
+          )}
+        </div>
+
+        {fatal && (
+          <p className="error" role="alert">
+            {ui.listenError}
+          </p>
+        )}
+      </div>
+
+      <div className="listen-bottom">
+        <div className="form-row">
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={busy || !finalText.trim()}
+            onClick={stopAndCheck}
+          >
+            {busy ? ui.checking : ui.listenStopCheck}
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={back}>
+            {ui.listenBack}
+          </button>
+        </div>
+        <p className="field-hint mic-privacy">{ui.listenPrivacy}</p>
+      </div>
     </section>
   );
 }

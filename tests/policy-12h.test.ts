@@ -38,8 +38,12 @@ describe("12h interaction policy: Hoo never speaks on its own", () => {
     expect(am).toContain("ui.agentCallCardTitle");
     expect(am).toContain("ui.agentCallCardButton");
     expect(am).toContain("ui.agentCallCardNote");
-    expect(am).toContain("ui.agentChipTap");
     expect(am).toContain("ui.agentCallCardTalk");
+    // 12i: no "Tap screen instead" on the card and no "…" mode menu anywhere.
+    expect(am).not.toContain("agentChipTap");
+    expect(am).not.toContain("MoreIcon");
+    expect(am).not.toContain("callbar-menu");
+    expect(am).not.toContain("agentModes");
     // The old "say this line yourself" gate is gone.
     expect(am).not.toContain("consentSayFirst");
     expect(am).not.toContain("listenKeepListening");
@@ -53,7 +57,6 @@ describe("12h interaction policy: Hoo never speaks on its own", () => {
     expect(en.agentCallCardNote).toBe(
       "When you tap this, Hoo will say out loud: 'An AI assistant is listening and writing down this call.' Put your call on speaker so the other person hears it.",
     );
-    expect(en.agentChipTap).toBe("Tap screen instead");
     expect(en.agentCallCardTalk).toBe("No, I'm talking to Hoo");
     expect(en.agentCallToldBadge).toBe("Hoo is listening · the call was told.");
     for (const lang of LANGS) {
@@ -151,5 +154,59 @@ describe("12h direct copy (en / zh / es)", () => {
       expect(emoji.test(text), f).toBe(false);
     }
     expect(readdirSync(new URL("../components", import.meta.url))).not.toContain("Eyes.tsx");
+  });
+});
+
+describe("12i: fixed full-viewport call screen, no mode menu", () => {
+  it("call screen, on-a-call mode and Call Guard are fixed 100dvh flex columns with safe-area padding", () => {
+    const css = read("app/globals.css");
+    for (const sel of [".callscreen {", ".listen {", ".guard {"]) {
+      const at = css.lastIndexOf(sel);
+      expect(at, sel).toBeGreaterThan(-1);
+      const block = css.slice(at, css.indexOf("}", at));
+      expect(block, sel).toContain("position: fixed");
+      expect(block, sel).toContain("height: 100vh");
+      expect(block, sel).toContain("height: 100dvh");
+      expect(block, sel).toContain("flex-direction: column");
+      expect(block, sel).toContain("overflow: hidden");
+    }
+    expect(css).toContain("env(safe-area-inset-bottom)");
+    // The captions list itself scrolls; the page does not.
+    const at = css.indexOf(".callscreen-captions {");
+    const block = css.slice(at, css.indexOf("}", at));
+    expect(block).toContain("overflow-y: auto");
+    expect(css).toContain(".callscreen--compact .callscreen-top .owl");
+    expect(css).toContain("transition: none");
+    // The "…" menu styles are gone.
+    expect(css).not.toContain(".callbar-menu");
+  });
+
+  it("the mode menu is gone; bottom controls are keyboard, red End, and an empty spacer", () => {
+    const am = read("components/AgentMode.tsx");
+    expect(am).toContain("callbar-spacer");
+    expect(am).not.toContain("callbar-menu");
+    expect(am).not.toContain("MoreIcon");
+    expect(am).not.toContain("agentModes");
+    expect(am).toContain("callscreen--compact");
+    // No "Tap screen instead" link on the call card (only the talk link).
+    const card = am.slice(am.indexOf('className="callcard"'), am.indexOf("</div>", am.indexOf('className="callcard-links"')));
+    expect(card).toContain("agentCallCardButton");
+    expect(card).toContain("agentCallCardTalk");
+    expect(card).not.toContain("agentChipTap");
+    // Call Guard is never reached from a menu: only mic failures and "Tap instead" on the denied screen.
+    expect(am).not.toContain("forceGuard");
+  });
+
+  it("Call Guard offers a way back home and keeps its bottom action outside the scroll area", () => {
+    const cg = read("components/CallGuard.tsx");
+    expect(cg).toContain('className="guard-scroll"');
+    expect(cg).toContain('className="guard-bottom"');
+    expect(cg).toContain("onBack");
+    expect(cg.indexOf("guard-scroll")).toBeLessThan(cg.indexOf("guard-bottom"));
+  });
+
+  it("vibrate is skipped before the person has tapped the page", () => {
+    // (behaviour covered in tests/call-guard.test.ts; here: the guard exists)
+    expect(read("src/lib/vibrate.ts")).toContain("hasBeenActive");
   });
 });

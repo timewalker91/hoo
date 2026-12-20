@@ -6,13 +6,13 @@ Hoo is a phone-first helper for older adults and the family members who look out
 
 ## How to use it
 
-Tap **Check with Hoo**. The call screen opens — a big owl, "Hoo", and "Listening · 0:12" — and Hoo listens silently. **Hoo never speaks on its own**: it only talks out loud when you tap a Read aloud button.
+Tap **Check with Hoo**. The call screen opens — a big owl, "Hoo", and "Listening · 0:12" — and Hoo listens silently. It fills the screen and the page never scrolls: once captions appear the owl shrinks to a compact header, the captions scroll in the middle (newest at the bottom), and the red End button stays at the bottom. **Hoo never speaks on its own**: it only talks out loud when you tap a Read aloud button. There is no mode menu — detection is automatic.
 
 1. **Talking to Hoo** — Hoo's questions and replies appear as text captions, each with a small **Read aloud** button (the mic pauses while it reads, then listens again). It asks a few short questions (who they said they were, what they wanted, how they wanted to be paid, any rush or secrecy), never more than about four, then checks your account and shows the result. If you say you're about to call a number from an email, text or pop-up, Hoo tells you to call the number on your card or the official website instead. The result screen has one **Read aloud** button that reads the verdict word, the one sentence and step 1.
-2. **A call on this phone** — the call button appears only when a call is detected. If the microphone hears a two-person conversation, Hoo stops sending anything, discards what it heard before the detection, pauses the mic and shows a card: **"Sounds like you're on a call."** with one big button, [I'm on a call — let Hoo listen], and the note: "When you tap this, Hoo will say out loud: 'An AI assistant is listening and writing down this call.' Put your call on speaker so the other person hears it." Only when you tap it does Hoo say that notice — once, in the page language and then in English if the page isn't English. Then it listens silently in on-a-call mode (a small badge says "Hoo is listening · the call was told."): red banners for code-checked danger signs (gift cards, a Bitcoin machine, "read me the code"…), amber notes from the AI reading, the "Ask something only the real one would know" card, and a red alarm that vibrates where the phone supports it. Nothing is spoken during the call. The card also offers [Tap screen instead] and [No, I'm talking to Hoo].
+2. **A call on this phone** — the call button appears only when a call is detected. If the microphone hears a two-person conversation, Hoo stops sending anything, discards what it heard before the detection, pauses the mic and shows a card: **"Sounds like you're on a call."** with one big button, [I'm on a call — let Hoo listen], and the note: "When you tap this, Hoo will say out loud: 'An AI assistant is listening and writing down this call.' Put your call on speaker so the other person hears it." Only when you tap it does Hoo say that notice — once, in the page language and then in English if the page isn't English. Then it listens silently in on-a-call mode (a small badge says "Hoo is listening · the call was told."): red banners for code-checked danger signs (gift cards, a Bitcoin machine, "read me the code"…), amber notes from the AI reading, the "Ask something only the real one would know" card, and a red alarm that vibrates where the phone supports it. Nothing is spoken during the call. The card also offers [No, I'm talking to Hoo] in case detection got it wrong.
 3. **Type, paste or add a screenshot** — the "Type or paste" and "Add a screenshot" links open one box for texts, chats and emails (the kind is picked automatically; email headers are recognised), plus screenshots of chats and emails.
 
-**The same-phone limit, honestly:** on most phones a web page can't use the microphone while that same phone is on a call. When Hoo can't start the mic, or loses it mid-listen (for example you open Hoo and then dial), it switches to **Call Guard**: big buttons first for "What are they asking for?" (money · gift cards · crypto, a code or password, installing an app, keeping it secret, personal details), then the only-us card. Any tap shows the full-screen red alarm: "Hang up now", why, and "Call them back on a number you trust". If the browser only refused the microphone (permission denied), Hoo says so and offers tap instead / type instead — it doesn't pretend you're on a call. For live listening during a call, use a second device.
+**The same-phone limit, honestly:** on most phones a web page can't use the microphone while that same phone is on a call. When Hoo can't start the mic, or loses it mid-listen (for example you open Hoo and then dial), it switches to **Call Guard** by itself — there is no button or menu to open it. Big buttons come first for "What are they asking for?" (money · gift cards · crypto, a code or password, installing an app, keeping it secret, personal details), then the only-us card; the middle scrolls and "I hung up" stays at the bottom. Any tap shows the full-screen red alarm: "Hang up now", why, and "Call them back on a number you trust". If the browser only refused the microphone (permission denied), Hoo says so and offers tap instead / type instead — it doesn't pretend you're on a call. For live listening during a call, use a second device.
 
 ## Screenshots
 
@@ -20,15 +20,15 @@ Tap **Check with Hoo**. The call screen opens — a big owl, "Hoo", and "Listeni
 
 *Home: one button. Hoo listens first and decides whether you're talking to it or on a call.*
 
-![Call screen on a phone: a big owl, "Hoo", "Listening · 0:01", "Hoo is listening. Tell me what happened, or put your call on speaker.", and a round red End button with a keyboard button and a more button either side](docs/screenshots/phone-listening.png)
+![Call screen on a phone: a big owl, "Hoo", "Listening · 0:01", "Hoo is listening. Tell me what happened, or put your call on speaker.", and a round red End button with a keyboard button on its left](docs/screenshots/phone-listening.png)
 
-*The call screen: Hoo listens silently. The round red End button, the keyboard (type instead) and the mode menu sit at the bottom.*
+*The call screen: a fixed full-screen layout, no page scroll. Hoo listens silently; the round red End button and the keyboard (type instead) sit at the bottom.*
 
-![Talk mode on a phone: the person's words in a dark bubble, Hoo's reply in a soft white card with a Read aloud button](docs/screenshots/phone-talk.png)
+![Talk mode on a phone: a compact header with a small owl, "Hoo", "Listening · 0:05", the person's words in a dark bubble, Hoo's reply in a soft white card with a Read aloud button, and the End button at the bottom](docs/screenshots/phone-talk.png)
 
-*Talking to Hoo: replies are text captions with a Read aloud button — Hoo never speaks on its own.*
+*Talking to Hoo: the owl shrinks into a compact header, captions scroll in the middle, replies are text with a Read aloud button — Hoo never speaks on its own.*
 
-![The "Sounds like you're on a call." card with the big "I'm on a call — let Hoo listen" button, the note about what Hoo will say out loud, and the links "Tap screen instead" and "No, I'm talking to Hoo"](docs/screenshots/phone-call-card.png)
+![The "Sounds like you're on a call." card with the big "I'm on a call — let Hoo listen" button, the note about what Hoo will say out loud, and the link "No, I'm talking to Hoo"](docs/screenshots/phone-call-card.png)
 
 *When detection hears a call: the card appears only then. The notice is spoken once, after the tap.*
 
@@ -40,9 +40,9 @@ Tap **Check with Hoo**. The call screen opens — a big owl, "Hoo", and "Listeni
 
 *Be careful: a yellow card, Read aloud, three steps, Ask my family. (Fixture result.)*
 
-![Call Guard on a phone: the owl in a yellow card, "What are they asking for?" and five big buttons](docs/screenshots/phone-call-guard.png)
+![Call Guard on a phone: a yellow card with the owl and "Looks like your phone is on a call. Tap what they're asking for.", the title "What are they asking for?", five big buttons, and "I hung up" pinned at the bottom](docs/screenshots/phone-call-guard.png)
 
-*Call Guard: when the phone's mic is busy with the call, tap what they're asking for — the big buttons come first.*
+*Call Guard appears by itself when the phone's mic is busy with the call: tap what they're asking for — the big buttons come first, "I hung up" stays at the bottom.*
 
 ![Call Guard after a tap: a red alarm card with a white "!" and "Hang up now", one line of why, and "Call them back on a number you trust"](docs/screenshots/phone-call-guard-alarm.png)
 
@@ -81,9 +81,17 @@ Available in **English, 中文 (Simplified Chinese), and Español**.
 
 *"Type or paste": one box for texts, chats and emails — the kind is picked automatically.*
 
-![On a call: the badge "Hoo is listening · the call was told.", a red code-request banner, amber notes from the AI reading and a dodged-question prompt, the only-us card with "They said: it's me", and the live transcript](docs/screenshots/listen.png)
+![On a call: the badge "Hoo is listening · the call was told.", a red code-request banner, amber notes from the AI reading and a dodged-question prompt, with "Stop and check this call" and "Back to the questions" pinned at the bottom](docs/screenshots/listen.png)
 
-*On a call (static fixture of the mid-call state — the live version uses the microphone): code patterns fire the red banner, the AI adds amber notes only.*
+*On a call (static fixture of the mid-call state — the live version uses the microphone): the middle scrolls, the bottom actions stay put. Code patterns fire the red banner, the AI adds amber notes only.*
+
+![A long conversation on a desktop window (1280 × 720): compact header with a 72 px owl, "Hoo", "Listening · 0:14", the last captions with Read aloud buttons, and the End button still at the bottom](docs/screenshots/phone-long-1280.png)
+
+*A 20-message conversation at 1280 × 720: the page never scrolls; the captions area does, and End stays put.*
+
+![The same 20-message conversation on a phone (390 × 844): compact header, the newest captions, and the End button at the bottom](docs/screenshots/phone-long-390.png)
+
+*The same conversation at 390 × 844.*
 
 The cover image for the submission is `docs/cover.png` (1920 × 1080: Hoo the owl, the wordmark, "Scam or not?" and a small High risk card; rendered from the dev-only `/dev/cover` route).
 
