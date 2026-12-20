@@ -73,6 +73,9 @@ export default async function ListenPreviewPage({
         </>
       )}
       <section className="listen" aria-label={ui.listenTranscriptLabel}>
+        <p className="listen-told-badge" role="status">
+          {ui.agentCallToldBadge}
+        </p>
         <div aria-live="assertive">
           {stops.map((w) => (
             <p key={w.rule} className="live-banner live-banner--stop">

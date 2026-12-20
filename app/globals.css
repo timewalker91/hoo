@@ -2863,7 +2863,9 @@ main.app {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 16px 18px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 10px 18px 10px 12px;
   border-radius: var(--r-lg);
   background: var(--amber-tint);
 }
@@ -2942,7 +2944,8 @@ main.app {
   min-height: 68px;
   margin-top: 4px;
 }
-.guard-head .eyes {
+.guard-head .eyes,
+.guard-head .owl {
   width: 64px;
   flex: none;
 }

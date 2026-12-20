@@ -1,67 +1,89 @@
-# Second Look
+# Hoo
 
-Paste a suspicious message and get a clear second opinion in about two seconds — before money moves.
+**Scam or not? Hoo tells you in seconds.**
 
-Built for older adults and the family members who help them.
+Hoo is a phone-first helper for older adults and the family members who look out for them. Tap one button and ask Hoo, or type, paste or add a screenshot. In about a second you see what's wrong and what to do — before money moves. Hoo the owl is the agent; the verdict always comes from fixed rules in code.
+
+## How to use it
+
+Tap **Check with Hoo**. The call screen opens — a big owl, "Hoo", and "Listening · 0:12" — and Hoo listens silently. **Hoo never speaks on its own**: it only talks out loud when you tap a Read aloud button.
+
+1. **Talking to Hoo** — Hoo's questions and replies appear as text captions, each with a small **Read aloud** button (the mic pauses while it reads, then listens again). It asks a few short questions (who they said they were, what they wanted, how they wanted to be paid, any rush or secrecy), never more than about four, then checks your account and shows the result. If you say you're about to call a number from an email, text or pop-up, Hoo tells you to call the number on your card or the official website instead. The result screen has one **Read aloud** button that reads the verdict word, the one sentence and step 1.
+2. **A call on this phone** — the call button appears only when a call is detected. If the microphone hears a two-person conversation, Hoo stops sending anything, discards what it heard before the detection, pauses the mic and shows a card: **"Sounds like you're on a call."** with one big button, [I'm on a call — let Hoo listen], and the note: "When you tap this, Hoo will say out loud: 'An AI assistant is listening and writing down this call.' Put your call on speaker so the other person hears it." Only when you tap it does Hoo say that notice — once, in the page language and then in English if the page isn't English. Then it listens silently in on-a-call mode (a small badge says "Hoo is listening · the call was told."): red banners for code-checked danger signs (gift cards, a Bitcoin machine, "read me the code"…), amber notes from the AI reading, the "Ask something only the real one would know" card, and a red alarm that vibrates where the phone supports it. Nothing is spoken during the call. The card also offers [Tap screen instead] and [No, I'm talking to Hoo].
+3. **Type, paste or add a screenshot** — the "Type or paste" and "Add a screenshot" links open one box for texts, chats and emails (the kind is picked automatically; email headers are recognised), plus screenshots of chats and emails.
+
+**The same-phone limit, honestly:** on most phones a web page can't use the microphone while that same phone is on a call. When Hoo can't start the mic, or loses it mid-listen (for example you open Hoo and then dial), it switches to **Call Guard**: big buttons first for "What are they asking for?" (money · gift cards · crypto, a code or password, installing an app, keeping it secret, personal details), then the only-us card. Any tap shows the full-screen red alarm: "Hang up now", why, and "Call them back on a number you trust". If the browser only refused the microphone (permission denied), Hoo says so and offers tap instead / type instead — it doesn't pretend you're on a call. For live listening during a call, use a second device.
 
 ## Screenshots
 
-![Home page: the message box, the four ways in (Text message, Email, Screenshot, Phone call), and the Example card with a marked-up made-up scam text](docs/screenshots/home.png)
+![Home on a phone: Hoo the owl, "Scam or not?" with "or not?" highlighted, "Hoo tells you in seconds.", one big "Check with Hoo" button, and "Type or paste · Add a screenshot"](docs/screenshots/phone-home.png)
 
-*Home page. A made-up example sits beside the form, marked the way Second Look marks yours.*
+*Home: one button. Hoo listens first and decides whether you're talking to it or on a call.*
 
-![High risk result: red "!" badge and HIGH RISK verdict, the message with yellow highlighter marks and red-pen margin notes, and the script timeline](docs/screenshots/high-risk.png)
+![Call screen on a phone: a big owl, "Hoo", "Listening · 0:01", "Hoo is listening. Tell me what happened, or put your call on speaker.", and a round red End button with a keyboard button and a more button either side](docs/screenshots/phone-listening.png)
 
-*High risk: the verdict, the exact words that gave it away, and where the script usually goes next. (Fixture result from `/dev/preview`.)*
+*The call screen: Hoo listens silently. The round red End button, the keyboard (type instead) and the mode menu sit at the bottom.*
 
-![Be careful result: yellow "!" badge and BE CAREFUL verdict, and the "Before you reply or pay" panel with Ask my family, call the company yourself, and the AARP helpline](docs/screenshots/be-careful.png)
+![Talk mode on a phone: the person's words in a dark bubble, Hoo's reply in a soft white card with a Read aloud button](docs/screenshots/phone-talk.png)
 
-*Be careful: the "Before you reply or pay" panel, starting with Ask my family. (Fixture result.)*
+*Talking to Hoo: replies are text captions with a Read aloud button — Hoo never speaks on its own.*
 
-![Listen to a call on a second device: a red code-request banner, amber notes from the AI reading and a dodged-question prompt, the "Ask something only the real one would know" card with "They said: it's me", and the live transcript with highlighted words](docs/screenshots/listen.png)
+![The "Sounds like you're on a call." card with the big "I'm on a call — let Hoo listen" button, the note about what Hoo will say out loud, and the links "Tap screen instead" and "No, I'm talking to Hoo"](docs/screenshots/phone-call-card.png)
 
-*Listen to a call: a code pattern fires the red banner; the AI adds amber notes only; the card asks something only the real person would know. (Static fixture of the mid-call state — the live version uses the microphone.)*
+*When detection hears a call: the card appears only then. The notice is spoken once, after the tap.*
 
+![High risk result: a red verdict card with a white "!" and "High risk", a Read aloud button, a small alarmed owl, "What to do now" with three steps and the Ask my family button](docs/screenshots/high-risk.png)
+
+*High risk (after the full-screen alarm fades): one Read aloud button, three steps, Ask my family. (Fixture result from `/dev/preview`.)*
+
+![Be careful result on a phone: a yellow verdict card with a Read aloud button, three steps and the Ask my family button](docs/screenshots/phone-be-careful.png)
+
+*Be careful: a yellow card, Read aloud, three steps, Ask my family. (Fixture result.)*
+
+![Call Guard on a phone: the owl in a yellow card, "What are they asking for?" and five big buttons](docs/screenshots/phone-call-guard.png)
+
+*Call Guard: when the phone's mic is busy with the call, tap what they're asking for — the big buttons come first.*
+
+![Call Guard after a tap: a red alarm card with a white "!" and "Hang up now", one line of why, and "Call them back on a number you trust"](docs/screenshots/phone-call-guard-alarm.png)
+
+*Any tap in Call Guard raises the alarm at once.*
+
+## The problem
 ## The problem
 
 Older adults lose billions to text and chat scams. The FBI's 2025 IC3 report says people 60 and older **reported** $7.75 billion in losses (see the annual reports at https://www.ic3.gov/). Most of these scams follow a script: a "wrong number" text, then friendship, then an investment app, then fake fees to withdraw the money. People need a fast, plain answer to one question — "is this a scam?" — before they pay or reply.
 
 ## What you get from one check
 
-First you pick how the message reached you, with four big buttons:
+Every path — talking to Hoo, a call on speaker, Call Guard taps, a pasted text or email, a screenshot — feeds the same pipeline and the same verdict rules. Emails get two extra code checks: replies going to a different domain than the sender's (Reply-To mismatch), and a "company, bank or agency" writing from a free personal account; the result shows **"Sent from: `<domain>`"**. Screenshots are only transcribed by a vision model, then checked like text. A call account is labelled as the person's own account and every call result starts with "Caller ID can be faked…".
 
-- **Text message:** paste the text.
-- **Email:** paste the whole email, including the From line, plus (optional) a link copied out of it. The result shows **"Sent from: `<domain>`"** prominently. Two extra checks run in code: replies going to a different domain than the sender's (Reply-To mismatch), and an email that claims to be a company, bank or agency but was sent from a free personal account (gmail.com, outlook.com, yahoo.com and so on). Sender, Reply-To and link domains all go through the domain-age check.
-- **Screenshot:** a PNG or JPEG of a text, a chat (WhatsApp, WeChat, iMessage, Facebook Messenger) or an email. A vision model only transcribes the words; then the same checks run on that text.
-- **Phone call:** no recording. Six short, optional questions (who they said they were, what they wanted, how they wanted money or information, any pressure, the number shown, anything else). The answers are combined into one text, labelled as the person's own account of the call. Every call result starts with two fixed lines: caller ID can be faked, and hang up and call the number on your card or the agency's official website. Speaking instead of typing works through the phone keyboard's microphone.
+The result shows, in this order:
 
-All four feed the same pipeline and the same verdict rules. The result page shows:
-
-- **A verdict stamp** — Reported scam, High risk, Be careful, or No scam signs found — pressed on like an ink stamp.
-- **The message, marked up** — the original text on a ruled sheet, with each red flag highlighted and linked to a red-pen note explaining why.
-- **Where this script goes next** — the stages of the typical scam script, the current stage circled, and what scammers usually ask for next.
-- **What to do now** — fixed, numbered steps, tailored to who the message claims to be: a government or Medicare caller gets "contact the agency at the number on your card, letter or its official .gov site" (not "call your bank"); bank messages get the number on the back of your card; tech support gets "don't call pop-up numbers, shut the computer down if someone has remote access"; romance and investment scams get "stop sending money, talk to someone you trust". Every high-risk result also has the report links (ic3.gov, reportfraud.ftc.gov) and free help from the AARP Fraud Watch Network Helpline (877-908-3360).
-- **Ask something only the real one would know** — when a message claims to be a relative or friend, a bank, the government or a company, the app suggests one question only the real person could answer: a shared memory for family or friends ("What did we eat the last time you visited? Don't say their name first"), or "I'll call you back at the number on my card" for a bank, agency or company. In "Listen to a call" the card appears during the call with two buttons; if the person taps "They couldn't, or changed the subject" or "They pushed back", the red alarm shows at once and the result records it as `failed_only_us_check`. It is not a safe-word setup, and nothing is stored.
-- **Ask my family** — on "Be careful" and above, a big button that sends someone you trust a short summary: the result, 1–2 warning signs, "Can you call me?" and the site link. Phones use the share sheet; elsewhere it copies the summary and offers text-message and WhatsApp links. "Include the message itself" is off by default, and the original message never goes into a link — the SMS and WhatsApp links carry only the summary.
-- **Already paid or shared something?** — a collapsed section with steps by method (gift card, wire or bank transfer, crypto or a Bitcoin machine, a password or code, access to your computer), paraphrased from the FTC's "What To Do if You Were Scammed" and linked to it.
-- **What we checked** — each evidence item with its source, and the time taken.
+- **The verdict** — the full-screen alarm first (red for High risk / Reported, yellow for Be careful; Hoo wide-eyed with a "!" on its chest; a slow pulse, never a strobe), then a verdict card with one plain sentence. "No scam signs found" gets no alarm.
+- **What to do now** — at most three steps, tailored to who the message claims to be (a Medicare caller is not told to call the bank), plus the big **Ask my family** button: a short summary (result, 1–2 warning signs, "Can you call me?", the link) by share sheet, or copy plus SMS / WhatsApp links. "Include the message itself" is off by default and the message never goes into a link.
+- **Ask something only the real one would know** — when the message claims to be a relative or friend, a bank, the government or a company, one of the steps is a question only the real person could answer (a shared memory; or "I'll call you back at the number on my card"), showing the verified words where they claimed it ("They said: …"). Not a safe-word setup; nothing is stored.
+- **Why we think so** — the message with each red flag highlighted and numbered to a red-pen note.
+- **More details** (folded) — where this scam script usually goes next, "Already paid or shared something?" (FTC steps by payment method), every evidence item with its source (domain age, DFPI tracker, rules), the report links, the AARP helpline (877-908-3360), and the time and model.
 
 Available in **English, 中文 (Simplified Chinese), and Español**.
 
 ## More screenshots
 
-![Chinese result: 高风险 verdict with highlighted quotes and Chinese margin notes](docs/screenshots/zh-high-risk.png)
+![Chinese result: 高风险 verdict with a Read aloud button, highlighted quotes and Chinese margin notes](docs/screenshots/zh-high-risk.png)
 
 *A result in Chinese (高风险). The interface, the model's notes and the code-checked patterns all work in 中文 and Español.*
 
-![Email result: "Sent from: gmail.com", "Replies go to: help@valley-secure-desk.example", and a HIGH RISK verdict for a spoofed bank email](docs/screenshots/email.png)
+![Email result: "Sent from: gmail.com", "Replies go to: help@valley-secure-desk.example", and highlighted quotes in the message](docs/screenshots/email.png)
 
-*Email mode: "Sent from:" and "Replies go to:" show the sender's real domain and where replies would go.*
+*Email checked through "Type or paste" (live result): "Sent from:" and "Replies go to:" show the sender's real domain and where replies would go.*
 
-![Phone-width home page, 390 px wide](docs/screenshots/phone-home.png)
-![Phone-width Be careful result, 390 px wide, with the "Before you reply or pay" panel](docs/screenshots/phone-be-careful.png)
+![Type or paste on a phone: one box with an email pasted in, "Checking as: Email", Add a screenshot, Speak, and the Check it button](docs/screenshots/phone-email-compose.png)
 
-*At 390 px (a phone): the form and the panel stack, the Check button stays above the fold, nothing scrolls sideways.*
+*"Type or paste": one box for texts, chats and emails — the kind is picked automatically.*
+
+![On a call: the badge "Hoo is listening · the call was told.", a red code-request banner, amber notes from the AI reading and a dodged-question prompt, the only-us card with "They said: it's me", and the live transcript](docs/screenshots/listen.png)
+
+*On a call (static fixture of the mid-call state — the live version uses the microphone): code patterns fire the red banner, the AI adds amber notes only.*
 
 The cover image for the submission is `docs/cover.png` (1920 × 1080, rendered from the dev-only `/dev/cover` route).
 
@@ -91,7 +113,7 @@ flowchart TD
 Three rules run through the whole app:
 
 1. **The model reads, records prove, code decides.** The Fireworks model extracts facts (scam type, stage, exact red-flag quotes, money requested, payment method, links, phone numbers). It never chooses the verdict. Outside checks add evidence. Fixed rules in code produce the verdict.
-2. **We never say "safe".** The best result is "No scam signs found. If unsure, call your bank."
+2. **We never say "safe".** The best result is "No scam signs found. If unsure, call the company on a number you trust."
 3. **Nothing is stored or logged.** No database. Pasted messages are not written to disk or printed to logs.
 
 ## Why it can be trusted
@@ -229,15 +251,15 @@ Without `FIREWORKS_API_KEY`, the app still works in partial mode (rule checks + 
 
 Most scam texts arrive on a phone, so the page is built phone-first: it works from 360 px wide with no sideways scrolling, 48 px or larger tap targets, the 20 px base text size, and a verdict stamp you can read without zooming (pinch-zoom stays on).
 
-- **Install it:** Second Look is an installable web app (manifest with name, icons and theme colour). In the browser menu choose "Add to Home Screen" (iPhone: the Share button) or "Install app". There is no service worker and nothing is cached offline, so results are never stored on the device.
-- **Share straight into it (Android):** once installed, "Share → Second Look" from Messages or Gmail sends the text, or a screenshot, straight into a check (Web Share Target). The shared message is handed to the page through the tab's session storage, never through the URL.
+- **Install it:** Hoo is an installable web app (manifest with name, icons and theme colour). In the browser menu choose "Add to Home Screen" (iPhone: the Share button) or "Install app". There is no service worker and nothing is cached offline, so results are never stored on the device.
+- **Share straight into it (Android):** once installed, "Share → Hoo" from Messages or Gmail sends the text, or a screenshot, straight into a check (Web Share Target). The shared message is handed to the page through the tab's session storage, never through the URL.
 - **iPhone and iPad don't support share targets.** There it's copy and paste, or the Screenshot button. The screenshot picker offers Photos and the camera; iPhone camera photos (HEIC) can't be read, and the page says so and asks for a screenshot (PNG) instead.
 - **The microphone ("Speak instead", "Listen to a call") needs HTTPS on phones.** On a laptop, `localhost` works. A phone needs the app served over HTTPS.
 - **Live AI during a call is a hint, not a verdict.** While "Listen to a call" runs, the last part of the transcript goes to the model about every 15 seconds (when at least 80 new characters have been heard). Its reading appears as an amber note with quotes verified word for word. Red "Stop. Hang up." banners come only from the code patterns, never from the model. The model may miss things or mishear through speech recognition.
 
 ## Deploy (Vercel)
 
-Second Look is a plain Next.js app, so it deploys to Vercel as is. Build command: `npm run build` (that is, `next build`); no database, no other services.
+Hoo is a plain Next.js app, so it deploys to Vercel as is. Build command: `npm run build` (that is, `next build`); no database, no other services.
 
 Environment variables (set them in the Vercel project settings, never in the repo):
 
@@ -269,7 +291,7 @@ Other production settings: `/dev/preview` returns 404 in production; nothing a u
 - **US-centric reporting links.** ic3.gov, reportfraud.ftc.gov, and the AARP helpline are US resources; the Chinese and Spanish versions translate the interface, not the reporting system.
 - **Email, screenshot and call modes are not measured.** The held-out numbers are for pasted text only. Email checks see only what is pasted: a display name and address copied from a phone may not include Reply-To or the real headers. A call recap is the person's memory of the call, so it can only be as accurate as that memory.
 - **Chinese and Spanish patterns are newer and thinner.** Every code-checked pattern now has Chinese and Spanish forms (礼品卡, 比特币ATM, 验证码, 安全账户, 公安/大使馆 claims; tarjetas de regalo, cajero de bitcoin, código, cuenta segura, policía…), each with tests and the same negation guard, but they were written from general knowledge and have not been measured on real Chinese or Spanish messages.
-- **"Speak instead" depends on the browser.** The button appears only where the browser has speech recognition (Chrome, Edge, Safari). The browser turns speech into text, on Chrome through Google and on Safari through Apple; Second Look receives only the text, never audio. There is no audio upload and no call recording.
+- **"Speak instead" depends on the browser.** The button appears only where the browser has speech recognition (Chrome, Edge, Safari). The browser turns speech into text, on Chrome through Google and on Safari through Apple; Hoo receives only the text, never audio. There is no audio upload and no call recording.
 - **Not legal or financial advice.** The app presents information, not legal or financial advice.
 
 ## Privacy
