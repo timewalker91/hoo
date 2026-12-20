@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Second Look — theme tokens (Step 12 design: phone-first voice agent).
+   Hoo — theme tokens (Step 12 design: phone-first voice agent).
    Calm surfaces, black pill buttons, generous space. The yellow highlighter
    is the ONE decorative signature (wordmark, one headline word, evidence
    quotes). Red appears only when something is wrong. No green anywhere: we
@@ -2562,7 +2562,7 @@ main.app {
   }
 }
 
-/* -- 12b: "Talk to Second Look" agent screen -- */
+/* -- 12b: "Talk to Hoo" agent screen -- */
 .agent {
   display: flex;
   flex-direction: column;

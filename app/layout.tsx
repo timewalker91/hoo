@@ -31,7 +31,7 @@ const monoFont = localFont({
 
 export const metadata: Metadata = {
   title: "Hoo — ask before you pay",
-  description: "Who's really calling? Ask Hoo about a suspicious call, text or email before you pay.",
+  description: "Scam or not? Hoo tells you in seconds. Ask Hoo about a suspicious call, text or email before you pay.",
   icons: {
     icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],

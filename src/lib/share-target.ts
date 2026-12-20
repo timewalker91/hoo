@@ -7,7 +7,7 @@ import { detectImageKind, MAX_IMAGE_BYTES } from "./vision.ts";
  * message doesn't land in history or server logs). Nothing is stored server-side.
  */
 
-export const SHARED_STORAGE_KEY = "second-look-shared";
+export const SHARED_STORAGE_KEY = "hoo-shared";
 
 export type SharedPayload =
   | { kind: "text"; text: string }

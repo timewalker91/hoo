@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { getDict, LANGS } from "../src/lib/i18n.ts";
 import { isMicDenied, liveCallAnnouncement, LIVE_CALL_ANNOUNCEMENTS } from "../src/lib/call-entry.ts";
@@ -131,5 +131,25 @@ describe("12h direct copy (en / zh / es)", () => {
     expect(getDict("en").share.checkedIt).toBe("I checked it with Hoo");
     expect(getDict("zh").share.checkedIt).toBe("我用 Hoo 查过了");
     expect(getDict("es").share.checkedIt).toBe("Lo revisé con Hoo");
+  });
+
+  it("no leftover 'Second Look' and no emoji anywhere in app, components or src", () => {
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(new URL(`../${dir}`, import.meta.url))) {
+        const rel = `${dir}/${name}`;
+        if (statSync(new URL(`../${rel}`, import.meta.url)).isDirectory()) walk(rel);
+        else if (/\.(ts|tsx|css|json|html|webmanifest)$/.test(name)) files.push(rel);
+      }
+    };
+    for (const d of ["app", "components", "src"]) walk(d);
+    expect(files.length).toBeGreaterThan(20);
+    const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u;
+    for (const f of files) {
+      const text = read(f);
+      expect(text, f).not.toContain("Second Look");
+      expect(emoji.test(text), f).toBe(false);
+    }
+    expect(readdirSync(new URL("../components", import.meta.url))).not.toContain("Eyes.tsx");
   });
 });
