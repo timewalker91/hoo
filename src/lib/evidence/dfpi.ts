@@ -1,6 +1,5 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import type { Reading } from "../schema.ts";
+import snapshotJson from "../../../data/dfpi-snapshot.json" with { type: "json" };
 import { collectDomains, registrableDomain } from "./domain.ts";
 import type { EvidenceResult } from "./types.ts";
 
@@ -23,23 +22,21 @@ export type DfpiEntry = {
   captured_on: string;
 };
 
-const DEFAULT_SNAPSHOT_PATH = path.resolve(process.cwd(), "data/dfpi-snapshot.json");
-
-export function loadDfpiSnapshot(snapshotPath: string = DEFAULT_SNAPSHOT_PATH): DfpiEntry[] {
-  try {
-    const parsed: unknown = JSON.parse(readFileSync(snapshotPath, "utf-8"));
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (e): e is DfpiEntry =>
-        !!e &&
-        typeof e === "object" &&
-        typeof (e as DfpiEntry).name === "string" &&
-        Array.isArray((e as DfpiEntry).domains) &&
-        typeof (e as DfpiEntry).url === "string",
-    );
-  } catch {
-    return [];
-  }
+/**
+ * The snapshot is a STATIC JSON import (not a runtime readFileSync), so the
+ * serverless bundle always includes data/dfpi-snapshot.json.
+ */
+export function loadDfpiSnapshot(): DfpiEntry[] {
+  const parsed: unknown = snapshotJson;
+  if (!Array.isArray(parsed)) return [];
+  return parsed.filter(
+    (e): e is DfpiEntry =>
+      !!e &&
+      typeof e === "object" &&
+      typeof (e as DfpiEntry).name === "string" &&
+      Array.isArray((e as DfpiEntry).domains) &&
+      typeof (e as DfpiEntry).url === "string",
+  );
 }
 
 export function checkDfpi(

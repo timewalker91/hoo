@@ -1764,7 +1764,7 @@ details[open] > summary.paid-method-summary::before,
   background: var(--bg);
   color: var(--ink);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 800px;
+  grid-template-columns: minmax(0, 1fr) 760px;
   gap: 96px;
   align-items: center;
 }
@@ -1795,7 +1795,7 @@ details[open] > summary.paid-method-summary::before,
 .cover-headline {
   margin: 30px 0 0;
   font-weight: 800;
-  font-size: 7rem;
+  font-size: 6rem;
   line-height: 1.04;
   letter-spacing: -0.035em;
   white-space: nowrap;
