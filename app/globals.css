@@ -2956,3 +2956,294 @@ main.app {
 .alarm-splash-mark {
   font-family: var(--type-body);
 }
+
+/* ===========================================================================
+   12e: RESULTS — mock v2: verdict card, "What to do now" + Ask my family,
+   "Why we think so" with highlights, one "More details" row. The
+   full-screen alarm still plays first (unchanged, safety-tested).
+   =========================================================================== */
+main.app--result {
+  max-width: 1080px;
+}
+.result {
+  margin-top: 4px;
+}
+.verdict-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  padding: 28px 30px 26px;
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--line);
+}
+.verdict-card::after {
+  content: "";
+  position: absolute;
+  right: -90px;
+  top: -90px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  border: 48px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+.verdict-card--reported,
+.verdict-card--high_risk {
+  background: var(--red);
+  color: #ffffff;
+}
+.verdict-card--careful {
+  background: var(--alarm-yellow);
+  color: var(--ink);
+}
+.verdict-card--careful::after {
+  border-color: rgba(11, 18, 32, 0.06);
+}
+.verdict-card .verdict-head {
+  justify-content: flex-start;
+  padding: 0;
+  gap: 18px;
+}
+.verdict-card .alarm-badge {
+  width: 72px;
+  height: 72px;
+  font-family: var(--type-body);
+  font-weight: 800;
+  font-size: 2.6rem;
+  padding-bottom: 2px;
+  box-shadow: none;
+}
+.verdict-card--reported .alarm-badge,
+.verdict-card--high_risk .alarm-badge {
+  background: #ffffff;
+  color: var(--red);
+}
+.verdict-card--careful .alarm-badge {
+  background: var(--ink);
+  color: var(--alarm-yellow);
+}
+.verdict-card .verdict-word {
+  color: inherit;
+  background: none;
+  padding: 0;
+  font-size: clamp(2.4rem, 8vw, 3.8rem);
+  line-height: 1;
+}
+.verdict-card .verdict-explanation {
+  position: relative;
+  margin: 14px 0 0;
+  text-align: left;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.4;
+  max-width: 34ch;
+}
+.verdict-card--reported .verdict-explanation,
+.verdict-card--high_risk .verdict-explanation {
+  color: rgba(255, 255, 255, 0.92);
+}
+.verdict-card--careful .verdict-explanation {
+  color: rgba(11, 18, 32, 0.82);
+}
+/* No scam signs: a calm white card, no alarm. */
+.verdict-card--no_signs .stamp-wrap {
+  justify-content: flex-start;
+  padding: 0;
+}
+.verdict-card--no_signs .stamp {
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  font-size: clamp(1.9rem, 7vw, 2.8rem);
+  line-height: 1.1;
+  max-width: none;
+  text-align: left;
+}
+.verdict-card--no_signs .verdict-explanation {
+  color: var(--muted);
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+@media (min-width: 900px) {
+  .result-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: start;
+  }
+}
+.result-card {
+  margin: 0;
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: 24px 24px;
+  box-shadow: 0 1px 0 var(--line);
+}
+.result-card .section,
+.result-card.section {
+  margin-top: 0;
+}
+.result-card .section-heading,
+.result-card h2 {
+  margin: 0 0 14px;
+  font-family: var(--type-body);
+  font-weight: 700;
+  font-size: max(0.75rem, 14px);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.steps-section .actions {
+  gap: 16px;
+}
+.steps-section .action {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-height: 0;
+  gap: 14px;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+.steps-section .action-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--ink);
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--type-body);
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1;
+  flex: none;
+}
+.steps-section .action--card .action-num {
+  padding-top: 0;
+  margin-top: 14px;
+}
+.steps-section .action--card .only-us {
+  margin: 0;
+}
+.steps-family {
+  margin-top: 22px;
+}
+.steps-family .ask-family-block {
+  justify-items: stretch;
+}
+.steps-family .ask-family {
+  width: 100%;
+}
+.steps-family .btn {
+  width: 100%;
+  min-height: 62px;
+  font-size: 1.15rem;
+}
+.why .sent-from {
+  border-left: 0;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  margin-bottom: 14px;
+}
+.why .sheet--message {
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  font-size: 1.1rem;
+  line-height: 1.75;
+}
+.why .marked-layout {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.why .notes {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin-top: 4px;
+}
+.more-details {
+  margin-top: 16px;
+  border-top: 0;
+  padding: 0;
+  background: var(--surface);
+  border-radius: var(--r-md);
+  box-shadow: 0 1px 0 var(--line);
+}
+.more-details-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 0 22px;
+  font-weight: 800;
+  font-size: 1.05rem;
+  cursor: pointer;
+  list-style: none;
+}
+.more-details-summary::-webkit-details-marker {
+  display: none;
+}
+.more-details-summary::after {
+  content: "";
+  margin-left: auto;
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: rotate(45deg) translateY(-3px);
+  flex: none;
+}
+.more-details[open] > .more-details-summary::after {
+  transform: rotate(-135deg) translateY(-1px);
+}
+.more-details-sub {
+  font-weight: 400;
+  font-size: max(0.8rem, 15px);
+  color: var(--muted);
+}
+.more-details-body {
+  padding: 0 22px 22px;
+}
+.more-details-body > :first-child {
+  margin-top: 4px;
+}
+.partial-note {
+  margin: 12px 0 0;
+  border-radius: var(--r-md);
+  background: var(--amber-tint);
+  border-left: 0;
+}
+.panel--result .back-pill {
+  margin-top: 2px;
+}
+@media (max-width: 600px) {
+  .verdict-card {
+    padding: 22px 20px 22px;
+    border-radius: var(--r-lg);
+  }
+  .verdict-card .alarm-badge {
+    width: 56px;
+    height: 56px;
+    font-size: 2rem;
+  }
+  .result-card {
+    padding: 20px 18px;
+  }
+  .more-details-sub {
+    display: none;
+  }
+}
+.install-hint {
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--muted);
+  font-size: max(0.85rem, 16px);
+  padding: 10px 6px 0;
+}
+.preview-block {
+  border-top: 0;
+}

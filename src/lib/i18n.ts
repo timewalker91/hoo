@@ -214,6 +214,7 @@ export type UiKey =
   | "callGuideSummary"
   | "whyHeading"
   | "moreDetails"
+  | "moreDetailsSub"
   | "moreToDo"
   | "noFlags"
   | "statusFlag"
@@ -388,8 +389,9 @@ const EN: Dict = {
     kindCall: "Phone call I had",
     toolCall: "I'm on a call right now",
     callGuideSummary: "What to include",
-    whyHeading: "Why",
+    whyHeading: "Why we think so",
     moreDetails: "More details",
+    moreDetailsSub: "where this goes next · already paid? · sources",
     moreToDo: "More to do",
     checkButton: "Check it",
     checking: "Checking…",
@@ -729,8 +731,9 @@ const ZH: Dict = {
     kindCall: "我接到的电话",
     toolCall: "我正在通话",
     callGuideSummary: "可以说些什么",
-    whyHeading: "为什么",
+    whyHeading: "我们为什么这样判断",
     moreDetails: "更多细节",
+    moreDetailsSub: "接下来会怎样 · 已经付了钱？ · 来源",
     moreToDo: "还可以做",
     checkButton: "检查",
     checking: "正在检查…",
@@ -1063,8 +1066,9 @@ const ES: Dict = {
     kindCall: "Llamada que recibí",
     toolCall: "Estoy en una llamada ahora",
     callGuideSummary: "Qué incluir",
-    whyHeading: "Por qué",
+    whyHeading: "Por qué lo creemos",
     moreDetails: "Más detalles",
+    moreDetailsSub: "qué sigue · ¿ya pagó? · fuentes",
     moreToDo: "También puede",
     checkButton: "Revísalo",
     checking: "Revisando…",

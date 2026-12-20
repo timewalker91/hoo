@@ -23,7 +23,7 @@ export default async function DevPreviewPage({
   const fixtures = only ? PREVIEW_FIXTURES.filter((f) => f.key === only) : PREVIEW_FIXTURES;
   const clean = bare === "1";
   return (
-    <main>
+    <main className="app app--result">
       {!clean && (
         <>
           <header className="topbar">

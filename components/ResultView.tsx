@@ -104,22 +104,27 @@ export function ResultView({
 
   return (
     <article className="result" aria-label={result.verdict.title}>
-      {/* 1. The verdict: alarm (red / yellow), badge, verdict word, one sentence. */}
-      {alarmKind ? (
-        <AlarmVerdict key={stampKey} kind={alarmKind} title={result.verdict.title} />
-      ) : (
-        <Stamp level={result.verdict.level} title={result.verdict.title} stampKey={stampKey} />
-      )}
-      <p className="verdict-explanation">{result.verdict.explanation}</p>
+      {/* 1. The verdict card: the full-screen alarm plays first (red / yellow),
+          then the badge, the verdict word and ONE plain sentence. */}
+      <div className={`verdict-card verdict-card--${result.verdict.level}`}>
+        {alarmKind ? (
+          <AlarmVerdict key={stampKey} kind={alarmKind} title={result.verdict.title} />
+        ) : (
+          <Stamp level={result.verdict.level} title={result.verdict.title} stampKey={stampKey} />
+        )}
+        <p className="verdict-explanation">{result.verdict.explanation}</p>
+      </div>
       {result.verdict.partial && (
         <p className="partial-note" role="note">
           {ui.partialNote}
         </p>
       )}
 
+      <div className="result-grid">
+
       {/* 2. What to do now: at most 3 steps + the big Ask my family button. */}
       {result.verdict.level !== "no_signs" && (
-        <section className="section steps-section" aria-labelledby="actions-heading">
+        <section className="section steps-section result-card" aria-labelledby="actions-heading">
           <h2 id="actions-heading" className="section-heading">
             {ui.actionsHeading}
           </h2>
@@ -152,7 +157,7 @@ export function ResultView({
       )}
 
       {/* 3. Why: the marked-up message with highlights and numbered red-pen notes. */}
-      <div className="why">
+      <div className="why result-card">
         {result.email?.from_domain && (
           <div className="sent-from">
             <p className="sent-from-line">
@@ -182,9 +187,14 @@ export function ResultView({
         />
       </div>
 
+      </div>
+
       {/* Everything else, under one collapsed disclosure. */}
       <details className="more-details">
-        <summary className="more-details-summary">{ui.moreDetails}</summary>
+        <summary className="more-details-summary">
+          <span className="more-details-title">{ui.moreDetails}</span>
+          <span className="more-details-sub">{ui.moreDetailsSub}</span>
+        </summary>
         <div className="more-details-body">
           {source && (
             <p className="result-source">
