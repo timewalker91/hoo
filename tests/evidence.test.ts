@@ -269,6 +269,25 @@ describe("pattern detectors", () => {
     expect(hit("We will never ask you to send money or confirm your password.")).toBe(false);
   });
 
+  it("pay_or_login_ask reads spelled-out amounts and bail / court costs / lawyer fees (speech recognition)", () => {
+    const hit = (t: string) => detectPatterns(t).some((h) => h.check === "pattern:pay_or_login_ask");
+    // True: a payment ask with an amount in words, or a bail / court / lawyer money word.
+    expect(hit("He wants me to wire two thousand dollars for bail")).toBe(true);
+    expect(hit("send five hundred dollars")).toBe(true);
+    expect(hit("She said to send a thousand dollars today")).toBe(true);
+    expect(hit("You need to pay a few hundred bucks now")).toBe(true);
+    expect(hit("They said I need bail money")).toBe(true);
+    expect(hit("You must send the bail before tonight")).toBe(true);
+    expect(hit("Please pay the court costs today")).toBe(true);
+    expect(hit("Wire the lawyer fees to this account")).toBe(true);
+    // False: winning money, plain mentions, and the negation guard.
+    expect(hit("I won two thousand dollars at bingo")).toBe(false);
+    expect(hit("don't send money")).toBe(false);
+    expect(hit("He was released on bail this morning.")).toBe(false);
+    expect(hit("The lawyer fees were paid last week.")).toBe(false);
+    expect(hit("We will never ask you to send money or confirm your password.")).toBe(false);
+  });
+
   it("produces no verdict-raising flags on any of the 30 legitimate messages", () => {
     // Corroborating-only rules (pay/login ask, authority claim) never raise a
     // verdict on their own, so they are allowed to match ordinary messages.

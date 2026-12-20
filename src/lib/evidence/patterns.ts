@@ -38,7 +38,10 @@ function sentenceBefore(text: string, index: number): string {
 
 function negatedNear(text: string, index: number): boolean {
   const s = sentenceBefore(text, index);
-  return NEGATED_ASK_RE.test(s) || NEGATED_ASK_ES_RE.test(s) || NEGATED_ASK_ZH_RE.test(s);
+  // English also catches a negation that sits right before the matched verb
+  // itself: "don't send money", "never pay the fee" (the match starts at the verb).
+  if (NEGATED_ASK_RE.test(s) || NEGATED_ASK_RE.test(s + text.slice(index, index + 20))) return true;
+  return NEGATED_ASK_ES_RE.test(s) || NEGATED_ASK_ZH_RE.test(s);
 }
 
 /**
@@ -152,9 +155,12 @@ export const DETECTORS: Detector[] = [
     // Corroborating only (see verdict.ts): on its own this never raises the
     // verdict — "can you send me $20 for pizza" is not a scam. It turns the
     // model's verified red flags into "high risk" only together with them.
+    // English also reads spelled-out amounts that speech recognition writes
+    // ("wire two thousand dollars", "send five hundred dollars") and bail /
+    // court costs / lawyer fees as money words.
     rule: "pay_or_login_ask",
     pattern: anyOf(
-      /\b(?:pay|send|wire|settle|help\s+(?:me\s+)?with)\b[^.!?\n]{0,40}?(?:\$\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?(?:usd|usdt|dollars)\b|\b(?:fees?|tax(?:es)?|balance|money|funds|payment|toll|charges?|usdt|usdc|bitcoin|btc|ethereum|eth|crypto)\b)|\b(?:fee|charge|tax)\s+(?:is|are)\s+(?:required|due|needed)\b|\b(?:enter|confirm|verify|send|provide|update)\b[^.!?\n]{0,30}?\b(?:password|login|log-in|sign-in|card number|card details|ssn|social security number)\b/,
+      /\b(?:pay|send|wire|settle|give|need|help\s+(?:me\s+)?with)\b[^.!?\n]{0,40}?(?:\$\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?(?:usd|usdt|dollars)\b|\b(?:(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|a\s+few|a)\s+)(?:hundred|thousand)\s+(?:dollars|bucks)\b|\b(?:fees?|tax(?:es)?|balance|money|funds|payment|toll|charges?|bail(?:\s+money)?|court\s+costs?|lawyer(?:'s)?\s+fees?|usdt|usdc|bitcoin|btc|ethereum|eth|crypto)\b)|\b(?:fee|charge|tax)\s+(?:is|are)\s+(?:required|due|needed)\b|\b(?:enter|confirm|verify|send|provide|update)\b[^.!?\n]{0,30}?\b(?:password|login|log-in|sign-in|card number|card details|ssn|social security number)\b/,
       /(?:支付|付款|缴纳|缴费|交纳|交钱|上交|转账|汇款|打款)[^。！？\n]{0,15}?(?:元|块|美元|费|款|税|保证金|罚款|罚金|押金|USDT)|(?:输入|提供|填写|确认|更新)[^。！？\n]{0,10}?(?:登录密码|密码|银行卡号|卡号|身份证号|社安号|社会安全号)/,
       /\b(?:pague|pagar|env[ií]e|enviar|deposite|depositar)\b[^.!?\n]{0,40}?(?:\$\s?\d|\b(?:d[oó]lares|tarifa|cargo|multa|impuesto|saldo|dinero|fianza|usdt|bitcoin)\b)|\b(?:ingrese|confirme|verifique|proporcione|actualice)\b[^.!?\n]{0,30}?(?:contrase[nñ]a|n[uú]mero\s+de\s+(?:la\s+|su\s+)?tarjeta|datos\s+de\s+(?:la\s+|su\s+)?tarjeta|seguro\s+social)/,
     ),

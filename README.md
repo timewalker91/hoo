@@ -51,7 +51,6 @@ Tap **Check with Hoo**. The call screen opens — a big owl, "Hoo", and "Listeni
 *Any tap in Call Guard raises the alarm at once.*
 
 ## The problem
-## The problem
 
 Older adults lose billions to text and chat scams. The FBI's 2025 IC3 report says people 60 and older **reported** $7.75 billion in losses (see the annual reports at https://www.ic3.gov/). Most of these scams follow a script: a "wrong number" text, then friendship, then an investment app, then fake fees to withdraw the money. People need a fast, plain answer to one question — "is this a scam?" — before they pay or reply.
 
@@ -211,6 +210,8 @@ What these numbers say, plainly:
   - 2 are fragments (a subject line, a short phrase).
   - 1 is a fake bank alert that copies a real credit union's alert format word for word; its own source page says only the sender's number gives it away. That is exactly why the advice is to call the number on your card, not the one in the message.
   - 1 is a legal-threat "paperwork delivery" message.
+
+After the v2 measurement we added spelled-out amounts (e.g. "two thousand dollars") to the payment-ask check; v2 numbers were not re-run.
 
 **Gaps in v2** (from its collection notes): no legitimate delivery notifications or school alerts; few one-time-code texts (Microsoft and one bank only); only Canadian pharmacy samples; no "withdrawal fee" investment messages; crypto-ATM scams only indirectly; thin grandparent / family-emergency coverage (two illustrative items).
 
