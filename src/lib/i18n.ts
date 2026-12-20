@@ -165,6 +165,8 @@ export type UiKey =
   | "homeCallNote"
   | "homeTell"
   | "homeTalk"
+  | "homeHeadlinePost"
+  | "homeLine"
   | "homeType"
   | "homeShot"
   | "homeNothingSaved"
@@ -322,11 +324,11 @@ const EN: Dict = {
   scriptNames: EN_SCRIPT_NAMES,
   trackerStages: EN_STAGES,
   share: {
-    heading: "Second Look summary",
+    heading: "Hoo summary",
     verdict: "Verdict",
     quotes: "Red flags found in the message",
     actions: "What to do now",
-    footer: "Checked with Second Look. This is information, not legal or financial advice.",
+    footer: "Checked with Hoo. This is information, not legal or financial advice.",
   },
   ui: {
     messageLabel: "Message to check",
@@ -335,20 +337,22 @@ const EN: Dict = {
       "Paste a text, chat or email. Or add a screenshot, or tell us what a caller said.",
     callPlaceholder:
       "Tell us what the caller said: who they said they were, what they wanted, how they wanted to be paid, and anything they told you to keep secret.",
-    homeHeadlineA: "Something feels off?",
-    homeHeadlineB: "Talk to me.",
+    homeHeadlineA: "Who's",
+    homeHeadlineB: "really",
+    homeHeadlinePost: "calling?",
+    homeLine: "Ask Hoo before you pay.",
     homeLede: "A call, a text or an email you're not sure about. I'll help you look at it before any money moves.",
     homeCall: "I'm on a call right now",
     homeCallNote: "Put it on speaker. I'll stay quiet and warn you on screen.",
     homeTell: "Tell me what happened",
-    homeTalk: "Talk to Second Look",
-    homeType: "Type or paste instead",
+    homeTalk: "Ask Hoo",
+    homeType: "Type or paste",
     homeShot: "Add a screenshot",
     homeNothingSaved: "Nothing is saved.",
-    eyesLabel: "Second Look, your second pair of eyes",
+    eyesLabel: "Hoo the owl",
     backHome: "Back",
     checkAnother: "Check another",
-    agentListening: "I'm listening.",
+    agentListening: "Hoo is listening.",
     agentListeningHint: "Tell me what happened, or put your call on speaker.",
     agentThinking: "Thinking…",
     agentSpeaking: "Speaking…",
@@ -356,7 +360,7 @@ const EN: Dict = {
     agentTypeHere: "or type here",
     agentSend: "Send",
     agentYou: "You",
-    agentMe: "Second Look",
+    agentMe: "Hoo",
     agentLiveCallBanner: "Sounds like you're on a call. I'll stay quiet and warn you on screen.",
     agentMicFail: "Looks like your phone is on a call. Tap what they're asking for.",
     agentChipCall: "I'm on a call",
@@ -469,7 +473,7 @@ const EN: Dict = {
     micStop: "Stop listening",
     micListening: "Listening…",
     micPrivacy:
-      "Your browser turns speech into text. On Chrome this goes through Google, on Safari through Apple. Second Look never receives your voice, only the text.",
+      "Your browser turns speech into text. On Chrome this goes through Google, on Safari through Apple. Hoo never receives your voice, only the text.",
     micHow: "How voice works",
     micError: "The microphone didn't work here. You can type instead, or use your keyboard's microphone.",
     callIphoneRecording:
@@ -487,7 +491,7 @@ const EN: Dict = {
     listenNothingYet: "Nothing written down yet. Make sure the call is on speaker, close to this device.",
     listenTranscriptLabel: "What was said",
     listenPrivacy:
-      "No audio is saved or uploaded. The written words stay on this page until you tap Check, and are cleared when you leave. Your browser turns speech into text (Chrome through Google, Safari through Apple); Second Look only gets the text.",
+      "No audio is saved or uploaded. The written words stay on this page until you tap Check, and are cleared when you leave. Your browser turns speech into text (Chrome through Google, Safari through Apple); Hoo only gets the text.",
     listenError: "The microphone isn't available. Allow microphone access for this page, or use the questions instead.",
     callLiveCaptions:
       "Your phone may already turn calls into text: iPhone Live Captions or call-recording transcripts, Android Live Caption. Copy it or take a screenshot and bring it here.",
@@ -506,7 +510,7 @@ const EN: Dict = {
     errorRateLimited: "Too many checks right now. Try again in a few minutes.",
     errorScreenshotsPaused: "Screenshots are paused right now. Paste the message text instead.",
     installHint:
-      "Keep Second Look one tap away: in your browser's menu, choose \u201cAdd to Home Screen\u201d (iPhone: the Share button) or \u201cInstall app\u201d.",
+      "Keep Hoo one tap away: in your browser's menu, choose \u201cAdd to Home Screen\u201d (iPhone: the Share button) or \u201cInstall app\u201d.",
     recapLiveHeader:
       "Live transcript of a phone call, written down by the browser on a second device (speech recognition, may contain mistakes).",
     live_gift_card: "Stop. They asked about gift cards. Real companies and agencies never ask for payment by gift card. Hang up.",
@@ -529,9 +533,9 @@ const EN: Dict = {
     askFamily: "Ask my family",
     askFamilyCopied: "Summary copied. Paste it in a text to someone you trust.",
     askFamilyText:
-      "I got a message and checked it with Second Look. Result: {result}. Warning signs: {reasons}. Can you call me? {link}",
+      "I got a message and checked it with Hoo. Result: {result}. Warning signs: {reasons}. Can you call me? {link}",
     askFamilyTextNoReasons:
-      "I got a message and checked it with Second Look. Result: {result}. Can you call me? {link}",
+      "I got a message and checked it with Hoo. Result: {result}. Can you call me? {link}",
     askFamilyIncludeMessage: "Include the message itself",
     askFamilyMessageLabel: "The message I got:",
     askFamilyOrSend: "Or send the summary:",
@@ -665,11 +669,11 @@ const ZH: Dict = {
     more_deposits: { label: "要求更多存款", next: "停止，并打电话给您的银行" },
   },
   share: {
-    heading: "Second Look 检查结果",
+    heading: "Hoo 检查结果",
     verdict: "结论",
     quotes: "消息中发现的危险信号",
     actions: "现在该怎么做",
-    footer: "由 Second Look 检查。以上是信息参考，不是法律或财务建议。",
+    footer: "由 Hoo 检查。以上是信息参考，不是法律或财务建议。",
   },
   ui: {
     messageLabel: "要检查的消息",
@@ -677,20 +681,22 @@ const ZH: Dict = {
     placeholder: "粘贴短信、聊天记录或邮件。也可以添加截图，或者告诉我们来电的人说了什么。",
     callPlaceholder:
       "告诉我们来电的人说了什么：他说自己是谁、想让您做什么、想让您怎么付款，以及有没有让您保密。",
-    homeHeadlineA: "觉得哪里不对劲？",
-    homeHeadlineB: "跟我说说。",
+    homeHeadlineA: "到底",
+    homeHeadlineB: "是谁",
+    homeHeadlinePost: "？",
+    homeLine: "付钱前，问问 Hoo。",
     homeLede: "一通电话、一条短信或一封邮件，您拿不准？在钱转出去之前，我陪您一起看看。",
     homeCall: "我正在通话",
     homeCallNote: "把电话开免提。我不出声，有问题会在屏幕上提醒您。",
     homeTell: "告诉我发生了什么",
-    homeTalk: "跟 Second Look 说话",
-    homeType: "改为打字或粘贴",
+    homeTalk: "问问 Hoo",
+    homeType: "打字或粘贴",
     homeShot: "添加截图",
     homeNothingSaved: "不保存任何内容。",
-    eyesLabel: "Second Look，您的第二双眼睛",
+    eyesLabel: "猫头鹰 Hoo",
     backHome: "返回",
     checkAnother: "再查一条",
-    agentListening: "我在听。",
+    agentListening: "Hoo 在听。",
     agentListeningHint: "告诉我发生了什么，或者把电话开成免提。",
     agentThinking: "正在想…",
     agentSpeaking: "正在说…",
@@ -698,7 +704,7 @@ const ZH: Dict = {
     agentTypeHere: "或者在这里打字",
     agentSend: "发送",
     agentYou: "您",
-    agentMe: "Second Look",
+    agentMe: "Hoo",
     agentLiveCallBanner: "听起来您正在通话。我不出声，有问题会在屏幕上提醒您。",
     agentMicFail: "看起来您的手机正在通话。点一下对方在要什么。",
     agentChipCall: "我在通话",
@@ -803,7 +809,7 @@ const ZH: Dict = {
     micStart: "说话",
     micStop: "停止听写",
     micListening: "正在听…",
-    micPrivacy: "是您的浏览器把语音转成文字。在 Chrome 上会经过 Google，在 Safari 上会经过 Apple。Second Look 收不到您的声音，只收到文字。",
+    micPrivacy: "是您的浏览器把语音转成文字。在 Chrome 上会经过 Google，在 Safari 上会经过 Apple。Hoo 收不到您的声音，只收到文字。",
     micHow: "语音是怎么工作的",
     micError: "这里的麦克风用不了。您可以打字，或者用键盘上的麦克风。",
     callIphoneRecording: "如果您的 iPhone 录下了这通电话（录音时会向通话双方播报提示），可以从“备忘录”里复制文字记录，粘贴到这里。",
@@ -819,7 +825,7 @@ const ZH: Dict = {
     listenNothingYet: "还没有记下任何内容。请确认电话开了免提，并且离这台设备够近。",
     listenTranscriptLabel: "通话内容",
     listenPrivacy:
-      "不会保存或上传任何声音。记下的文字只留在这个页面上，直到您点“检查”；离开页面就会清除。是您的浏览器把语音转成文字（Chrome 经过 Google，Safari 经过 Apple）；Second Look 只收到文字。",
+      "不会保存或上传任何声音。记下的文字只留在这个页面上，直到您点“检查”；离开页面就会清除。是您的浏览器把语音转成文字（Chrome 经过 Google，Safari 经过 Apple）；Hoo 只收到文字。",
     listenError: "麦克风用不了。请允许这个页面使用麦克风，或者改用问题页。",
     callLiveCaptions:
       "您的手机可能已经能把通话转成文字：iPhone 的“实时字幕”或通话录音的文字记录，安卓的“实时字幕”。把文字复制过来，或者截图后带到这里。",
@@ -835,7 +841,7 @@ const ZH: Dict = {
     errorHeic: "这是 iPhone 相机拍的照片（HEIC 格式），我们读不了。请改为给消息截图（同时按侧边按钮和音量加键）；截图是 PNG 格式。",
     errorRateLimited: "现在检查的人太多了。请过几分钟再试。",
     errorScreenshotsPaused: "截图功能暂时停用。请改为粘贴消息文字。",
-    installHint: "把 Second Look 放到主屏幕上，一点就开：在浏览器菜单里选“添加到主屏幕”（iPhone 在“分享”按钮里）或“安装应用”。",
+    installHint: "把 Hoo 放到主屏幕上，一点就开：在浏览器菜单里选“添加到主屏幕”（iPhone 在“分享”按钮里）或“安装应用”。",
     recapLiveHeader: "一通电话的实时文字记录，由另一台设备上的浏览器记下（语音识别，可能有错）。",
     live_gift_card: "停！对方提到礼品卡。正规公司和政府机构从不要求用礼品卡付款。请挂断电话。",
     live_crypto_atm_qr: "停！对方要您把钱放进比特币或加密货币机器。正规机构从不这样要求。请挂断电话。",
@@ -855,8 +861,8 @@ const ZH: Dict = {
     nextStepsHelp: "免费求助：AARP 反诈骗观察网络热线 877-908-3360",
     askFamily: "问问家人",
     askFamilyCopied: "摘要已复制。请把它粘贴到短信里，发给您信任的人。",
-    askFamilyText: "我收到一条消息，用 Second Look 查了一下。结果：{result}。警示信号：{reasons}。你能给我打个电话吗？{link}",
-    askFamilyTextNoReasons: "我收到一条消息，用 Second Look 查了一下。结果：{result}。你能给我打个电话吗？{link}",
+    askFamilyText: "我收到一条消息，用 Hoo 查了一下。结果：{result}。警示信号：{reasons}。你能给我打个电话吗？{link}",
+    askFamilyTextNoReasons: "我收到一条消息，用 Hoo 查了一下。结果：{result}。你能给我打个电话吗？{link}",
     askFamilyIncludeMessage: "附上这条消息的原文",
     askFamilyMessageLabel: "我收到的消息：",
     askFamilyOrSend: "或者只发摘要：",
@@ -999,11 +1005,11 @@ const ES: Dict = {
     more_deposits: { label: "Piden más depósitos", next: "Deténgase y llame a su banco" },
   },
   share: {
-    heading: "Resumen de Second Look",
+    heading: "Resumen de Hoo",
     verdict: "Veredicto",
     quotes: "Señales de alerta encontradas en el mensaje",
     actions: "Qué hacer ahora",
-    footer: "Revisado con Second Look. Esta es información, no asesoría legal ni financiera.",
+    footer: "Revisado con Hoo. Esta es información, no asesoría legal ni financiera.",
   },
   ui: {
     messageLabel: "Mensaje para revisar",
@@ -1012,20 +1018,22 @@ const ES: Dict = {
       "Pegue un mensaje de texto, chat o correo. O agregue una captura de pantalla, o cuéntenos qué le dijo quien llamó.",
     callPlaceholder:
       "Cuéntenos qué le dijo quien llamó: quién dijo ser, qué quería, cómo quería que le pagara y si le pidió guardar algo en secreto.",
-    homeHeadlineA: "¿Algo no le cuadra?",
-    homeHeadlineB: "Hábleme.",
+    homeHeadlineA: "¿Quién",
+    homeHeadlineB: "llama",
+    homeHeadlinePost: "de verdad?",
+    homeLine: "Pregúntale a Hoo antes de pagar.",
     homeLede: "Una llamada, un mensaje o un correo que le genera dudas. Lo vemos juntos antes de que se mueva el dinero.",
     homeCall: "Estoy en una llamada ahora",
     homeCallNote: "Ponga el altavoz. Me quedo en silencio y le aviso en la pantalla.",
     homeTell: "Cuénteme qué pasó",
-    homeTalk: "Hablar con Second Look",
+    homeTalk: "Pregunta a Hoo",
     homeType: "Escribir o pegar",
     homeShot: "Agregar una captura",
     homeNothingSaved: "No se guarda nada.",
-    eyesLabel: "Second Look, su segundo par de ojos",
+    eyesLabel: "Hoo, el búho",
     backHome: "Volver",
     checkAnother: "Revisar otro",
-    agentListening: "Le escucho.",
+    agentListening: "Hoo le escucha.",
     agentListeningHint: "Cuénteme qué pasó, o ponga su llamada en altavoz.",
     agentThinking: "Pensando…",
     agentSpeaking: "Hablando…",
@@ -1033,7 +1041,7 @@ const ES: Dict = {
     agentTypeHere: "o escriba aquí",
     agentSend: "Enviar",
     agentYou: "Usted",
-    agentMe: "Second Look",
+    agentMe: "Hoo",
     agentLiveCallBanner: "Parece que está en una llamada. Me quedo en silencio y le aviso en la pantalla.",
     agentMicFail: "Parece que su teléfono está en una llamada. Toque lo que le están pidiendo.",
     agentChipCall: "Estoy en una llamada",
@@ -1147,7 +1155,7 @@ const ES: Dict = {
     micStop: "Dejar de escuchar",
     micListening: "Escuchando…",
     micPrivacy:
-      "Su navegador convierte la voz en texto. En Chrome pasa por Google y en Safari por Apple. Second Look nunca recibe su voz, solo el texto.",
+      "Su navegador convierte la voz en texto. En Chrome pasa por Google y en Safari por Apple. Hoo nunca recibe su voz, solo el texto.",
     micHow: "Cómo funciona la voz",
     micError: "El micrófono no funcionó aquí. Puede escribir, o usar el micrófono del teclado.",
     callIphoneRecording:
@@ -1165,7 +1173,7 @@ const ES: Dict = {
     listenNothingYet: "Todavía no hay nada escrito. Asegúrese de que la llamada esté en altavoz y cerca de este dispositivo.",
     listenTranscriptLabel: "Lo que se dijo",
     listenPrivacy:
-      "No se guarda ni se sube ningún audio. Las palabras escritas se quedan en esta página hasta que toque Revisar y se borran al salir. Su navegador convierte la voz en texto (Chrome por Google, Safari por Apple); Second Look solo recibe el texto.",
+      "No se guarda ni se sube ningún audio. Las palabras escritas se quedan en esta página hasta que toque Revisar y se borran al salir. Su navegador convierte la voz en texto (Chrome por Google, Safari por Apple); Hoo solo recibe el texto.",
     listenError: "El micrófono no está disponible. Permita el micrófono para esta página o use las preguntas.",
     callLiveCaptions:
       "Puede que su teléfono ya convierta las llamadas en texto: Subtítulos en vivo o transcripciones de grabación en iPhone, Subtítulos instantáneos en Android. Cópielo o haga una captura y tráigalo aquí.",
@@ -1184,7 +1192,7 @@ const ES: Dict = {
     errorRateLimited: "Hay demasiadas revisiones en este momento. Inténtelo de nuevo en unos minutos.",
     errorScreenshotsPaused: "Las capturas de pantalla están en pausa. Pegue el texto del mensaje.",
     installHint:
-      "Tenga Second Look a un toque: en el menú del navegador elija \u201cAgregar a pantalla de inicio\u201d (iPhone: botón Compartir) o \u201cInstalar aplicación\u201d.",
+      "Tenga Hoo a un toque: en el menú del navegador elija \u201cAgregar a pantalla de inicio\u201d (iPhone: botón Compartir) o \u201cInstalar aplicación\u201d.",
     recapLiveHeader:
       "Transcripción en vivo de una llamada, escrita por el navegador en un segundo dispositivo (reconocimiento de voz, puede tener errores).",
     live_gift_card: "Pare. Mencionaron tarjetas de regalo. Ninguna empresa ni agencia real pide pagos con tarjetas de regalo. Cuelgue.",
@@ -1207,9 +1215,9 @@ const ES: Dict = {
     askFamily: "Preguntar a mi familia",
     askFamilyCopied: "Resumen copiado. Péguelo en un mensaje a alguien de confianza.",
     askFamilyText:
-      "Recibí un mensaje y lo revisé con Second Look. Resultado: {result}. Señales de alerta: {reasons}. ¿Me puedes llamar? {link}",
+      "Recibí un mensaje y lo revisé con Hoo. Resultado: {result}. Señales de alerta: {reasons}. ¿Me puedes llamar? {link}",
     askFamilyTextNoReasons:
-      "Recibí un mensaje y lo revisé con Second Look. Resultado: {result}. ¿Me puedes llamar? {link}",
+      "Recibí un mensaje y lo revisé con Hoo. Resultado: {result}. ¿Me puedes llamar? {link}",
     askFamilyIncludeMessage: "Incluir el mensaje original",
     askFamilyMessageLabel: "El mensaje que recibí:",
     askFamilyOrSend: "O envíe el resumen:",

@@ -14,7 +14,7 @@ const BodySchema = z.object({
 
 /**
  * POST /api/agent  { turns: [{ role: "user" | "agent", text }], lang? }
- * One turn of "Talk to Second Look" (see src/lib/agent.ts). Returns
+ * One turn of "Talk to Hoo" (see src/lib/agent.ts). Returns
  * { context, say, account_complete, kind, account, model, ms }. The agent
  * never gives a verdict; /api/check does that from the account.
  * Limits: 30 turns per 10 min per IP, counting toward the daily cap.

@@ -3,7 +3,7 @@ import { SPEECH_LANGS, type SpeechRecognitionCtor, type SpeechRecognitionLike } 
 import type { AgentTurn } from "./agent.ts";
 
 /**
- * "Talk to Second Look" — the client turn loop (12b), pure and injectable.
+ * "Talk to Hoo" — the client turn loop (12b), pure and injectable.
  *
  * After the tap the agent LISTENS SILENTLY. Each turn (a final result plus
  * ~1.2 s of silence) goes to /api/agent, and detection decides the mode:

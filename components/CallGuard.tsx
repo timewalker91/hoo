@@ -13,7 +13,7 @@ import type { OnlyUsAnswer } from "../src/lib/only-us.ts";
 import { alarmVibrate } from "../src/lib/vibrate.ts";
 import { AlarmVerdict } from "./AlarmLight.tsx";
 import { OnlyUsCard } from "./OnlyUsCard.tsx";
-import { Eyes } from "./Eyes.tsx";
+import { Owl } from "./Owl.tsx";
 
 /**
  * Call Guard (12d): for when the call is on this same phone and the mic is
@@ -64,7 +64,7 @@ export function CallGuard({
         </div>
       ) : (
         <div className="guard-head">
-          <Eyes state="alert-yellow" size="sm" label={ui.eyesLabel} />
+          <Owl state="alert-yellow" size="sm" label={ui.eyesLabel} />
           {intro && <p className="guard-intro-lead">{intro}</p>}
         </div>
       )}

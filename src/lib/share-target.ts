@@ -1,7 +1,7 @@
 import { detectImageKind, MAX_IMAGE_BYTES } from "./vision.ts";
 
 /**
- * Android Web Share Target: "Share → Second Look" POSTs multipart form data
+ * Android Web Share Target: "Share → Hoo" POSTs multipart form data
  * (title, text, url, image) to /share. We turn it into one check request and
  * hand it to the page through sessionStorage (never through the URL, so the
  * message doesn't land in history or server logs). Nothing is stored server-side.
@@ -63,5 +63,5 @@ export function jsonForScript(value: unknown): string {
 
 /** Tiny page that puts the shared payload in sessionStorage and opens the app. */
 export function buildHandoffHtml(payload: SharedPayload): string {
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Second Look</title></head><body><script>try{sessionStorage.setItem(${jsonForScript(SHARED_STORAGE_KEY)},${jsonForScript(JSON.stringify(payload))})}catch(e){}location.replace("/?shared=1");</script><noscript>Open Second Look and paste the message.</noscript></body></html>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Hoo</title></head><body><script>try{sessionStorage.setItem(${jsonForScript(SHARED_STORAGE_KEY)},${jsonForScript(JSON.stringify(payload))})}catch(e){}location.replace("/?shared=1");</script><noscript>Open Hoo and paste the message.</noscript></body></html>`;
 }

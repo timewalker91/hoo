@@ -3,7 +3,7 @@ import type { Lang } from "./i18n.ts";
 /**
  * Browser speech-to-text (Web Speech API) for the "Speak instead" button.
  * The browser turns speech into text (Chrome via Google, Safari via Apple);
- * Second Look never receives audio, only the resulting text. Nothing here
+ * Hoo never receives audio, only the resulting text. Nothing here
  * records, stores or uploads audio.
  */
 

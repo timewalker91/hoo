@@ -15,6 +15,7 @@ import {
 import { OnlyUsCard } from "./OnlyUsCard.tsx";
 import { AlarmVerdict } from "./AlarmLight.tsx";
 import { alarmVibrate } from "../src/lib/vibrate.ts";
+import { Owl } from "./Owl.tsx";
 import { getSpeechRecognitionCtor } from "../src/lib/speech.ts";
 import { formatSeconds } from "../src/lib/format.ts";
 import {
@@ -324,10 +325,26 @@ export function ListenMode({
         )}
       </div>
 
-      <p className="listen-status">
-        <span className={`mic-dot${listening ? " mic-dot--on" : ""}`} aria-hidden="true" />{" "}
-        {listening ? ui.listenListening : ui.listenPaused}
-      </p>
+      <div className="listen-head">
+        {/* Hoo, live: listening, or alarmed when a code pattern fires. */}
+        <Owl
+          state={
+            stops.length > 0 || onlyUs.answer === "no"
+              ? "alert-red"
+              : cautions.length > 0 || modelFindings
+                ? "alert-yellow"
+                : listening
+                  ? "listening"
+                  : "calm"
+          }
+          size="sm"
+          label={ui.eyesLabel}
+        />
+        <p className="listen-status">
+          <span className={`mic-dot${listening ? " mic-dot--on" : ""}`} aria-hidden="true" />{" "}
+          {listening ? ui.listenListening : ui.listenPaused}
+        </p>
+      </div>
       {aiStatus && (
         <p className="listen-ai-status" data-tick={tick}>
           {ui.liveAiStatus

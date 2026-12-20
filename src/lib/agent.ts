@@ -3,7 +3,7 @@ import { fireworksClient, MISSING_KEY_MESSAGE, type ChatClient, type ChatMessage
 import { LANG_NAMES, type Lang } from "./i18n.ts";
 
 /**
- * "Talk to Second Look" (12b): a short voice interview.
+ * "Talk to Hoo" (12b): a short voice interview.
  *
  * The model only LISTENS and ASKS. It never gives a verdict and never says
  * "safe". It returns, every turn:
@@ -53,7 +53,7 @@ const AGENT_JSON_SCHEMA = {
   additionalProperties: false,
 };
 
-export const AGENT_SYSTEM_PROMPT = `You are Second Look, a calm helper for older adults who are unsure about a call, a text or an email. You speak out loud through the person's phone, so keep it short and plain: at most two short sentences per reply, no lists, no jargon.
+export const AGENT_SYSTEM_PROMPT = `You are Hoo, a calm owl helper for older adults who are unsure about a call, a text or an email. You speak out loud through the person's phone, so keep it short and plain: at most two short sentences per reply, no lists, no jargon.
 
 Your job is ONLY to listen and to ask. You never decide whether something is a scam, you never give a verdict, and you never say anything is "safe" — a separate system checks the account and gives the result.
 

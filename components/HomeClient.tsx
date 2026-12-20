@@ -22,7 +22,7 @@ import { CALL_FIELDS, CALL_QUESTION_KEYS } from "../src/lib/call.ts";
 import { appendTranscript } from "../src/lib/speech.ts";
 import { SHARED_STORAGE_KEY, type SharedPayload } from "../src/lib/share-target.ts";
 import { Wordmark } from "./Wordmark.tsx";
-import { Eyes } from "./Eyes.tsx";
+import { Owl } from "./Owl.tsx";
 import { ArrowIcon, BackIcon, ImageIcon, MicIcon } from "./Icons.tsx";
 import { ResultView } from "./ResultView.tsx";
 import { MicButton, useSpeechSupported, VoiceNote } from "./MicButton.tsx";
@@ -79,7 +79,7 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
     document.documentElement.lang = lang;
   }, [lang]);
 
-  // Android "Share → Second Look": /share left the payload in sessionStorage
+  // Android "Share → Hoo": /share left the payload in sessionStorage
   // (never in the URL). Read it once, remove it, and check it.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -312,12 +312,15 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
 
       {view === "home" && (
         <section className="home" aria-labelledby="home-headline">
-          <Eyes state={loading ? "thinking" : "idle"} label={ui.eyesLabel} />
+          <Owl state={loading ? "thinking" : "calm"} size="xl" label={ui.eyesLabel} />
           <h1 id="home-headline" className="home-headline">
-            {ui.homeHeadlineA} <br className="br-desktop" />
+            {ui.homeHeadlineA}
+            {lang === "zh" ? "" : " "}
             <span className="hl-mark">{ui.homeHeadlineB}</span>
+            {lang === "zh" ? "" : " "}
+            {ui.homeHeadlinePost}
           </h1>
-          <p className="home-lede">{ui.homeLede}</p>
+          <p className="home-lede">{ui.homeLine}</p>
           {/* ONE main button: the agent listens first, and detection decides the mode. */}
           <div className="home-actions">
             <button type="button" className="pill pill--ink pill--talk" onClick={() => setView("agent")}>

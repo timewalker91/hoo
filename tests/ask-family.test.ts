@@ -20,7 +20,7 @@ describe("buildAskFamilySummary", () => {
       link: LINK,
     });
     expect(s).toBe(
-      "I got a message and checked it with Second Look. Result: High risk. Warning signs: Asks you to pay with gift cards; Asks to keep it secret. Can you call me? https://second-look.example",
+      "I got a message and checked it with Hoo. Result: High risk. Warning signs: Asks you to pay with gift cards; Asks to keep it secret. Can you call me? https://second-look.example",
     );
     expect(s).not.toContain("Third reason");
     expect(ASK_FAMILY_MAX_REASONS).toBe(2);
@@ -29,7 +29,7 @@ describe("buildAskFamilySummary", () => {
   it("leaves out the warning-signs sentence when there are no reasons", () => {
     const s = buildAskFamilySummary({ lang: "en", resultTitle: "Be careful", reasons: [], link: LINK });
     expect(s).toBe(
-      "I got a message and checked it with Second Look. Result: Be careful. Can you call me? https://second-look.example",
+      "I got a message and checked it with Hoo. Result: Be careful. Can you call me? https://second-look.example",
     );
     expect(s).not.toContain("Warning signs");
   });

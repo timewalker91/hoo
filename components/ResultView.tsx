@@ -7,6 +7,7 @@ import { getDict, reasonText, type Lang } from "../src/lib/i18n.ts";
 import type { VerdictRule } from "../src/lib/verdict.ts";
 import { formatSeconds } from "../src/lib/format.ts";
 import { Stamp } from "./Stamp.tsx";
+import { Owl } from "./Owl.tsx";
 import { AlarmVerdict } from "./AlarmLight.tsx";
 import { AskFamily } from "./AskFamily.tsx";
 import { OnlyUsCard } from "./OnlyUsCard.tsx";
@@ -113,6 +114,14 @@ export function ResultView({
           <Stamp level={result.verdict.level} title={result.verdict.title} stampKey={stampKey} />
         )}
         <p className="verdict-explanation">{result.verdict.explanation}</p>
+        {/* Hoo in its state, small, in the result header. */}
+        <span className="verdict-owl">
+          <Owl
+            state={alarmKind === "alarm" ? "alert-red" : alarmKind === "warn" ? "alert-yellow" : "calm"}
+            size="sm"
+            label={ui.eyesLabel}
+          />
+        </span>
       </div>
       {result.verdict.partial && (
         <p className="partial-note" role="note">

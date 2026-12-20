@@ -12,10 +12,10 @@ import {
   type UtteranceLike,
 } from "../src/lib/agent-loop.ts";
 import type { AgentTurn } from "../src/lib/agent.ts";
-import { Eyes, type EyesState } from "./Eyes.tsx";
+import { Owl, type OwlState } from "./Owl.tsx";
 
 /**
- * "Talk to Second Look": the agent listens silently first and detection
+ * "Talk to Hoo": the agent listens silently first and detection
  * decides the mode (see src/lib/agent-loop.ts). It speaks only once someone
  * is talking to it, never on a call. Live captions of both sides, a big Stop,
  * override chips, and a typed fallback.
@@ -99,7 +99,7 @@ export function AgentMode({
     // A new language means a new recognizer; restart the loop.
   }, [lang]);
 
-  const eyes: EyesState =
+  const owl: OwlState =
     phase === "thinking" || phase === "complete" ? "thinking" : phase === "speaking" ? "speaking" : "listening";
   const status =
     phase === "thinking" ? ui.agentThinking : phase === "speaking" ? ui.agentSpeaking : phase === "complete" ? ui.agentChecking : null;
@@ -112,7 +112,7 @@ export function AgentMode({
   return (
     <section className="agent" aria-label={ui.homeTalk}>
       <div className="agent-head">
-        <Eyes state={eyes} size="md" label={ui.eyesLabel} />
+        <Owl state={owl} size="md" label={ui.eyesLabel} />
         <div className="agent-head-text">
           <h1 className="agent-title">{ui.agentListening}</h1>
           <p className="agent-hint">{ui.agentListeningHint}</p>

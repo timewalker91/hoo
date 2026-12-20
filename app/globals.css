@@ -3247,3 +3247,240 @@ main.app--result {
 .preview-block {
   border-top: 0;
 }
+
+/* ===========================================================================
+   HOO the owl (replaces the eyes). Geometry in components/Owl.tsx.
+   =========================================================================== */
+.owl {
+  display: inline-block;
+  line-height: 0;
+}
+.owl svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.owl--xl {
+  width: 190px;
+}
+.owl--lg {
+  width: 150px;
+}
+.owl--md {
+  width: 104px;
+}
+.owl--sm {
+  width: 64px;
+}
+.owl--xs {
+  width: 40px;
+}
+.owl-body,
+.owl-pupils,
+.owl-lids {
+  transform-box: view-box;
+}
+.owl-body {
+  transform-origin: 100px 120px;
+}
+.owl-lids {
+  transform-origin: 100px 96px;
+  transform: scaleY(0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* calm: blink every ~5 s + an occasional glance */
+  .owl--calm .owl-lids {
+    animation: owl-blink 5s infinite;
+  }
+  .owl--calm .owl-pupils {
+    animation: owl-look 7s ease-in-out infinite;
+  }
+  /* listening: head tilts ~10°, pupils lean to the side */
+  .owl--listening .owl-body {
+    animation: owl-tilt 0.5s ease-out both;
+  }
+  .owl--listening .owl-pupils {
+    animation: owl-lean 0.5s ease-out both;
+  }
+  .owl--listening .owl-lids {
+    animation: owl-blink 6s infinite;
+  }
+  /* thinking: pupils up-left, slow tilt */
+  .owl--thinking .owl-pupils {
+    animation: owl-up-left 0.6s ease-out both;
+  }
+  .owl--thinking .owl-body {
+    animation: owl-tilt-slow 2.4s ease-in-out infinite alternate;
+  }
+  /* speaking: a gentle bob */
+  .owl--speaking .owl-body {
+    animation: owl-bob 0.9s ease-in-out infinite;
+  }
+  /* alert-yellow: lean forward slightly */
+  .owl--alert-yellow .owl-body {
+    animation: owl-lean-forward 0.5s ease-out both;
+  }
+  /* alert-red: one quick puff */
+  .owl--alert-red .owl-body {
+    animation: owl-puff 0.45s ease-out 1 both;
+  }
+}
+@keyframes owl-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(0);
+  }
+  96% {
+    transform: scaleY(1);
+  }
+}
+@keyframes owl-look {
+  0%,
+  40% {
+    transform: translateX(0);
+  }
+  48%,
+  60% {
+    transform: translateX(5px);
+  }
+  68%,
+  80% {
+    transform: translateX(-5px);
+  }
+  88%,
+  100% {
+    transform: translateX(0);
+  }
+}
+@keyframes owl-tilt {
+  to {
+    transform: rotate(-10deg);
+  }
+}
+@keyframes owl-lean {
+  to {
+    transform: translateX(6px);
+  }
+}
+@keyframes owl-up-left {
+  to {
+    transform: translate(-6px, -6px);
+  }
+}
+@keyframes owl-tilt-slow {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@keyframes owl-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes owl-lean-forward {
+  to {
+    transform: scale(1.03) translateY(3px);
+  }
+}
+@keyframes owl-puff {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Wordmark: mini owl head + "Hoo" */
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+.owl-mark {
+  flex: none;
+}
+.wordmark--large {
+  font-size: 2.6rem;
+  gap: 12px;
+}
+
+/* Home with the owl */
+.home .owl {
+  margin-top: 4px;
+}
+.home-headline {
+  margin-top: 14px;
+}
+
+/* Alarm splash: the owl with the "!" on its chest. */
+@media (prefers-reduced-motion: no-preference) {
+  .alarm-splash-mark {
+    flex-direction: column;
+    gap: 0;
+    font-size: 30vmin;
+    padding-bottom: 0;
+  }
+  .alarm-splash-owl {
+    display: block;
+    width: 36vmin;
+    margin-bottom: -4vmin;
+  }
+  .alarm-splash-owl .owl {
+    width: 100%;
+  }
+  .alarm-splash-bang {
+    line-height: 0.9;
+  }
+  .alarm-head--warn .alarm-splash-bang {
+    color: var(--ink);
+  }
+}
+
+/* Result header: Hoo, small, in its state */
+.verdict-card {
+  padding-right: 110px;
+}
+.verdict-owl {
+  position: absolute;
+  right: 26px;
+  bottom: 18px;
+  z-index: 1;
+}
+.verdict-owl .owl {
+  width: 70px;
+}
+@media (max-width: 600px) {
+  .verdict-card {
+    padding-right: 84px;
+  }
+  .verdict-owl {
+    right: 14px;
+    bottom: 14px;
+  }
+  .verdict-owl .owl {
+    width: 54px;
+  }
+}
+
+/* On-a-call screen: Hoo, live */
+.listen-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}

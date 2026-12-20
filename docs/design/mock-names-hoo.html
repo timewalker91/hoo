@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name and character options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&family=Atkinson+Hyperlegible+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F5F8;--surface:#fff;--ink:#0B1220;--ink2:#1A2540;--muted:#5B6B80;--hl:#FFE14D;--red:#D3203A;--amber:#F5B700;
+--body:"Atkinson Hyperlegible Next",system-ui,-apple-system,"PingFang SC",sans-serif;--mono:"Atkinson Hyperlegible Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#DCE2E9;font-family:var(--body);color:var(--ink);-webkit-font-smoothing:antialiased}
+.top{max-width:1240px;margin:28px auto 0;padding:0 24px;font:500 14px/1.5 var(--mono);color:var(--muted)}
+.row{max-width:1240px;margin:22px auto 60px;padding:0 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+@media(max-width:1100px){.row{grid-template-columns:1fr;justify-items:center}}
+.opt h2{margin:0 0 4px;font:800 22px var(--body)}
+.opt .why{margin:0 0 14px;font-size:15px;color:var(--muted);min-height:44px}
+.phone{width:375px;height:780px;border-radius:46px;border:10px solid #0A0F1A;background:var(--bg);overflow:hidden;box-shadow:0 26px 60px rgba(11,18,32,.22);display:flex;flex-direction:column;padding:22px 22px 26px;position:relative}
+.bar{display:flex;justify-content:space-between;align-items:center}
+.brand{font:800 24px var(--body);letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.lang{font-size:14px;color:var(--muted)}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+h1{font:800 44px/1.02 var(--body);letter-spacing:-.035em;margin:18px 0 0}
+.sub{font-size:21px;line-height:1.35;color:var(--muted);margin:14px 0 0;font-weight:500}
+.mark{background:linear-gradient(transparent 38%,var(--hl) 38%,var(--hl) 92%,transparent 92%);padding:0 .1em}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;height:66px;border-radius:999px;background:var(--ink);color:#fff;font:800 22px var(--body);border:0;width:100%;box-shadow:0 12px 26px rgba(11,18,32,.24)}
+.btn svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.links{margin-top:14px;font-size:16px;text-align:center;color:var(--ink)}
+.links a{color:inherit;text-underline-offset:3px}
+.states{display:flex;gap:14px;justify-content:center;margin-top:10px}
+.states figure{margin:0;text-align:center;font:500 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.zh{font-size:14px;color:var(--muted);margin-top:8px}
+/* owl animation */
+.owl .lid{transform-origin:center;animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.owl .pupils{animation:look 7s ease-in-out infinite}
+@keyframes look{0%,40%{transform:translateX(0)}48%,60%{transform:translateX(5px)}68%,80%{transform:translateX(-5px)}88%,100%{transform:translateX(0)}}
+.nope{animation:shake 3.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes shake{0%,70%,100%{transform:rotate(0)}74%{transform:rotate(-8deg)}78%{transform:rotate(8deg)}82%{transform:rotate(-6deg)}86%{transform:rotate(4deg)}90%{transform:rotate(0)}}
+@media(prefers-reduced-motion:reduce){.owl .lid,.owl .pupils,.nope{animation:none}}
+</style>
+</head>
+<body>
+<p class="top">Three name + character + copy options, shown as the phone home screen. The layout underneath is the same in all three (one big button, small "type / screenshot" links); only name, character and words change. The owl and the face move a little (blink, glance, head-shake).</p>
+
+<div class="row">
+
+<!-- ================= A: HOO ================= -->
+<div class="opt">
+  <h2>A · Hoo <span style="font-weight:500;color:var(--muted)">(recommended)</span></h2>
+  <p class="why">An owl: watchful, sees in the dark. "Hoo" sounds like "who", the question every scam call is really about.</p>
+  <div class="phone">
+    <div class="bar"><div class="brand">
+      <svg width="30" height="30" viewBox="0 0 30 30"><path d="M5 9 L8 3 L12 7 H18 L22 3 L25 9 V22 a8 8 0 0 1 -8 8 H13 a8 8 0 0 1 -8 -8 Z" fill="#0B1220"/><circle cx="11" cy="15" r="4.6" fill="#FFE14D"/><circle cx="19" cy="15" r="4.6" fill="#FFE14D"/><circle cx="11" cy="15" r="2" fill="#0B1220"/><circle cx="19" cy="15" r="2" fill="#0B1220"/><path d="M15 18 l-1.6 2.4 h3.2z" fill="#F5B700"/></svg>
+      Hoo</div><span class="lang">中文 · ES</span></div>
+    <div class="stage">
+      <svg class="owl" width="200" height="214" viewBox="0 0 200 214" aria-label="Hoo the owl">
+        <!-- body -->
+        <path d="M34 62 L48 18 L76 46 H124 L152 18 L166 62 V150 a58 58 0 0 1 -58 58 H92 a58 58 0 0 1 -58 -58 Z" fill="#0B1220"/>
+        <!-- belly chevrons -->
+        <g stroke="#1E2A45" stroke-width="5" fill="none" stroke-linecap="round"><path d="M80 150 l10 8 l10 -8 l10 8 l10 -8"/><path d="M80 170 l10 8 l10 -8 l10 8 l10 -8"/><path d="M88 190 l12 8 l12 -8"/></g>
+        <!-- eye discs -->
+        <circle cx="72" cy="96" r="33" fill="#FFE14D"/><circle cx="128" cy="96" r="33" fill="#FFE14D"/>
+        <g class="pupils"><circle cx="72" cy="98" r="15" fill="#0B1220"/><circle cx="128" cy="98" r="15" fill="#0B1220"/><circle cx="77" cy="92" r="4.5" fill="#fff"/><circle cx="133" cy="92" r="4.5" fill="#fff"/></g>
+        <!-- lids for blink -->
+        <g class="lid"><circle cx="72" cy="96" r="33.5" fill="#0B1220"/><circle cx="128" cy="96" r="33.5" fill="#0B1220"/></g>
+        <!-- beak -->
+        <path d="M100 116 L91 130 H109 Z" fill="#F5B700"/>
+        <!-- feet -->
+        <rect x="74" y="204" width="18" height="10" rx="5" fill="#F5B700"/><rect x="108" y="204" width="18" height="10" rx="5" fill="#F5B700"/>
+      </svg>
+      <h1>Who's <span class="mark">really</span> calling?</h1>
+      <p class="sub">Ask Hoo before you pay.</p>
+      <p class="zh">中文：到底是谁？ · 付钱前，问问 Hoo。</p>
+    </div>
+    <button class="btn"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Ask Hoo</button>
+    <div class="links"><a href="#">Type or paste</a> · <a href="#">Add a screenshot</a></div>
+  </div>
+  <div class="states">
+    <figure><svg width="64" height="64" viewBox="0 0 200 214"><path d="M34 62 L48 18 L76 46 H124 L152 18 L166 62 V150 a58 58 0 0 1 -58 58 H92 a58 58 0 0 1 -58 -58 Z" fill="#0B1220"/><circle cx="72" cy="96" r="33" fill="#FFE14D"/><circle cx="128" cy="96" r="33" fill="#FFE14D"/><circle cx="72" cy="98" r="15" fill="#0B1220"/><circle cx="128" cy="98" r="15" fill="#0B1220"/><path d="M100 116 L91 130 H109 Z" fill="#F5B700"/></svg><figcaption>calm</figcaption></figure>
+    <figure><svg width="64" height="64" viewBox="0 0 200 214"><g transform="rotate(-10 100 110)"><path d="M34 62 L48 18 L76 46 H124 L152 18 L166 62 V150 a58 58 0 0 1 -58 58 H92 a58 58 0 0 1 -58 -58 Z" fill="#0B1220"/><circle cx="72" cy="96" r="33" fill="#FFE14D"/><circle cx="128" cy="96" r="33" fill="#FFE14D"/><circle cx="78" cy="94" r="15" fill="#0B1220"/><circle cx="134" cy="94" r="15" fill="#0B1220"/><path d="M100 116 L91 130 H109 Z" fill="#F5B700"/></g></svg><figcaption>listening</figcaption></figure>
+    <figure><svg width="64" height="64" viewBox="0 0 200 214"><path d="M34 70 L40 4 L78 46 H122 L160 4 L166 70 V150 a58 58 0 0 1 -58 58 H92 a58 58 0 0 1 -58 -58 Z" fill="#0B1220"/><circle cx="72" cy="96" r="36" fill="#D3203A"/><circle cx="128" cy="96" r="36" fill="#D3203A"/><circle cx="72" cy="96" r="22" fill="#fff"/><circle cx="128" cy="96" r="22" fill="#fff"/><circle cx="72" cy="96" r="8" fill="#0B1220"/><circle cx="128" cy="96" r="8" fill="#0B1220"/><path d="M100 118 L90 134 H110 Z" fill="#F5B700"/></svg><figcaption>scam!</figcaption></figure>
+  </div>
+</div>
+
+<!-- ================= B: WAIT ================= -->
+<div class="opt">
+  <h2>B · Wait.</h2>
+  <p class="why">No character. One word that is also the advice. Serious and direct, but there's no agent to talk to.</p>
+  <div class="phone">
+    <div class="bar"><div class="brand">Wait<span style="color:var(--red)">.</span></div><span class="lang">中文 · ES</span></div>
+    <div class="stage">
+      <svg width="170" height="170" viewBox="0 0 170 170" aria-label="Stop hand">
+        <circle cx="85" cy="85" r="82" fill="#0B1220"/>
+        <path d="M62 120 V64 a7 7 0 0 1 14 0 V86 M76 86 V52 a7 7 0 0 1 14 0 V86 M90 86 V56 a7 7 0 0 1 14 0 V90 M104 90 V70 a7 7 0 0 1 14 0 V108 c0 18 -12 30 -30 30 h-6 c-12 0 -20 -6 -26 -16 l-14 -24 a7 7 0 0 1 12 -8 l12 16" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1 style="font-size:56px">Wait.</h1>
+      <p class="sub" style="font-size:26px;color:var(--ink);font-weight:800;margin-top:6px">Is this a scam?</p>
+      <p class="sub">Ask before you pay.</p>
+    </div>
+    <button class="btn"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Ask now</button>
+    <div class="links"><a href="#">Type or paste</a> · <a href="#">Add a screenshot</a></div>
+  </div>
+</div>
+
+<!-- ================= C: NOPE ================= -->
+<div class="opt">
+  <h2>C · Nope</h2>
+  <p class="why">A round face that shakes its head at scams. Catchy and playful; maybe too light for someone who just lost money.</p>
+  <div class="phone">
+    <div class="bar"><div class="brand"><span style="display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--hl);box-shadow:inset 0 0 0 3px var(--ink)"></span>Nope</div><span class="lang">中文 · ES</span></div>
+    <div class="stage">
+      <svg class="nope" width="190" height="190" viewBox="0 0 190 190" aria-label="Nope face">
+        <circle cx="95" cy="95" r="86" fill="#FFE14D" stroke="#0B1220" stroke-width="8"/>
+        <ellipse cx="66" cy="84" rx="9" ry="13" fill="#0B1220"/><ellipse cx="124" cy="84" rx="9" ry="13" fill="#0B1220"/>
+        <path d="M54 62 l22 6 M136 62 l-22 6" stroke="#0B1220" stroke-width="7" stroke-linecap="round"/>
+        <path d="M70 128 H120" stroke="#0B1220" stroke-width="8" stroke-linecap="round"/>
+      </svg>
+      <h1>Scam? <span class="mark">Nope.</span></h1>
+      <p class="sub">Show me. I'll catch it.</p>
+    </div>
+    <button class="btn"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Ask Nope</button>
+    <div class="links"><a href="#">Type or paste</a> · <a href="#">Add a screenshot</a></div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

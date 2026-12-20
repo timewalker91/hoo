@@ -1,4 +1,5 @@
 import type { AlarmKind } from "../src/lib/alarm.ts";
+import { Owl } from "./Owl.tsx";
 
 /**
  * The alarm for "High risk" / "Reported scam" (red) and "Be careful" (bright
@@ -23,7 +24,13 @@ export function AlarmVerdict({ kind, title }: { kind: AlarmKind; title: string }
         <div className="alarm-wash-glow" />
       </div>
       <div className="alarm-splash" aria-hidden="true">
-        <span className="alarm-splash-mark">!</span>
+        <span className="alarm-splash-mark">
+          {/* Hoo, wide-eyed, with the "!" on its chest. */}
+          <span className="alarm-splash-owl">
+            <Owl state={kind === "alarm" ? "alert-red" : "alert-yellow"} size="md" label="" />
+          </span>
+          <span className="alarm-splash-bang">!</span>
+        </span>
       </div>
       <div className="verdict-head">
         <span className="alarm-badge" aria-hidden="true">

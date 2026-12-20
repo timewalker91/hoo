@@ -30,14 +30,13 @@ const monoFont = localFont({
 
 
 export const metadata: Metadata = {
-  title: "Second Look",
-  description:
-    "Got a message that feels off? Paste it and get a clear second opinion before money moves.",
+  title: "Hoo — ask before you pay",
+  description: "Who's really calling? Ask Hoo about a suspicious call, text or email before you pay.",
   icons: {
     icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
   },
-  appleWebApp: { capable: true, title: "Second Look", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Hoo", statusBarStyle: "default" },
 };
 
 // Pinch-zoom stays allowed (no maximumScale): older eyes need it.

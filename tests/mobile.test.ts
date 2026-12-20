@@ -18,7 +18,7 @@ describe("web app manifest", () => {
 
   it("has what browsers need to install it", () => {
     expect(m.name).toBeTruthy();
-    expect(m.short_name).toBe("Second Look");
+    expect(m.short_name).toBe("Hoo");
     expect(m.start_url).toBe("/");
     expect(m.display).toBe("standalone");
     expect(m.theme_color).toMatch(/^#[0-9A-F]{6}$/i);

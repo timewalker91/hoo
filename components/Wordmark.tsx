@@ -1,12 +1,14 @@
+import { OwlMark } from "./Owl.tsx";
+
 /**
- * The wordmark: "Second Look" with a yellow highlighter swipe behind "Look" —
- * the same gesture the app uses to mark a message, in one restrained stroke.
- * The app icons carry the same mark (Second / Look on a yellow swipe).
+ * The wordmark: the mini owl head + "Hoo" (heavy 800). The app icons carry
+ * the same mini owl head.
  */
 export function Wordmark({ large }: { large?: boolean }) {
   return (
     <span className={`wordmark${large ? " wordmark--large" : ""}`}>
-      Second <span className="wordmark-look">Look</span>
+      <OwlMark size={large ? 44 : 30} />
+      <span className="wordmark-text">Hoo</span>
     </span>
   );
 }
