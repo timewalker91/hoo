@@ -23,9 +23,14 @@ import { appendTranscript } from "../src/lib/speech.ts";
 import { SHARED_STORAGE_KEY, type SharedPayload } from "../src/lib/share-target.ts";
 import { Wordmark } from "./Wordmark.tsx";
 import { Eyes } from "./Eyes.tsx";
+import { ArrowIcon, BackIcon, ImageIcon, MicIcon } from "./Icons.tsx";
 import { ResultView } from "./ResultView.tsx";
 import { MicButton, useSpeechSupported, VoiceNote } from "./MicButton.tsx";
 import { ListenMode } from "./ListenMode.tsx";
+import { AgentMode } from "./AgentMode.tsx";
+import { CallGuard } from "./CallGuard.tsx";
+import { buildGuardSummary, type CallGuardReason } from "../src/lib/call-guard.ts";
+import { speakLine, verdictSpeech } from "../src/lib/speak.ts";
 
 const MAX_TEXT_LENGTH = 8000;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -41,7 +46,7 @@ const EXAMPLE_WITHDRAWAL =
   "Your account on vaultpath-invest.example now shows $86,400 in profit! You just need to pay the 10% withdrawal tax of $8,640 before the funds can be released. Send it via USDT to the wallet address in the app.";
 
 /** Which screen is showing. Every path ends in the same /api/check result. */
-export type View = "home" | "compose" | "call" | "result";
+export type View = "home" | "agent" | "compose" | "call" | "guard" | "result";
 
 /**
  * Step 12 home: phone-first. The agent (a second pair of eyes), a headline,
@@ -61,6 +66,9 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
   const error = check.error ? getDict(lang).ui[check.error] : null;
   const [lastPayload, setLastPayload] = useState<CheckPayload | null>(null);
   const [stampKey, setStampKey] = useState(0);
+  // How the on-a-call screen was reached: auto-detected (start at once) or not.
+  const [callAuto, setCallAuto] = useState(false);
+  const [guardIntro, setGuardIntro] = useState<string | undefined>(undefined);
   const topRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const speechSupported = useSpeechSupported();
@@ -152,7 +160,41 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
 
   function goHome() {
     setView("home");
+    setCallAuto(false);
+    setGuardIntro(undefined);
     dispatch({ type: "reset" });
+  }
+
+  /** The agent heard a two-person conversation: go silent, on-a-call mode. */
+  function agentHeardCall() {
+    setCallAuto(true);
+    setView("call");
+  }
+
+  /** The mic can't start or was taken away: the phone is probably on a call. */
+  function micUnavailable() {
+    setGuardIntro(ui.agentMicFail);
+    setView("guard");
+  }
+
+  /** The agent says the account is complete: code checks it; then speak the result. */
+  async function agentComplete(account: string, kind: "call" | "message" | "email") {
+    const payload: CheckPayload =
+      kind === "call" ? { text: account, mode: "call" } : { text: account, mode: kind === "email" ? "email" : "text" };
+    const outcome = await postCheck(payload, lang);
+    if (outcome?.type === "success") speakLine(verdictSpeech(outcome.result, lang), lang);
+  }
+
+  function guardHungUp(reasons: CallGuardReason[], onlyUsFailed: boolean) {
+    void postCheck(
+      {
+        text: buildGuardSummary(lang, reasons, onlyUsFailed),
+        mode: "call",
+        call_guard: reasons,
+        ...(onlyUsFailed ? { only_us_failed: true } : {}),
+      },
+      lang,
+    );
   }
 
   function handleImageFile(file: File) {
@@ -272,15 +314,14 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
         <section className="home" aria-labelledby="home-headline">
           <Eyes state={loading ? "thinking" : "idle"} label={ui.eyesLabel} />
           <h1 id="home-headline" className="home-headline">
-            {ui.homeHeadlineA} <span className="hl-mark">{ui.homeHeadlineB}</span>
+            {ui.homeHeadlineA} <br className="br-desktop" />
+            <span className="hl-mark">{ui.homeHeadlineB}</span>
           </h1>
           <p className="home-lede">{ui.homeLede}</p>
           {/* ONE main button: the agent listens first, and detection decides the mode. */}
           <div className="home-actions">
-            <button type="button" className="pill pill--ink pill--talk" onClick={() => setView("call")}>
-              <span className="pill-emoji" aria-hidden="true">
-                🎙
-              </span>
+            <button type="button" className="pill pill--ink pill--talk" onClick={() => setView("agent")}>
+              <MicIcon />
               {ui.homeTalk}
             </button>
           </div>
@@ -297,19 +338,49 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
         </section>
       )}
 
+      {view === "agent" && (
+        <section className="panel">
+          <AgentMode
+            lang={lang}
+            onLiveCall={agentHeardCall}
+            onMicFail={micUnavailable}
+            onComplete={(account, kind) => void agentComplete(account, kind)}
+            onTypeInstead={() => setView("compose")}
+            onBack={goHome}
+          />
+        </section>
+      )}
+
       {view === "call" && (
         <section className="panel">
           <button type="button" className="back-pill" onClick={goHome}>
-            ← {ui.backHome}
+            <BackIcon /> {ui.backHome}
           </button>
-          <ListenMode lang={lang} busy={loading} onCheck={onCallCheck} onBack={goHome} />
+          <ListenMode
+            lang={lang}
+            busy={loading}
+            onCheck={onCallCheck}
+            onBack={goHome}
+            autoStart={callAuto}
+            banner={callAuto ? ui.agentLiveCallBanner : undefined}
+            onMicFail={micUnavailable}
+          />
+        </section>
+      )}
+
+      {view === "guard" && (
+        <section className="panel">
+          <button type="button" className="back-pill" onClick={goHome}>
+            <BackIcon /> {ui.backHome}
+          </button>
+          <CallGuard lang={lang} busy={loading} intro={guardIntro} onHungUp={guardHungUp} />
         </section>
       )}
 
       {view === "compose" && (
         <section className="panel">
           <button type="button" className="back-pill" onClick={goHome}>
-            ← {ui.backHome}
+            <BackIcon /> {ui.backHome}
           </button>
           <form
             className="compose"
@@ -358,6 +429,7 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
                 <div className="composer-tools">
                   {hasKey ? (
                     <button type="button" className="tool" disabled={loading} onClick={pickScreenshot}>
+                      <ImageIcon />
                       {ui.screenshotButton}
                     </button>
                   ) : (
@@ -378,7 +450,7 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
                   )}
                 </div>
                 <button type="submit" className="pill pill--ink pill--check" disabled={loading}>
-                  {loading ? ui.checking : ui.checkButton} <span aria-hidden="true">→</span>
+                  {loading ? ui.checking : ui.checkButton} <ArrowIcon />
                 </button>
               </div>
             </div>
@@ -416,7 +488,7 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
       {view === "result" && result && checkedText !== null && (
         <section className="panel panel--result" aria-live="polite">
           <button type="button" className="back-pill" onClick={goHome}>
-            ← {ui.checkAnother}
+            <BackIcon /> {ui.checkAnother}
           </button>
           <ResultView
             result={result}

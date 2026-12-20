@@ -171,6 +171,42 @@ export type UiKey =
   | "eyesLabel"
   | "backHome"
   | "checkAnother"
+  | "agentListening"
+  | "agentListeningHint"
+  | "agentThinking"
+  | "agentSpeaking"
+  | "agentStop"
+  | "agentTypeHere"
+  | "agentSend"
+  | "agentYou"
+  | "agentMe"
+  | "agentLiveCallBanner"
+  | "agentMicFail"
+  | "agentChipCall"
+  | "agentChipTalk"
+  | "agentChipTap"
+  | "agentUnclear"
+  | "agentError"
+  | "agentOff"
+  | "agentChecking"
+  | "guardTitle"
+  | "guardIntro"
+  | "guardMoney"
+  | "guardCode"
+  | "guardApp"
+  | "guardSecret"
+  | "guardDetails"
+  | "guardHangUp"
+  | "guardWhyMoney"
+  | "guardWhyCode"
+  | "guardWhyApp"
+  | "guardWhySecret"
+  | "guardWhyDetails"
+  | "guardCallBack"
+  | "guardHungUp"
+  | "guardSummaryLead"
+  | "guardSummaryAsked"
+  | "guardSummaryCouldnt"
   | "kindLabel"
   | "kindText"
   | "kindCall"
@@ -245,6 +281,8 @@ const EN: Dict = {
     "pattern:authority_claim": "Claims to be the police, an embassy or immigration.",
     failed_only_us_check:
       "You asked something only the real one would know, and they couldn't answer or pushed back.",
+    call_guard_red_flag:
+      "During the call you tapped what they asked for: money, a code, an app, secrecy or personal details.",
     authority_with_ask:
       "It claims to be the police, an embassy or immigration and asks for money or login details. They never do that by phone or text.",
     new_domain_with_scam_type:
@@ -309,6 +347,42 @@ const EN: Dict = {
     eyesLabel: "Second Look, your second pair of eyes",
     backHome: "Back",
     checkAnother: "Check another",
+    agentListening: "I'm listening.",
+    agentListeningHint: "Tell me what happened, or put your call on speaker.",
+    agentThinking: "Thinking…",
+    agentSpeaking: "Speaking…",
+    agentStop: "Stop",
+    agentTypeHere: "or type here",
+    agentSend: "Send",
+    agentYou: "You",
+    agentMe: "Second Look",
+    agentLiveCallBanner: "Sounds like you're on a call. I'll stay quiet and warn you on screen.",
+    agentMicFail: "Looks like your phone is on a call. Tap what they're asking for.",
+    agentChipCall: "I'm on a call",
+    agentChipTalk: "Talk to me",
+    agentChipTap: "Tap screen instead",
+    agentUnclear: "Is this a call, or are you talking to me?",
+    agentError: "I couldn't reach the assistant just now. You can type instead.",
+    agentOff: "Voice help is paused right now. Type what happened instead.",
+    agentChecking: "Checking what you told me…",
+    guardTitle: "What are they asking for?",
+    guardIntro: "Your phone's microphone is busy with the call, so this screen works by tapping. Tap anything they asked for.",
+    guardMoney: "Money · gift cards · crypto",
+    guardCode: "A code or password",
+    guardApp: "Install an app · control your computer",
+    guardSecret: "Keep it secret · don't hang up",
+    guardDetails: "Personal details",
+    guardHangUp: "Hang up now",
+    guardWhyMoney: "Real banks, agencies and family never need gift cards, crypto or a wire right now.",
+    guardWhyCode: "A code or password lets them into your account. Nobody real asks for it.",
+    guardWhyApp: "An app that controls your computer or phone hands them your bank.",
+    guardWhySecret: "Being told to keep it secret or stay on the line is how they stop you checking.",
+    guardWhyDetails: "Your Social Security number, card or bank details are exactly what they're after.",
+    guardCallBack: "Call them back on a number you trust.",
+    guardHungUp: "I hung up",
+    guardSummaryLead: "During a phone call I tapped what the caller was asking for (Call Guard).",
+    guardSummaryAsked: "They asked for:",
+    guardSummaryCouldnt: "I asked something only the real person would know, and they couldn't answer.",
     kindLabel: "Checking as:",
     kindText: "Text or chat",
     kindCall: "Phone call I had",
@@ -520,6 +594,7 @@ const ZH: Dict = {
     "pattern:pay_or_login_ask": "要求您付款或汇钱，或提供登录或银行卡信息。",
     "pattern:authority_claim": "自称是公安、大使馆或移民局。",
     failed_only_us_check: "您问了只有本人知道的事，对方答不上来或推脱了。",
+    call_guard_red_flag: "通话中，您点按了对方要的东西：钱、验证码、应用、保密或个人信息。",
     authority_with_ask: "自称是公安、大使馆或移民局，并且要钱或要登录信息。这些机构从不通过电话或短信这样要求。",
     new_domain_with_scam_type: "消息中的网站在最近 90 天内注册，而且消息有诈骗迹象。",
     model_claim_only: "消息显示出可能的诈骗迹象，但还没有强有力的证据。",
@@ -613,6 +688,42 @@ const ZH: Dict = {
     eyesLabel: "Second Look，您的第二双眼睛",
     backHome: "返回",
     checkAnother: "再查一条",
+    agentListening: "我在听。",
+    agentListeningHint: "告诉我发生了什么，或者把电话开成免提。",
+    agentThinking: "正在想…",
+    agentSpeaking: "正在说…",
+    agentStop: "停止",
+    agentTypeHere: "或者在这里打字",
+    agentSend: "发送",
+    agentYou: "您",
+    agentMe: "Second Look",
+    agentLiveCallBanner: "听起来您正在通话。我不出声，有问题会在屏幕上提醒您。",
+    agentMicFail: "看起来您的手机正在通话。点一下对方在要什么。",
+    agentChipCall: "我在通话",
+    agentChipTalk: "跟我说",
+    agentChipTap: "改用点按屏幕",
+    agentUnclear: "这是一通电话，还是您在跟我说话？",
+    agentError: "暂时连不上助手。您可以改为打字。",
+    agentOff: "语音帮助暂时停用。请改为打字说明发生了什么。",
+    agentChecking: "正在检查您说的情况…",
+    guardTitle: "对方在要什么？",
+    guardIntro: "手机的麦克风正在通话中使用，所以这个页面靠点按。对方要了什么，就点什么。",
+    guardMoney: "钱 · 礼品卡 · 加密货币",
+    guardCode: "验证码或密码",
+    guardApp: "安装应用 · 控制您的电脑",
+    guardSecret: "要您保密 · 别挂电话",
+    guardDetails: "个人信息",
+    guardHangUp: "马上挂断",
+    guardWhyMoney: "真正的银行、机构和家人，从来不会要您马上用礼品卡、加密货币或电汇付钱。",
+    guardWhyCode: "验证码或密码能让他们进入您的账户。真正的人从不会要。",
+    guardWhyApp: "能控制您电脑或手机的应用，等于把银行账户交给他们。",
+    guardWhySecret: "让您保密或别挂电话，就是为了不让您去核实。",
+    guardWhyDetails: "您的社会安全号码、银行卡或银行信息，正是他们想要的。",
+    guardCallBack: "用您信得过的号码打回去。",
+    guardHungUp: "我已经挂断了",
+    guardSummaryLead: "通话中，我点按了来电的人在要什么（通话守护）。",
+    guardSummaryAsked: "对方要的是：",
+    guardSummaryCouldnt: "我问了只有真人才知道的事，对方答不上来。",
     kindLabel: "按以下类型检查：",
     kindText: "短信或聊天",
     kindCall: "我接到的电话",
@@ -812,6 +923,8 @@ const ES: Dict = {
     "pattern:authority_claim": "Dice ser la policía, una embajada o inmigración.",
     failed_only_us_check:
       "Preguntó algo que solo la persona real sabría, y no supo responder o se puso a la defensiva.",
+    call_guard_red_flag:
+      "Durante la llamada tocó lo que le pedían: dinero, un código, una app, guardar el secreto o datos personales.",
     authority_with_ask:
       "Dice ser la policía, una embajada o inmigración y pide dinero o datos de acceso. Nunca lo hacen por teléfono o mensaje.",
     new_domain_with_scam_type:
@@ -909,6 +1022,42 @@ const ES: Dict = {
     eyesLabel: "Second Look, su segundo par de ojos",
     backHome: "Volver",
     checkAnother: "Revisar otro",
+    agentListening: "Le escucho.",
+    agentListeningHint: "Cuénteme qué pasó, o ponga su llamada en altavoz.",
+    agentThinking: "Pensando…",
+    agentSpeaking: "Hablando…",
+    agentStop: "Parar",
+    agentTypeHere: "o escriba aquí",
+    agentSend: "Enviar",
+    agentYou: "Usted",
+    agentMe: "Second Look",
+    agentLiveCallBanner: "Parece que está en una llamada. Me quedo en silencio y le aviso en la pantalla.",
+    agentMicFail: "Parece que su teléfono está en una llamada. Toque lo que le están pidiendo.",
+    agentChipCall: "Estoy en una llamada",
+    agentChipTalk: "Hábleme",
+    agentChipTap: "Usar la pantalla táctil",
+    agentUnclear: "¿Es una llamada o me está hablando a mí?",
+    agentError: "No pude conectar con el asistente. Puede escribir en su lugar.",
+    agentOff: "La ayuda por voz está en pausa. Escriba lo que pasó.",
+    agentChecking: "Revisando lo que me contó…",
+    guardTitle: "¿Qué le están pidiendo?",
+    guardIntro: "El micrófono del teléfono está ocupado con la llamada, así que esta pantalla funciona tocando. Toque lo que le pidieron.",
+    guardMoney: "Dinero · tarjetas de regalo · cripto",
+    guardCode: "Un código o una contraseña",
+    guardApp: "Instalar una app · controlar su computadora",
+    guardSecret: "Guardar el secreto · no colgar",
+    guardDetails: "Datos personales",
+    guardHangUp: "Cuelgue ahora",
+    guardWhyMoney: "Ningún banco, agencia o familiar de verdad necesita tarjetas de regalo, cripto o una transferencia ahora mismo.",
+    guardWhyCode: "Un código o una contraseña les da acceso a su cuenta. Nadie de verdad se lo pide.",
+    guardWhyApp: "Una app que controla su computadora o teléfono les entrega su banco.",
+    guardWhySecret: "Pedirle que guarde el secreto o que no cuelgue es la forma de impedir que lo verifique.",
+    guardWhyDetails: "Su número de Seguro Social, su tarjeta o sus datos bancarios son justo lo que buscan.",
+    guardCallBack: "Llame de vuelta a un número de confianza.",
+    guardHungUp: "Ya colgué",
+    guardSummaryLead: "Durante una llamada toqué lo que me pedía quien llamaba (Guardián de llamadas).",
+    guardSummaryAsked: "Me pidieron:",
+    guardSummaryCouldnt: "Pregunté algo que solo la persona real sabría, y no supo responder.",
     kindLabel: "Revisando como:",
     kindText: "Texto o chat",
     kindCall: "Llamada que recibí",

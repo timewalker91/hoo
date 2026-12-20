@@ -237,6 +237,23 @@ export function getListenLimiter(): RateLimiter {
   return listenLimiter;
 }
 
+/** /api/agent: AGENT_PER_IP (30) turns per AGENT_WINDOW_MINUTES (10), same daily cap. */
+export function agentLimitConfigFromEnv(env: Record<string, string | undefined> = process.env): RateLimitConfig {
+  return {
+    perIp: intFromEnv(env.AGENT_PER_IP, 30),
+    windowMs: Math.max(1, intFromEnv(env.AGENT_WINDOW_MINUTES, 10)) * 60_000,
+    dailyCap: intFromEnv(env.RATE_LIMIT_DAILY, 500),
+  };
+}
+
+let agentLimiter: RateLimiter | null = null;
+
+/** Limiter for /api/agent (per IP + the shared daily cap). */
+export function getAgentLimiter(): RateLimiter {
+  agentLimiter ??= createRateLimiter(agentLimitConfigFromEnv(), Date.now, { daily: sharedDaily });
+  return agentLimiter;
+}
+
 /** LIVE_MODEL=off: skip every model call (code checks only). */
 export function liveModelOff(env: Record<string, string | undefined> = process.env): boolean {
   return (env.LIVE_MODEL ?? "").trim().toLowerCase() === "off";
