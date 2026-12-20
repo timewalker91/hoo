@@ -1,12 +1,13 @@
 import { notFound } from "next/navigation";
 import { Wordmark } from "../../../components/Wordmark.tsx";
+import { Owl } from "../../../components/Owl.tsx";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Dev-only cover image for the submission: 1920 x 1080, screenshotted to
- * docs/cover.png. Same design system as the app (paper, ink, highlighter,
- * red pen, stencil verdict word). 404 in production.
+ * docs/cover.png. Same design system as the app (bg #F3F5F8, ink, the one
+ * highlighter mark, the red verdict card, Hoo the owl). 404 in production.
  */
 export default function CoverPage() {
   if (process.env.NODE_ENV === "production") {
@@ -15,46 +16,40 @@ export default function CoverPage() {
   return (
     <div className="cover">
       <div className="cover-left">
+        <div className="cover-owl">
+          <Owl state="calm" size="xl" label="Hoo the owl" />
+        </div>
         <Wordmark large />
         <h1 className="cover-headline">
-          A <span className="cover-hl">second pair of eyes</span> on scam texts, emails and calls, for
-          older adults and their families
+          Scam <span className="hl-mark">or not?</span>
         </h1>
-        <p className="cover-built">Built with Fireworks Nexus</p>
+        <p className="cover-line">Hoo tells you in seconds.</p>
       </div>
       <div className="cover-right">
-        <div className="cover-sheet">
+        <div className="cover-card">
           <div className="cover-verdict">
-            <span className="alarm-badge cover-badge" aria-hidden="true">
+            <span className="cover-bang" aria-hidden="true">
               !
             </span>
-            <span className="verdict-word cover-word">High risk</span>
+            <span className="cover-word">High risk</span>
           </div>
-          <p className="cover-msg">
-            Your account on vaultpath-invest.example now shows $86,400 in profit! You just need to{" "}
-            <mark className="hl">
-              pay the 10% withdrawal tax of $8,640
-              <sup className="note-ref">1</sup>
-            </mark>{" "}
-            before the funds can be released.{" "}
-            <mark className="hl">
-              Send it via USDT to the wallet address in the app
-              <sup className="note-ref">2</sup>
-            </mark>
-            .
+          <p className="cover-explain">Strong signs of a scam — stop now and check before you pay anything.</p>
+          <div className="cover-quote">
+            <p>
+              Your account now shows $86,400 in profit! You just need to{" "}
+              <mark className="cover-mark">pay the 10% withdrawal tax of $8,640</mark> before the funds can be
+              released.
+            </p>
+          </div>
+          <p className="cover-why">
+            <span className="cover-note-num" aria-hidden="true">
+              1
+            </span>
+            A fee or tax demanded before you can withdraw
           </p>
         </div>
-        <ol className="cover-notes">
-          <li>
-            <span className="cover-note-num">1</span>
-            <span>A fee or tax demanded before you can withdraw</span>
-          </li>
-          <li>
-            <span className="cover-note-num">2</span>
-            <span>Asks for crypto payment to unlock a payout</span>
-          </li>
-        </ol>
       </div>
+      <p className="cover-built">Built with Fireworks Nexus</p>
     </div>
   );
 }

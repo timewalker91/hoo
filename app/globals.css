@@ -1753,123 +1753,170 @@ details[open] > summary.paid-method-summary::before,
   font-weight: 600;
 }
 
-/* ---- 9f: cover image (1920 x 1080, /dev/cover → docs/cover.png) ---- */
+/* ---- 9f/12h: cover image (1920 x 1080, /dev/cover → docs/cover.png) ---- */
 .cover {
   position: relative;
   width: 1920px;
   height: 1080px;
   overflow: hidden;
   box-sizing: border-box;
-  padding: 92px 112px 88px;
-  background: var(--paper);
+  padding: 88px 120px 120px;
+  background: var(--bg);
   color: var(--ink);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 900px;
-  gap: 72px;
+  grid-template-columns: minmax(0, 1fr) 800px;
+  gap: 96px;
+  align-items: center;
 }
 .cover-left {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  align-items: flex-start;
   min-width: 0;
-  padding: 8px 0 12px;
+}
+.cover-owl {
+  width: 380px;
+  margin-bottom: 30px;
+}
+.cover-owl .owl {
+  width: 380px;
+}
+.cover-owl .owl,
+.cover-owl .owl * {
+  animation: none !important;
 }
 .cover-left .wordmark {
-  font-size: 3.2rem;
+  font-size: 3.4rem;
   line-height: 1.1;
 }
 .cover-headline {
   margin: 0;
-  font-size: 4.15rem;
-  line-height: 1.16;
-  font-weight: 700;
-  letter-spacing: -0.018em;
-  max-width: 15.5ch;
 }
-.cover-hl {
-  padding: 0 0.08em;
-  background: linear-gradient(transparent 52%, var(--highlighter) 52%, var(--highlighter) 94%, transparent 94%);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+.cover-headline {
+  margin: 30px 0 0;
+  font-weight: 800;
+  font-size: 7rem;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.cover-headline .hl-mark {
+  padding: 0 0.12em;
+}
+.cover-line {
+  margin: 28px 0 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--muted);
 }
 .cover-built {
+  position: absolute;
+  left: 120px;
+  bottom: 64px;
   margin: 0;
-  font-family: var(--type-mono);
-  font-size: 1.45rem;
-  color: var(--ink);
-  text-decoration: underline 3px var(--redpen);
-  text-underline-offset: 9px;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 .cover-right {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: 36px;
   min-width: 0;
 }
-.cover-sheet {
+.cover-card {
   position: relative;
-  padding: 54px 60px 56px;
-  background-color: var(--sheet);
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  box-shadow:
-    0 2px 0 rgba(15, 27, 45, 0.06),
-    0 26px 60px rgba(15, 27, 45, 0.12);
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 55px,
-    rgba(169, 193, 214, 0.45) 55px,
-    rgba(169, 193, 214, 0.45) 56px
-  );
-  background-position: 0 26px;
-  transform: rotate(-1.1deg);
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 46px 46px 42px;
+  border-radius: 40px;
+  background: var(--red);
+  color: #ffffff;
+  box-shadow: 0 30px 70px rgba(211, 32, 58, 0.28);
+  display: grid;
+  gap: 22px;
+}
+.cover-card::after {
+  content: "";
+  position: absolute;
+  right: -130px;
+  top: -130px;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  border: 62px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
 }
 .cover-verdict {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 22px;
-  margin-bottom: 26px;
 }
-.cover-badge {
-  /* The app's badge fades in after the alarm splash; on the static cover it is simply there. */
-  animation: none !important;
-  opacity: 1 !important;
-  transform: none !important;
+.cover-bang {
+  flex: none;
   width: 92px;
   height: 92px;
-  font-size: 4.6rem;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--red);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 4.4rem;
+  line-height: 1;
   padding-bottom: 6px;
-  box-shadow: 0 0 0 7px rgba(211, 32, 58, 0.16);
 }
 .cover-word {
-  font-size: 6.4rem;
-  letter-spacing: 0.035em;
+  font-weight: 800;
+  font-size: 4.8rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
-.cover-msg {
+.cover-explain {
+  position: relative;
+  z-index: 1;
   margin: 0;
-  font-size: 2.1rem;
-  line-height: 56px;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.94);
+  max-width: 26ch;
 }
-.cover-msg .note-ref {
-  font-size: 0.55em;
+.cover-quote {
+  position: relative;
+  z-index: 1;
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 24px;
+  padding: 26px 28px;
 }
-.cover-notes {
-  list-style: none;
+.cover-quote p {
   margin: 0;
-  padding: 0 0 0 28px;
-  display: grid;
-  gap: 14px;
+  font-size: 1.6rem;
+  line-height: 1.5;
 }
-.cover-notes li {
+.cover-mark {
+  background: linear-gradient(176deg, transparent 0 34%, var(--highlighter) 34% 94%, transparent 94%);
+  color: inherit;
+  padding: 0 0.1em;
+  border-radius: 0.2em 0.12em 0.25em 0.15em;
+  font-weight: 700;
+}
+.cover-why {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 16px;
-  color: var(--redpen);
-  font-size: 1.55rem;
+  gap: 14px;
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 700;
   line-height: 1.3;
-  font-weight: 600;
 }
 .cover-note-num {
   flex: none;
@@ -1879,9 +1926,10 @@ details[open] > summary.paid-method-summary::before,
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 2.5px solid var(--redpen);
-  font-weight: 700;
-  font-size: 1.35rem;
+  background: #ffffff;
+  color: var(--red);
+  font-weight: 800;
+  font-size: 1.4rem;
   line-height: 1;
 }
 

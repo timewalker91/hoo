@@ -85,7 +85,7 @@ Available in **English, 中文 (Simplified Chinese), and Español**.
 
 *On a call (static fixture of the mid-call state — the live version uses the microphone): code patterns fire the red banner, the AI adds amber notes only.*
 
-The cover image for the submission is `docs/cover.png` (1920 × 1080, rendered from the dev-only `/dev/cover` route).
+The cover image for the submission is `docs/cover.png` (1920 × 1080: Hoo the owl, the wordmark, "Scam or not?" and a small High risk card; rendered from the dev-only `/dev/cover` route).
 
 ## How it works
 
