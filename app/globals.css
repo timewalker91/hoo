@@ -1,21 +1,33 @@
 /* ---------------------------------------------------------------------------
-   Second Look — theme tokens.
-   Every color and font lives here so the theme can be swapped later.
-   Concept: "a careful family member marked up your message" — a printed
-   letter with yellow highlighter and red pen, and a verdict ink stamp.
-   No green anywhere: we never say "safe".
+   Second Look — theme tokens (Step 12 design: phone-first voice agent).
+   Calm surfaces, black pill buttons, generous space. The yellow highlighter
+   is the ONE decorative signature (wordmark, one headline word, evidence
+   quotes). Red appears only when something is wrong. No green anywhere: we
+   never say "safe". The old names (--paper, --sheet, --redpen, --rule,
+   --slate) are kept as aliases so every component picks up the new palette.
 --------------------------------------------------------------------------- */
 :root {
-  --paper: #eef3f6; /* cool bank-form blue-gray page background */
-  --sheet: #ffffff; /* the message sheet */
-  --ink: #0f1b2d; /* text */
-  --redpen: #c8102e; /* margin notes; high-risk / reported stamp */
-  --highlighter: #ffe14d; /* behind quoted red flags */
-  --rule: #a9c1d6; /* ruled lines and dividers, like a notepad */
-  --amber: #b45309; /* "careful" stamp */
-  --alarm-yellow: #ffd000; /* "be careful" alarm: bright road-sign yellow, ink mark */
-  --amber-ink: #a04a06; /* amber dark enough for text on paper (5.4:1) */
-  --slate: #3f5368; /* "no signs found" stamp, quiet text */
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --muted: #5b6b80;
+  --line: #e2e7ee;
+  --red: #d3203a;
+  --red-tint: #fcebee;
+  --amber-tint: #fff6d6;
+  --r-xl: 32px;
+  --r-lg: 24px;
+  --r-md: 16px;
+
+  --paper: var(--bg); /* page background */
+  --sheet: var(--surface); /* cards */
+  --ink: #0b1220; /* text, black pill buttons */
+  --redpen: var(--red); /* red only when something is wrong */
+  --highlighter: #ffe14d; /* the one decorative signature */
+  --rule: var(--line); /* hairlines */
+  --amber: #f5b700; /* "be careful" accents (borders, fills — not text) */
+  --alarm-yellow: #f5b700; /* "be careful" alarm: ink mark on yellow */
+  --amber-ink: #8a5a00; /* amber dark enough for text on white (6.1:1) */
+  --slate: var(--muted); /* quiet text */
 
   --max-width: 760px;
   --base-size: 20px;
@@ -36,7 +48,8 @@ html {
 body {
   --type-body: var(--font-body), "Atkinson Hyperlegible", "PingFang SC", "Noto Sans SC", sans-serif;
   --type-mono: var(--font-mono), "Atkinson Hyperlegible Mono", ui-monospace, Menlo, monospace;
-  --type-stamp: var(--font-stamp), "Big Shoulders Stencil", "Arial Narrow", Impact, sans-serif;
+  /* No stencil any more: verdict words use the body face at 800. */
+  --type-stamp: var(--font-body), "PingFang SC", "Noto Sans SC", sans-serif;
 
   margin: 0;
   background: var(--paper);
@@ -543,7 +556,7 @@ mark.hl {
   border: 2px solid var(--redpen);
   border-radius: 52% 48% 55% 45% / 50% 55% 45% 50%;
   padding: 5px 12px;
-  background: rgba(200, 16, 46, 0.05);
+  background: rgba(211, 32, 58, 0.05);
   transform: rotate(-1.5deg);
   white-space: normal;
 }
@@ -1199,7 +1212,7 @@ details[open] > summary.paid-method-summary::before,
   font-size: 2.8rem;
   line-height: 1;
   padding-bottom: 4px;
-  box-shadow: 0 0 0 4px rgba(200, 16, 46, 0.16);
+  box-shadow: 0 0 0 4px rgba(211, 32, 58, 0.16);
 }
 .verdict-word {
   font-family: var(--type-stamp);
@@ -1214,7 +1227,7 @@ details[open] > summary.paid-method-summary::before,
 .alarm-head--warn .alarm-badge {
   background: var(--alarm-yellow);
   color: var(--ink);
-  box-shadow: 0 0 0 4px rgba(255, 208, 0, 0.4);
+  box-shadow: 0 0 0 4px rgba(245, 183, 0, 0.4);
 }
 /* Ink on a yellow highlighter band (ink on yellow: about 13:1). */
 .alarm-head--warn .verdict-word {
@@ -1264,13 +1277,13 @@ details[open] > summary.paid-method-summary::before,
   .alarm-wash-glow {
     position: absolute;
     inset: 0;
-    background: rgba(200, 16, 46, 0.12);
-    box-shadow: inset 0 0 160px 40px rgba(200, 16, 46, 0.6);
+    background: rgba(211, 32, 58, 0.12);
+    box-shadow: inset 0 0 160px 40px rgba(211, 32, 58, 0.6);
     animation: alarm-pulse 1.4s ease-in-out 0.2s 3 both;
   }
   .alarm-head--warn .alarm-wash-glow {
-    background: rgba(255, 208, 0, 0.16);
-    box-shadow: inset 0 0 160px 40px rgba(255, 208, 0, 0.7);
+    background: rgba(245, 183, 0, 0.16);
+    box-shadow: inset 0 0 160px 40px rgba(245, 183, 0, 0.7);
     animation-name: alarm-pulse-soft;
   }
   .alarm-splash-mark {
@@ -1289,8 +1302,8 @@ details[open] > summary.paid-method-summary::before,
     line-height: 1;
     padding-bottom: 0.08em;
     box-shadow:
-      0 0 0 10px rgba(200, 16, 46, 0.22),
-      0 0 120px 30px rgba(200, 16, 46, 0.5);
+      0 0 0 10px rgba(211, 32, 58, 0.22),
+      0 0 120px 30px rgba(211, 32, 58, 0.5);
     /* 3 soft pulses, one peak every 1.4 s (0.71 per second): opacity only
        dips to 0.62 and scale to 0.94 — a glow, never an on/off strobe. */
     animation: alarm-pulse 1.4s ease-in-out 0.2s 3 both;
@@ -1300,8 +1313,8 @@ details[open] > summary.paid-method-summary::before,
     background: var(--alarm-yellow);
     color: var(--ink);
     box-shadow:
-      0 0 0 10px rgba(255, 208, 0, 0.35),
-      0 0 100px 24px rgba(255, 208, 0, 0.55);
+      0 0 0 10px rgba(245, 183, 0, 0.35),
+      0 0 100px 24px rgba(245, 183, 0, 0.55);
     animation-name: alarm-pulse-soft;
   }
   .alarm-badge {
@@ -1634,7 +1647,7 @@ details[open] > summary.paid-method-summary::before,
   background: var(--sheet);
   border: 2px solid var(--redpen);
   border-radius: 6px;
-  box-shadow: 3px 3px 0 rgba(200, 16, 46, 0.14);
+  box-shadow: 3px 3px 0 rgba(211, 32, 58, 0.14);
 }
 .only-us-mark {
   display: inline-flex;
@@ -1828,7 +1841,7 @@ details[open] > summary.paid-method-summary::before,
   height: 92px;
   font-size: 4.6rem;
   padding-bottom: 6px;
-  box-shadow: 0 0 0 7px rgba(200, 16, 46, 0.16);
+  box-shadow: 0 0 0 7px rgba(211, 32, 58, 0.16);
 }
 .cover-word {
   font-size: 6.4rem;
@@ -2002,4 +2015,489 @@ details[open] > summary.paid-method-summary::before,
 }
 .btn-check {
   min-width: 180px;
+}
+
+/* ===========================================================================
+   STEP 12 DESIGN — phone-first voice agent (overrides everything above).
+   Tokens: bg #F3F5F8, surface #FFF, ink #0B1220, muted #5B6B80, line #E2E7EE,
+   highlighter #FFE14D, red #D3203A, alarm yellow #F5B700; radii 32/24/16;
+   black pill buttons; generous space. No notebook lines, no stencil, no
+   paper/tape props. The highlighter is the one decorative signature.
+   =========================================================================== */
+body {
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}
+main.app {
+  max-width: 720px;
+  padding: 0 20px 56px;
+}
+
+/* -- Remove the notebook / paper props everywhere -- */
+.sheet,
+.sheet--message,
+.paste-sheet,
+.listen-transcript {
+  background-image: none !important;
+  line-height: 1.6;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: 0 1px 0 rgba(11, 18, 32, 0.04);
+}
+.stamp {
+  -webkit-mask-image: none;
+  mask-image: none;
+  transform: none;
+  border-radius: 999px;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  padding: 0.12em 0.6em;
+  font-size: clamp(2rem, 8vw, 3rem);
+  animation: none;
+}
+.stamp::after {
+  display: none;
+}
+.example-card,
+.only-us-mark {
+  transform: none;
+}
+
+/* -- Top bar: wordmark + language pills -- */
+.topbar {
+  padding: 18px 0 6px;
+}
+.wordmark {
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.015em;
+}
+.wordmark-look::before {
+  left: -0.08em;
+  right: -0.08em;
+  bottom: 0.06em;
+  height: 0.62em;
+  border-radius: 6px 3px 7px 4px;
+  transform: rotate(-1.5deg);
+}
+.lang-switch {
+  gap: 4px;
+}
+.lang-switch button {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: max(0.85rem, 16px);
+}
+.lang-switch button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 700;
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--line);
+}
+.lang-dot {
+  display: none;
+}
+
+/* -- The one highlighter mark (headline word, evidence) -- */
+.hl-mark {
+  background: linear-gradient(104deg, transparent 0 2%, var(--highlighter) 2% 97%, transparent 97%);
+  border-radius: 0.3em 0.15em 0.35em 0.2em;
+  padding: 0.02em 0.18em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* -- Pill buttons -- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 0 30px;
+  border-radius: 999px;
+  border: 0;
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+.pill:focus-visible {
+  outline: var(--focus-width) solid var(--ink);
+  outline-offset: 3px;
+}
+.pill--ink {
+  background: var(--ink);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(11, 18, 32, 0.22);
+}
+.pill--ink:hover:not(:disabled) {
+  background: #1a2438;
+}
+.pill--call {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid #f3c6ce;
+}
+.pill:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.pill-emoji {
+  font-size: 1.2em;
+  line-height: 1;
+}
+.live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--red);
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot {
+    animation: live-dot 1.8s ease-in-out infinite;
+  }
+}
+@keyframes live-dot {
+  0% {
+    box-shadow: 0 0 0 0 rgba(211, 32, 58, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(211, 32, 58, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(211, 32, 58, 0);
+  }
+}
+.back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  margin: 6px 0 14px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--line);
+  font: inherit;
+  font-weight: 700;
+  font-size: max(0.85rem, 17px);
+  color: var(--ink);
+  cursor: pointer;
+}
+.link-btn {
+  font-size: max(0.85rem, 17px);
+  color: var(--ink);
+  text-underline-offset: 4px;
+}
+
+/* -- HOME -- */
+.home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 22px 0 8px;
+}
+.home-headline {
+  margin: 18px 0 0;
+  font-weight: 800;
+  font-size: clamp(2.1rem, 9vw, 3.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  max-width: 13ch;
+}
+.home-lede {
+  margin: 16px 0 0;
+  max-width: 30ch;
+  font-size: 1.02rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.home-actions {
+  width: 100%;
+  max-width: 440px;
+  margin-top: 30px;
+  display: grid;
+  gap: 12px;
+}
+.home-actions .pill {
+  width: 100%;
+  min-height: 72px;
+  font-size: 1.15rem;
+}
+.home-links {
+  margin: 18px 0 0;
+  color: var(--muted);
+}
+.home-footer {
+  margin: 26px 0 0;
+  font-size: max(0.85rem, 16px);
+  color: var(--muted);
+}
+
+/* -- The agent: a second pair of eyes -- */
+.eyes {
+  display: inline-block;
+  color: var(--ink);
+}
+.eyes svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.eyes--lg {
+  width: 168px;
+}
+.eyes--md {
+  width: 120px;
+}
+.eyes--sm {
+  width: 72px;
+}
+.eye-shape {
+  fill: var(--ink);
+  transition: fill 0.3s ease;
+}
+.eye-glint {
+  fill: #ffffff;
+}
+.eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.eyes--alert-red .eye-shape {
+  fill: var(--red);
+}
+.eyes--alert-yellow .eye-shape {
+  fill: var(--alarm-yellow);
+}
+.eyes--alert-yellow .eye-glint {
+  fill: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* idle: a slow blink */
+  .eyes--idle .eye {
+    animation: eye-blink 5.5s ease-in-out infinite;
+  }
+  /* listening: eyes widen, glints follow side to side */
+  .eyes--listening .eye {
+    animation: eye-widen 0.4s ease-out both;
+  }
+  .eyes--listening .eye-glint {
+    animation: glint-follow 3.2s ease-in-out infinite;
+  }
+  /* thinking: glints look up and aside */
+  .eyes--thinking .eye-glint {
+    animation: glint-aside 0.5s ease-out both;
+  }
+  /* speaking: a gentle bounce */
+  .eyes--speaking .eyes-bob {
+    animation: eyes-bounce 0.9s ease-in-out infinite;
+  }
+  .eyes-bob {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+@keyframes eye-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes eye-widen {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+@keyframes glint-follow {
+  0%,
+  100% {
+    transform: translateX(-9px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+@keyframes glint-aside {
+  to {
+    transform: translate(-12px, -8px);
+  }
+}
+@keyframes eyes-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* -- COMPOSER (v3 style) -- */
+.panel {
+  padding-top: 6px;
+}
+.compose {
+  position: relative;
+}
+.composer {
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow:
+    0 24px 50px rgba(11, 18, 32, 0.12),
+    0 1px 0 rgba(11, 18, 32, 0.04);
+  padding: 18px 20px 14px;
+}
+.kind-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 12px 4px 10px;
+  background: var(--bg);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: max(0.85rem, 16px);
+}
+.kind-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.kind-select {
+  border-bottom: 0;
+  min-height: 40px;
+  font-weight: 700;
+}
+.composer-field textarea {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  resize: vertical;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  padding: 14px 2px 8px;
+}
+.composer-field textarea::placeholder {
+  color: #8a98aa;
+}
+.composer-field textarea:focus-visible {
+  outline: var(--focus-width) solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.composer-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.composer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tool,
+.composer-tools .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  font-size: max(0.85rem, 17px);
+  cursor: pointer;
+}
+.tool--soon {
+  opacity: 0.6;
+  cursor: default;
+}
+.composer-tools .mic {
+  margin-top: 0;
+}
+.pill--check {
+  min-height: 60px;
+  padding: 0 30px;
+}
+.compose-below {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 12px 4px 0;
+  color: var(--muted);
+}
+.compose-saved {
+  font-size: max(0.85rem, 16px);
+}
+.call-guide {
+  margin: 12px 4px 0;
+}
+.error {
+  margin: 14px 0 0;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  background: var(--red-tint);
+  color: var(--red);
+}
+
+@media (max-width: 600px) {
+  main.app {
+    padding: 0 14px 40px;
+  }
+  .composer-foot .pill--check {
+    width: 100%;
+  }
+  .composer-tools {
+    width: 100%;
+  }
+  .composer-tools .tool,
+  .composer-tools .btn {
+    flex: 1;
+    justify-content: center;
+  }
+}
+@media (max-width: 600px) {
+  .topbar {
+    flex-wrap: nowrap;
+  }
+  .lang-switch button {
+    padding: 0 8px;
+    font-size: 15px;
+  }
 }

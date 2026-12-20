@@ -7,6 +7,7 @@ import {
   INITIAL_CHECK_STATE,
   isHeicFile,
   requestCheck,
+  type CheckOutcomeForUi,
   type CheckPayload,
 } from "../src/lib/client-check.ts";
 import {
@@ -21,6 +22,7 @@ import { CALL_FIELDS, CALL_QUESTION_KEYS } from "../src/lib/call.ts";
 import { appendTranscript } from "../src/lib/speech.ts";
 import { SHARED_STORAGE_KEY, type SharedPayload } from "../src/lib/share-target.ts";
 import { Wordmark } from "./Wordmark.tsx";
+import { Eyes } from "./Eyes.tsx";
 import { ResultView } from "./ResultView.tsx";
 import { MicButton, useSpeechSupported, VoiceNote } from "./MicButton.tsx";
 import { ListenMode } from "./ListenMode.tsx";
@@ -38,23 +40,28 @@ const LANG_LABELS: Record<Lang, string> = {
 const EXAMPLE_WITHDRAWAL =
   "Your account on vaultpath-invest.example now shows $86,400 in profit! You just need to pay the 10% withdrawal tax of $8,640 before the funds can be released. Send it via USDT to the wallet address in the app.";
 
+/** Which screen is showing. Every path ends in the same /api/check result. */
+export type View = "home" | "compose" | "call" | "result";
+
 /**
- * Module 1, "Show us what you got": one box for every kind of message, with
- * a small tools row (screenshot, speak, I'm on a call right now) and a quiet
- * "Checking as:" line that auto-detects email and can be overridden.
+ * Step 12 home: phone-first. The agent (a second pair of eyes), a headline,
+ * and two big thumb-reachable buttons — "I'm on a call right now" and
+ * "Tell me what happened" — with small links for typing/pasting or adding a
+ * screenshot. The composer (11a: one box, kind auto-detected) opens from
+ * "Type or paste instead".
  */
 export function HomeClient({ hasKey }: { hasKey: boolean }) {
   const [lang, setLang] = useState<Lang>("en");
+  const [view, setView] = useState<View>("home");
   const [text, setText] = useState("");
   const [kindState, setKindState] = useState<KindState>(INITIAL_KIND);
   const [imageChecked, setImageChecked] = useState(false);
-  const [inCall, setInCall] = useState(false);
   const [check, dispatch] = useReducer(checkReducer, INITIAL_CHECK_STATE);
   const { loading, result, checkedText, source } = check;
   const error = check.error ? getDict(lang).ui[check.error] : null;
   const [lastPayload, setLastPayload] = useState<CheckPayload | null>(null);
   const [stampKey, setStampKey] = useState(0);
-  const resultRef = useRef<HTMLDivElement | null>(null);
+  const topRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const speechSupported = useSpeechSupported();
 
@@ -87,29 +94,34 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
     if (shared.kind === "text") {
       setText(shared.text);
       setKindState(kindOnTextChange(INITIAL_KIND, shared.text));
+      setView("compose");
       void postCheck({ text: shared.text, mode: "text" }, lang);
     } else if (shared.kind === "image") {
       setImageChecked(true);
       void postCheck({ image: shared.dataUrl }, lang);
     } else if (shared.kind === "error") {
+      setView("compose");
       dispatch({ type: "fail", error: shared.error });
     }
     // Run once on load.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Each new check clears the previous result first (see checkReducer), so a
-  // failed screenshot can never leave an older text result on screen.
-  async function postCheck(payload: CheckPayload, langToCheck: Lang) {
+  /**
+   * Each new check clears the previous result first (see checkReducer), so a
+   * failed screenshot can never leave an older result on screen. Returns the
+   * outcome so the voice agent can speak the verdict.
+   */
+  async function postCheck(payload: CheckPayload, langToCheck: Lang): Promise<CheckOutcomeForUi | null> {
     if ("text" in payload) {
       const trimmed = payload.text.trim();
       if (!trimmed) {
         dispatch({ type: "invalid", error: "errorEmpty" });
-        return;
+        return null;
       }
       if (trimmed.length > MAX_TEXT_LENGTH) {
         dispatch({ type: "invalid", error: "errorTooLong" });
-        return;
+        return null;
       }
       payload = { ...payload, text: trimmed };
     }
@@ -119,33 +131,43 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
     if (outcome.type === "success") {
       setLastPayload(payload);
       setStampKey((k) => k + 1);
+      setView("result");
       requestAnimationFrame(() => {
-        resultRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+        topRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
       });
     } else {
       setLastPayload(null);
     }
+    return outcome;
   }
 
   function changeLang(next: Lang) {
     setLang(next);
-    if (lastPayload) {
+    if (lastPayload && view === "result") {
       // Re-check the same message so the verdict text, actions and tracker
       // come back in the new language.
       void postCheck(lastPayload, next);
     }
   }
 
+  function goHome() {
+    setView("home");
+    dispatch({ type: "reset" });
+  }
+
   function handleImageFile(file: File) {
     if (isHeicFile(file)) {
+      setView("compose");
       dispatch({ type: "fail", error: "errorHeic" });
       return;
     }
     if (file.type !== "image/png" && file.type !== "image/jpeg") {
+      setView("compose");
       dispatch({ type: "fail", error: "errorImageType" });
       return;
     }
     if (file.size > MAX_IMAGE_BYTES) {
+      setView("compose");
       dispatch({ type: "fail", error: "errorImageTooBig" });
       return;
     }
@@ -195,7 +217,6 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
   }
 
   function onCallCheck(transcript: string, onlyUsFailed: boolean) {
-    setInCall(false);
     void postCheck(
       { mode: "call_transcript", transcript, ...(onlyUsFailed ? { only_us_failed: true } : {}) },
       lang,
@@ -208,163 +229,195 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
     setText(EXAMPLE_WITHDRAWAL);
   }
 
+  function pickScreenshot() {
+    if (!hasKey) {
+      setView("compose");
+      return;
+    }
+    fileInputRef.current?.click();
+  }
+
   const placeholder = kindState.kind === "call" ? ui.callPlaceholder : ui.placeholder;
 
+  const topbar = (
+    <header className="topbar">
+      <Wordmark />
+      <nav className="lang-switch" aria-label="Language">
+        {LANGS.map((l) => (
+          <button key={l} type="button" aria-pressed={lang === l} onClick={() => changeLang(l)} lang={l}>
+            {LANG_LABELS[l]}
+          </button>
+        ))}
+      </nav>
+    </header>
+  );
+
   return (
-    <main>
-      <header className="topbar">
-        <Wordmark />
-        <nav className="lang-switch" aria-label="Language">
-          {LANGS.map((l, i) => (
-            <span key={l} style={{ display: "inline-flex", alignItems: "center" }}>
-              {i > 0 && (
-                <span className="lang-dot" aria-hidden="true">
-                  ·
-                </span>
-              )}
-              <button type="button" aria-pressed={lang === l} onClick={() => changeLang(l)} lang={l}>
-                {LANG_LABELS[l]}
-              </button>
-            </span>
-          ))}
-        </nav>
-      </header>
+    <main className={`app app--${view}`}>
+      <div ref={topRef} />
+      {topbar}
 
-      <h1 className="hero-headline">{ui.headline}</h1>
+      {/* One hidden file input for every "Add a screenshot" control. */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={onScreenshotPicked}
+      />
 
-      {inCall ? (
-        <ListenMode lang={lang} busy={loading} onCheck={onCallCheck} onBack={() => setInCall(false)} />
-      ) : (
-        <form
-          className="compose"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const payload: CheckPayload =
-              kindState.kind === "call" ? { text, mode: "call" } : { text, mode: kindState.kind };
-            void postCheck(payload, lang);
-          }}
-        >
-          <label htmlFor="message" className="sr-only">
-            {ui.messageLabel}
-          </label>
-          <div
-            className="sheet paste-sheet compose-sheet"
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={onDrop}
-          >
-            <textarea
-              id="message"
-              name="message"
-              rows={5}
-              value={text}
-              onChange={(e) => onTextChange(e.target.value)}
-              onPaste={onPaste}
-              placeholder={placeholder}
-            />
-            <div className="compose-tools">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="sr-only"
-                tabIndex={-1}
-                aria-hidden="true"
-                onChange={onScreenshotPicked}
-              />
-              {hasKey ? (
-                <button
-                  type="button"
-                  className="tool-btn"
-                  disabled={loading}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  {ui.screenshotButton}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="tool-btn tool-btn--soon"
-                  aria-disabled="true"
-                  title={ui.screenshotSoon}
-                >
-                  {ui.screenshotButton}
-                  <span className="soon-tag">({ui.screenshotSoon})</span>
-                </button>
-              )}
-              {speechSupported && (
-                <MicButton
-                  lang={lang}
-                  controls="message"
-                  onFinal={(t) => {
-                    setImageChecked(false);
-                    setText((cur) => appendTranscript(cur, t));
-                  }}
-                />
-              )}
-              {speechSupported && (
-                <button type="button" className="tool-btn" onClick={() => setInCall(true)}>
-                  {ui.toolCall}
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Quiet, editable: what kind of message the box is being checked as. */}
-          <p className="kind-line">
-            <span className="kind-label">{ui.kindLabel}</span>{" "}
-            {imageChecked ? (
-              <span className="kind-static">{ui.modeScreenshot}</span>
-            ) : (
-              <select
-                className="kind-select"
-                aria-label={ui.kindLabel}
-                value={kindState.kind}
-                onChange={(e) => setKindState(kindOnManualPick(e.target.value as ComposeKind))}
-              >
-                <option value="text">{ui.kindText}</option>
-                <option value="email">{ui.modeEmail}</option>
-                <option value="call">{ui.kindCall}</option>
-              </select>
-            )}
-          </p>
-
-          {kindState.kind === "call" && !imageChecked && (
-            <details className="call-guide">
-              <summary>{ui.callGuideSummary}</summary>
-              <ul className="call-guide-list">
-                {CALL_FIELDS.map((f) => (
-                  <li key={f}>{ui[CALL_QUESTION_KEYS[f]]}</li>
-                ))}
-              </ul>
-              <p className="field-hint">{ui.callLiveCaptions}</p>
-              <p className="field-hint">{ui.callIphoneRecording}</p>
-            </details>
-          )}
-
-          {speechSupported && <VoiceNote lang={lang} />}
-
-          <div className="form-row">
-            <button type="submit" className="btn btn-primary btn-check" disabled={loading}>
-              {loading ? ui.checking : ui.checkButton}
+      {view === "home" && (
+        <section className="home" aria-labelledby="home-headline">
+          <Eyes state={loading ? "thinking" : "idle"} label={ui.eyesLabel} />
+          <h1 id="home-headline" className="home-headline">
+            {ui.homeHeadlineA} <span className="hl-mark">{ui.homeHeadlineB}</span>
+          </h1>
+          <p className="home-lede">{ui.homeLede}</p>
+          {/* ONE main button: the agent listens first, and detection decides the mode. */}
+          <div className="home-actions">
+            <button type="button" className="pill pill--ink pill--talk" onClick={() => setView("call")}>
+              <span className="pill-emoji" aria-hidden="true">
+                🎙
+              </span>
+              {ui.homeTalk}
             </button>
           </div>
-
-          <p className="try-example">
-            <button type="button" className="link-btn" onClick={fillExample}>
-              {ui.examplesLabel}
+          <p className="home-links">
+            <button type="button" className="link-btn" onClick={() => setView("compose")}>
+              {ui.homeType}
+            </button>
+            <span aria-hidden="true"> · </span>
+            <button type="button" className="link-btn" onClick={pickScreenshot}>
+              {ui.homeShot}
             </button>
           </p>
-        </form>
+          <p className="home-footer">{ui.homeNothingSaved}</p>
+        </section>
       )}
 
-      {error && (
+      {view === "call" && (
+        <section className="panel">
+          <button type="button" className="back-pill" onClick={goHome}>
+            ← {ui.backHome}
+          </button>
+          <ListenMode lang={lang} busy={loading} onCheck={onCallCheck} onBack={goHome} />
+        </section>
+      )}
+
+      {view === "compose" && (
+        <section className="panel">
+          <button type="button" className="back-pill" onClick={goHome}>
+            ← {ui.backHome}
+          </button>
+          <form
+            className="compose"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const payload: CheckPayload =
+                kindState.kind === "call" ? { text, mode: "call" } : { text, mode: kindState.kind };
+              void postCheck(payload, lang);
+            }}
+          >
+            <div className="composer">
+              {/* Quiet, editable: what kind of message the box is being checked as. */}
+              <p className="kind-line">
+                <span className="kind-dot" aria-hidden="true" />
+                <span className="kind-label">{ui.kindLabel}</span>{" "}
+                {imageChecked ? (
+                  <span className="kind-static">{ui.modeScreenshot}</span>
+                ) : (
+                  <select
+                    className="kind-select"
+                    aria-label={ui.kindLabel}
+                    value={kindState.kind}
+                    onChange={(e) => setKindState(kindOnManualPick(e.target.value as ComposeKind))}
+                  >
+                    <option value="text">{ui.kindText}</option>
+                    <option value="email">{ui.modeEmail}</option>
+                    <option value="call">{ui.kindCall}</option>
+                  </select>
+                )}
+              </p>
+              <label htmlFor="message" className="sr-only">
+                {ui.messageLabel}
+              </label>
+              <div className="composer-field" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows={5}
+                  value={text}
+                  onChange={(e) => onTextChange(e.target.value)}
+                  onPaste={onPaste}
+                  placeholder={placeholder}
+                />
+              </div>
+              <div className="composer-foot">
+                <div className="composer-tools">
+                  {hasKey ? (
+                    <button type="button" className="tool" disabled={loading} onClick={pickScreenshot}>
+                      {ui.screenshotButton}
+                    </button>
+                  ) : (
+                    <button type="button" className="tool tool--soon" aria-disabled="true" title={ui.screenshotSoon}>
+                      {ui.screenshotButton}
+                      <span className="soon-tag">({ui.screenshotSoon})</span>
+                    </button>
+                  )}
+                  {speechSupported && (
+                    <MicButton
+                      lang={lang}
+                      controls="message"
+                      onFinal={(t) => {
+                        setImageChecked(false);
+                        setText((cur) => appendTranscript(cur, t));
+                      }}
+                    />
+                  )}
+                </div>
+                <button type="submit" className="pill pill--ink pill--check" disabled={loading}>
+                  {loading ? ui.checking : ui.checkButton} <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+
+            {kindState.kind === "call" && !imageChecked && (
+              <details className="call-guide">
+                <summary>{ui.callGuideSummary}</summary>
+                <ul className="call-guide-list">
+                  {CALL_FIELDS.map((f) => (
+                    <li key={f}>{ui[CALL_QUESTION_KEYS[f]]}</li>
+                  ))}
+                </ul>
+                <p className="field-hint">{ui.callLiveCaptions}</p>
+                <p className="field-hint">{ui.callIphoneRecording}</p>
+              </details>
+            )}
+
+            <div className="compose-below">
+              <button type="button" className="link-btn" onClick={fillExample}>
+                {ui.examplesLabel}
+              </button>
+              {speechSupported && <VoiceNote lang={lang} />}
+              <span className="compose-saved">{ui.homeNothingSaved}</span>
+            </div>
+          </form>
+        </section>
+      )}
+
+      {error && view !== "result" && (
         <p className="error" role="alert">
           {error}
         </p>
       )}
 
-      <div ref={resultRef} aria-live="polite" aria-atomic="false">
-        {result && checkedText !== null && (
+      {view === "result" && result && checkedText !== null && (
+        <section className="panel panel--result" aria-live="polite">
+          <button type="button" className="back-pill" onClick={goHome}>
+            ← {ui.checkAnother}
+          </button>
           <ResultView
             result={result}
             lang={result.lang}
@@ -372,8 +425,8 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
             stampKey={stampKey}
             source={source ?? undefined}
           />
-        )}
-      </div>
+        </section>
+      )}
     </main>
   );
 }

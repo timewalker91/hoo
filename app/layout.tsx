@@ -7,9 +7,11 @@ import "./globals.css";
 // from Google Fonts) so builds work offline and don't depend on a font fetch.
 
 // Body and UI: Atkinson Hyperlegible Next, made by the Braille Institute for
-// low-vision readers. Variable font covering 400–700.
+// low-vision readers (SIL Open Font License). Variable font, weights 200–800,
+// downloaded from Google Fonts' CSS API (latin subset) — the 700/800 heavy
+// weights carry the headlines and verdicts.
 const bodyFont = localFont({
-  src: [{ path: "./fonts/body-400.woff2", weight: "400 700", style: "normal" }],
+  src: [{ path: "./fonts/atkinson-next-var.woff2", weight: "200 800", style: "normal" }],
   variable: "--font-body",
   display: "swap",
   fallback: ["Atkinson Hyperlegible", "PingFang SC", "Noto Sans SC", "sans-serif"],
@@ -26,13 +28,6 @@ const monoFont = localFont({
   fallback: ["Atkinson Hyperlegible Mono", "ui-monospace", "Menlo", "monospace"],
 });
 
-// Stamp only: Big Shoulders Stencil, condensed stencil caps.
-const stampFont = localFont({
-  src: [{ path: "./fonts/stamp-800.woff2", weight: "800", style: "normal" }],
-  variable: "--font-stamp",
-  display: "swap",
-  fallback: ["Big Shoulders Stencil", "Arial Narrow", "Impact", "sans-serif"],
-});
 
 export const metadata: Metadata = {
   title: "Second Look",
@@ -59,7 +54,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${bodyFont.variable} ${monoFont.variable} ${stampFont.variable}`}>
+      <body className={`${bodyFont.variable} ${monoFont.variable}`}>
         {children}
       </body>
     </html>

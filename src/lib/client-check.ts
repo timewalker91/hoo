@@ -32,7 +32,9 @@ export type CheckAction =
   | { type: "success"; result: CheckResponse; checkedText: string; source: InputSource }
   | { type: "fail"; error: UiKey }
   /** Client-side validation problem before any request (keeps the current result). */
-  | { type: "invalid"; error: UiKey };
+  | { type: "invalid"; error: UiKey }
+  /** Back to the start (e.g. "Check another"): no result, no error. */
+  | { type: "reset" };
 
 export function checkReducer(state: CheckState, action: CheckAction): CheckState {
   switch (action.type) {
@@ -48,6 +50,8 @@ export function checkReducer(state: CheckState, action: CheckAction): CheckState
       };
     case "fail":
       return { loading: false, error: action.error, result: null, checkedText: null, source: null };
+    case "reset":
+      return INITIAL_CHECK_STATE;
     case "invalid":
       return { ...state, error: action.error };
   }

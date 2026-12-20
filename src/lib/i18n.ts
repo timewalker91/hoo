@@ -158,6 +158,19 @@ export type UiKey =
   | "onlyUsDodge"
   | "onlyUsTheySaid"
   | "callPlaceholder"
+  | "homeHeadlineA"
+  | "homeHeadlineB"
+  | "homeLede"
+  | "homeCall"
+  | "homeCallNote"
+  | "homeTell"
+  | "homeTalk"
+  | "homeType"
+  | "homeShot"
+  | "homeNothingSaved"
+  | "eyesLabel"
+  | "backHome"
+  | "checkAnother"
   | "kindLabel"
   | "kindText"
   | "kindCall"
@@ -283,6 +296,19 @@ const EN: Dict = {
       "Paste a text, chat or email. Or add a screenshot, or tell us what a caller said.",
     callPlaceholder:
       "Tell us what the caller said: who they said they were, what they wanted, how they wanted to be paid, and anything they told you to keep secret.",
+    homeHeadlineA: "Something feels off?",
+    homeHeadlineB: "Talk to me.",
+    homeLede: "A call, a text or an email you're not sure about. I'll help you look at it before any money moves.",
+    homeCall: "I'm on a call right now",
+    homeCallNote: "Put it on speaker. I'll stay quiet and warn you on screen.",
+    homeTell: "Tell me what happened",
+    homeTalk: "Talk to Second Look",
+    homeType: "Type or paste instead",
+    homeShot: "Add a screenshot",
+    homeNothingSaved: "Nothing is saved.",
+    eyesLabel: "Second Look, your second pair of eyes",
+    backHome: "Back",
+    checkAnother: "Check another",
     kindLabel: "Checking as:",
     kindText: "Text or chat",
     kindCall: "Phone call I had",
@@ -574,6 +600,19 @@ const ZH: Dict = {
     placeholder: "粘贴短信、聊天记录或邮件。也可以添加截图，或者告诉我们来电的人说了什么。",
     callPlaceholder:
       "告诉我们来电的人说了什么：他说自己是谁、想让您做什么、想让您怎么付款，以及有没有让您保密。",
+    homeHeadlineA: "觉得哪里不对劲？",
+    homeHeadlineB: "跟我说说。",
+    homeLede: "一通电话、一条短信或一封邮件，您拿不准？在钱转出去之前，我陪您一起看看。",
+    homeCall: "我正在通话",
+    homeCallNote: "把电话开免提。我不出声，有问题会在屏幕上提醒您。",
+    homeTell: "告诉我发生了什么",
+    homeTalk: "跟 Second Look 说话",
+    homeType: "改为打字或粘贴",
+    homeShot: "添加截图",
+    homeNothingSaved: "不保存任何内容。",
+    eyesLabel: "Second Look，您的第二双眼睛",
+    backHome: "返回",
+    checkAnother: "再查一条",
     kindLabel: "按以下类型检查：",
     kindText: "短信或聊天",
     kindCall: "我接到的电话",
@@ -857,6 +896,19 @@ const ES: Dict = {
       "Pegue un mensaje de texto, chat o correo. O agregue una captura de pantalla, o cuéntenos qué le dijo quien llamó.",
     callPlaceholder:
       "Cuéntenos qué le dijo quien llamó: quién dijo ser, qué quería, cómo quería que le pagara y si le pidió guardar algo en secreto.",
+    homeHeadlineA: "¿Algo no le cuadra?",
+    homeHeadlineB: "Hábleme.",
+    homeLede: "Una llamada, un mensaje o un correo que le genera dudas. Lo vemos juntos antes de que se mueva el dinero.",
+    homeCall: "Estoy en una llamada ahora",
+    homeCallNote: "Ponga el altavoz. Me quedo en silencio y le aviso en la pantalla.",
+    homeTell: "Cuénteme qué pasó",
+    homeTalk: "Hablar con Second Look",
+    homeType: "Escribir o pegar",
+    homeShot: "Agregar una captura",
+    homeNothingSaved: "No se guarda nada.",
+    eyesLabel: "Second Look, su segundo par de ojos",
+    backHome: "Volver",
+    checkAnother: "Revisar otro",
     kindLabel: "Revisando como:",
     kindText: "Texto o chat",
     kindCall: "Llamada que recibí",

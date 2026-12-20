@@ -81,10 +81,10 @@ describe("alarm safety limits (checked against the CSS)", () => {
     expect(css).toMatch(/\.alarm-wash \{\s*display: block;\s*position: fixed;\s*inset: 0;\s*z-index: 55;/);
     expect(css).toMatch(/\.alarm-wash-glow \{[\s\S]*?inset: 0;[\s\S]*?animation: alarm-pulse 1\.4s ease-in-out|alarm-pulse 1\.4s ease-in-out 0\.2s 3 both/);
     // A tint over the page plus a glow from the edges, red for alarm, yellow for warn.
-    expect(css).toContain("background: rgba(200, 16, 46, 0.12);");
-    expect(css).toContain("inset 0 0 160px 40px rgba(200, 16, 46, 0.6)");
-    expect(css).toContain("background: rgba(255, 208, 0, 0.16);");
-    expect(css).toContain("inset 0 0 160px 40px rgba(255, 208, 0, 0.7)");
+    expect(css).toContain("background: rgba(211, 32, 58, 0.12);");
+    expect(css).toContain("inset 0 0 160px 40px rgba(211, 32, 58, 0.6)");
+    expect(css).toContain("background: rgba(245, 183, 0, 0.16);");
+    expect(css).toContain("inset 0 0 160px 40px rgba(245, 183, 0, 0.7)");
   });
 
   it("the '!' is about 70-80% of the shorter screen side", () => {
@@ -92,7 +92,7 @@ describe("alarm safety limits (checked against the CSS)", () => {
   });
 
   it("be careful is bright yellow with an ink mark and an ink word on a yellow band", () => {
-    expect(css).toMatch(/--alarm-yellow: #ffd000;/);
+    expect(css).toMatch(/--alarm-yellow: #f5b700;/);
     const warnMark = css.match(/\.alarm-head--warn \.alarm-splash-mark \{([\s\S]*?)\n  \}/)?.[1] ?? "";
     expect(warnMark).toContain("background: var(--alarm-yellow);");
     expect(warnMark).toContain("color: var(--ink);");
@@ -116,11 +116,11 @@ describe("alarm contrast (WCAG AA, at least 4.5:1 for normal text)", () => {
     const l2 = lum(b);
     return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
   };
-  const INK = "#0f1b2d";
-  const PAPER = "#eef3f6";
+  const INK = "#0b1220";
+  const PAPER = "#f3f5f8";
   const SHEET = "#ffffff";
-  const RED = "#c8102e";
-  const YELLOW = "#ffd000";
+  const RED = "#d3203a";
+  const YELLOW = "#f5b700";
   const HIGHLIGHTER = "#ffe14d";
 
   it.each([

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Look: A refined, call first</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&family=Atkinson+Hyperlegible+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F5F8; --surface:#FFFFFF; --ink:#0B1220; --ink-2:#121B2E; --muted:#5B6B80; --line:#E2E7EE;
+  --hl:#FFE14D; --red:#D3203A; --red-tint:#FCEBEE; --amber:#F5B700; --amber-tint:#FFF6D6;
+  --body:"Atkinson Hyperlegible Next",system-ui,-apple-system,"PingFang SC",sans-serif;
+  --mono:"Atkinson Hyperlegible Mono",ui-monospace,Menlo,monospace;
+  --r-xl:32px; --r-lg:24px; --r-md:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#DCE2E9;color:var(--ink);font-family:var(--body);font-size:20px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.note{max-width:1200px;margin:28px auto 6px;padding:0 24px;font:500 14px/1.5 var(--mono);color:var(--muted)}
+.label{max-width:1200px;margin:34px auto 10px;padding:0 24px;font:500 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.frame{max-width:1200px;margin:0 auto;border-radius:20px;overflow:hidden;background:var(--bg);box-shadow:0 30px 70px rgba(11,18,32,.16)}
+
+/* ---------- shared ---------- */
+.bar{display:flex;justify-content:space-between;align-items:center;padding:28px 44px 0}
+.wordmark{font-weight:700;font-size:23px;letter-spacing:-.015em;color:inherit;white-space:nowrap}
+.wordmark .look{position:relative;z-index:0;padding:0 3px;color:var(--ink)}
+.wordmark .look::after{content:"";position:absolute;inset:18% -2px 8% -2px;background:var(--hl);z-index:-1;border-radius:6px 3px 7px 4px;transform:rotate(-1.5deg)}
+.langs{display:flex;gap:6px}
+.langs a{font-size:16px;color:inherit;text-decoration:none;padding:6px 12px;border-radius:999px;opacity:.7}
+.langs a.on{opacity:1;background:rgba(255,255,255,.12)}
+.light .langs a.on{background:var(--surface);box-shadow:0 1px 0 var(--line)}
+.ico{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mark{background:linear-gradient(104deg,transparent 0 2%,var(--hl) 2% 97%,transparent 97%);border-radius:.3em .15em .35em .2em;padding:.02em .18em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.live{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none;animation:live 1.8s ease-in-out infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(211,32,58,.45)}70%{box-shadow:0 0 0 10px rgba(211,32,58,0)}100%{box-shadow:0 0 0 0 rgba(211,32,58,0)}}
+@media (prefers-reduced-motion:reduce){.live{animation:none}}
+
+/* ---------- HOME ---------- */
+.hero{margin:18px 18px 0;background:var(--ink);color:#fff;border-radius:var(--r-xl);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:auto -10% -55% 35%;height:120%;background:radial-gradient(closest-side,rgba(255,225,77,.13),transparent 70%);pointer-events:none}
+.hero .bar{padding-top:26px}
+.hero-in{padding:56px 44px 150px;max-width:880px}
+.eyebrow{font:500 14px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+h1{font-weight:800;font-size:68px;line-height:1.02;letter-spacing:-.035em;margin:16px 0 0}
+h1 .mark{color:var(--ink)}
+.lede{font-size:22px;line-height:1.45;color:rgba(255,255,255,.72);margin:20px 0 0;max-width:600px}
+.stage{max-width:920px;margin:-108px auto 0;padding:0 24px 64px;position:relative}
+/* the composer: a white card, with a second card peeking behind it ("a second look") */
+.composer-wrap{position:relative}
+.composer-wrap::before{content:"";position:absolute;inset:14px -10px -12px 18px;background:#E8EDF3;border-radius:var(--r-lg);transform:rotate(1.2deg);z-index:0}
+.composer{position:relative;z-index:1;background:var(--surface);border-radius:var(--r-lg);box-shadow:0 24px 50px rgba(11,18,32,.14),0 1px 0 rgba(11,18,32,.04);padding:22px 24px 16px}
+.kind{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--muted);background:var(--bg);border-radius:999px;padding:6px 12px 6px 10px}
+.kind b{color:var(--ink);font-weight:700}
+.kind .dot{width:8px;height:8px;border-radius:50%;background:#2E7D5B}
+.field{min-height:150px;font-size:23px;line-height:1.5;color:#8A98AA;padding:16px 2px 8px}
+.composer-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+.tools{display:flex;gap:8px}
+.tool{display:inline-flex;align-items:center;gap:9px;height:52px;padding:0 18px;border-radius:999px;background:var(--bg);color:var(--ink);font-weight:700;font-size:18px;border:0}
+.check{display:inline-flex;align-items:center;gap:12px;height:60px;padding:0 30px 0 32px;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-size:21px;border:0;box-shadow:0 10px 24px rgba(11,18,32,.25)}
+.check .ico{stroke-width:2.4}
+.call{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--surface);border:1.5px solid #F3C6CE;border-radius:var(--r-lg);padding:18px 22px}
+.call-l{display:flex;align-items:center;gap:14px}
+.call strong{font-weight:800;font-size:20px}
+.call small{display:block;font-size:16px;color:var(--muted)}
+.call .go{font-weight:700;font-size:17px;color:var(--red);white-space:nowrap}
+.below{display:flex;justify-content:space-between;margin:16px 6px 0;font-size:16px;color:var(--muted)}
+.below a{color:var(--ink);text-underline-offset:3px}
+
+/* ---------- RESULT ---------- */
+.res .bar{color:var(--ink)}
+.back{display:inline-flex;align-items:center;gap:8px;font-size:17px;font-weight:700;color:var(--ink);text-decoration:none;background:var(--surface);padding:10px 16px;border-radius:999px;box-shadow:0 1px 0 var(--line)}
+.res-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;padding:22px 44px 56px}
+.verdict{grid-column:1/-1;background:var(--red);color:#fff;border-radius:var(--r-xl);padding:36px 40px;display:flex;align-items:center;gap:28px;position:relative;overflow:hidden}
+.verdict::after{content:"";position:absolute;right:-80px;top:-80px;width:360px;height:360px;border-radius:50%;border:56px solid rgba(255,255,255,.08)}
+.bang{width:92px;height:92px;border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center;font:800 62px/1 var(--body);flex:none}
+.verdict h2{margin:0;font-weight:800;font-size:64px;line-height:1;letter-spacing:-.03em}
+.verdict p{margin:10px 0 0;font-size:23px;font-weight:500;color:rgba(255,255,255,.9)}
+.card{background:var(--surface);border-radius:var(--r-lg);padding:28px 30px;box-shadow:0 1px 0 var(--line)}
+.card h3{margin:0 0 16px;font:500 13px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.steps li{display:flex;gap:16px;align-items:flex-start;font-size:20px;line-height:1.45}
+.num{width:34px;height:34px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:17px;flex:none;margin-top:1px}
+.steps b{font-weight:800}
+.family{margin-top:24px;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:62px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-weight:800;font-size:21px}
+.msg{font-size:21px;line-height:1.8}
+.msg sup{font:500 13px var(--mono);color:var(--red);margin-left:2px}
+.notes{list-style:none;margin:18px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:grid;gap:10px}
+.notes li{display:flex;gap:12px;font-size:17px;color:var(--ink)}
+.notes .n{font:500 13px/22px var(--mono);color:var(--red);width:22px;height:22px;border:1.5px solid var(--red);border-radius:50%;text-align:center;flex:none}
+.more{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;background:var(--surface);border-radius:var(--r-md);padding:20px 26px;font-weight:700;font-size:19px;box-shadow:0 1px 0 var(--line)}
+.more span{font-weight:400;color:var(--muted);font-size:16px;margin-left:10px}
+/* careful variant chip (shown small, for reference) */
+.verdict.careful{background:var(--amber);color:var(--ink)}
+.verdict.careful .bang{background:var(--ink);color:var(--amber)}
+.verdict.careful p{color:rgba(11,18,32,.8)}
+.verdict.careful::after{border-color:rgba(11,18,32,.06)}
+
+/* ---------- PHONES ---------- */
+.phones{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;gap:28px;flex-wrap:wrap}
+.phone{width:375px;border-radius:44px;overflow:hidden;background:var(--bg);border:10px solid #0A0F1A;box-shadow:0 26px 60px rgba(11,18,32,.22)}
+.phone .hero{margin:8px 8px 0;border-radius:28px}
+.phone .bar{padding:20px 22px 0}
+.phone .langs{display:none}
+.phone .hero-in{padding:34px 22px 110px}
+.phone h1{font-size:40px}
+.phone .lede{font-size:18px}
+.phone .stage{margin-top:-84px;padding:0 14px 28px}
+.phone .composer{padding:16px 16px 12px}
+.phone .field{min-height:110px;font-size:20px}
+.phone .composer-foot{flex-wrap:wrap;gap:10px}
+.phone .tools{width:100%}
+.phone .tool{flex:1;justify-content:center;height:50px;font-size:17px;padding:0 10px}
+.phone .check{width:100%;justify-content:center}
+.phone .call{padding:14px 16px}
+.phone .call .go{display:none}
+.phone .res-grid{grid-template-columns:1fr;padding:12px 12px 24px;gap:12px}
+.phone .verdict{padding:24px 22px;gap:16px;border-radius:24px}
+.phone .bang{width:60px;height:60px;font-size:40px}
+.phone .verdict h2{font-size:42px}
+.phone .verdict p{font-size:18px}
+.phone .card{padding:20px}
+.phone .steps li{font-size:18px}
+.phone .msg{font-size:18px}
+@media (max-width:900px){
+  h1{font-size:44px}.hero-in{padding:36px 24px 120px}.bar{padding:22px 24px 0}
+  .composer-foot{flex-wrap:wrap;gap:10px}.check{width:100%;justify-content:center}
+  .res-grid{grid-template-columns:1fr;padding:16px}.verdict h2{font-size:46px}
+}
+
+.hero-cta{display:flex;align-items:center;gap:18px;margin-top:30px;flex-wrap:wrap}
+.callbtn{display:inline-flex;align-items:center;gap:14px;height:64px;padding:0 30px 0 26px;border-radius:999px;border:0;background:#fff;color:var(--ink);font:800 21px var(--body);box-shadow:0 0 0 6px rgba(255,255,255,.08)}
+.hero-cta-note{font-size:17px;color:rgba(255,255,255,.65)}
+.earlier{margin-top:16px;display:flex;align-items:center;gap:12px;font-size:18px;color:var(--muted);padding:0 6px}
+.earlier b{color:var(--ink)}
+.phone .hero-cta{margin-top:22px}.phone .callbtn{width:100%;justify-content:center;height:58px;font-size:19px}
+.phone .earlier{font-size:16px}
+</style>
+</head>
+<body>
+<p class="note">Direction A, refined, call first (v3). Same as v2, but phone calls are the first thing you see (they cost older adults the most), and the box below takes emails and messages, with the kind picked automatically. What changed from v1: no notebook lines, no stencil type, no tape-and-paper props. One dark hero card, one white "composer" card (like the message box people already know from chat apps), black pill buttons, generous space. The only decorative thing left is our signature: the yellow highlighter, used on the wordmark, one word in the headline, and the evidence in the result. Red appears only when something is wrong.</p>
+
+<div class="label">Home · desktop</div>
+<div class="frame">
+  <div class="hero">
+    <div class="bar"><div class="wordmark">Second <span class="look">Look</span></div><div class="langs"><a class="on" href="#">English</a><a href="#">中文</a><a href="#">Español</a></div></div>
+    <div class="hero-in">
+      <div class="eyebrow">For older adults and the people who look out for them</div>
+      <h1>Something feels off? <span class="mark">Look twice.</span></h1>
+      <p class="lede">On a call, or holding an email or message you're not sure about? Show us. In about a second you'll see what's wrong, and what to do.</p>
+      <div class="hero-cta"><button class="callbtn"><span class="live"></span>I'm on a call right now</button><span class="hero-cta-note">Put it on speaker. We'll listen and warn you live.</span></div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="composer-wrap">
+      <div class="composer">
+        <span class="kind"><span class="dot"></span>Checking as <b>Email</b> · picked automatically</span>
+        <div class="field">Paste an email, text or chat message…</div>
+        <div class="composer-foot">
+          <div class="tools">
+            <button class="tool"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 15.5l-4.5-4.5L8 19"/></svg>Screenshot</button>
+            <button class="tool"><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Speak</button>
+          </div>
+          <button class="check">Check it <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="earlier"><svg class="ico" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span><b>Someone called you earlier?</b> Tell us what they said: type it or tap Speak.</span></div>
+    <div class="below"><a href="#">Try an example</a><span>Nothing you paste is saved.</span></div>
+  </div>
+</div>
+
+<div class="label">Result · high risk · desktop (after the full-screen alarm fades)</div>
+<div class="frame res">
+  <div class="bar light"><div class="wordmark">Second <span class="look">Look</span></div><a class="back" href="#"><svg class="ico" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Check another</a></div>
+  <div class="res-grid">
+    <div class="verdict"><div class="bang">!</div><div><h2>High risk</h2><p>Strong signs of a scam. Don't pay and don't reply.</p></div></div>
+    <div class="card">
+      <h3>What to do now</h3>
+      <ol class="steps">
+        <li><span class="num">1</span><span><b>Stop.</b> Don't send money or codes, even if they say it's the last payment.</span></li>
+        <li><span class="num">2</span><span><b>Call the company yourself</b>, using the number on your card or its official website.</span></li>
+        <li><span class="num">3</span><span><b>Tell someone you trust</b> before you do anything else.</span></li>
+      </ol>
+      <button class="family"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Ask my family</button>
+    </div>
+    <div class="card">
+      <h3>Why we think so</h3>
+      <div class="msg">Your account on vaultpath-invest.example now shows $86,400 in profit! You just need to <span class="mark">pay the 10% withdrawal tax of $8,640</span><sup>1</sup> before the funds can be released. <span class="mark">Send it via USDT to the wallet address in the app</span><sup>2</sup>.</div>
+      <ul class="notes"><li><span class="n">1</span>A fee before you can withdraw is a classic investment-scam step.</li><li><span class="n">2</span>Crypto sent to a wallet can't be reversed.</li></ul>
+    </div>
+    <div class="more">More details <span>where this scam goes next · already paid? · sources</span><svg class="ico" viewBox="0 0 24 24" style="margin-left:auto"><path d="M6 9l6 6 6-6"/></svg></div>
+  </div>
+</div>
+
+<div class="label">Phone · home, high risk, be careful</div>
+<div class="phones">
+  <div class="phone">
+    <div class="hero"><div class="bar"><div class="wordmark">Second <span class="look">Look</span></div></div>
+      <div class="hero-in"><h1>Something feels off? <span class="mark">Look twice.</span></h1><div class="hero-cta"><button class="callbtn"><span class="live"></span>I'm on a call right now</button></div></div></div>
+    <div class="stage">
+      <div class="composer-wrap"><div class="composer">
+        <span class="kind"><span class="dot"></span>Checking as <b>Email</b></span>
+        <div class="field">Paste an email or message…</div>
+        <div class="composer-foot">
+          <div class="tools"><button class="tool"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 15.5l-4.5-4.5L8 19"/></svg>Screenshot</button><button class="tool"><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Speak</button></div>
+          <button class="check">Check it <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div></div>
+      <div class="earlier"><span><b>Called earlier?</b> Tell us what they said.</span></div>
+    </div>
+  </div>
+  <div class="phone res">
+    <div class="res-grid">
+      <div class="verdict"><div class="bang">!</div><div><h2>High risk</h2><p>Don't pay. Don't reply.</p></div></div>
+      <div class="card"><h3>What to do now</h3>
+        <ol class="steps"><li><span class="num">1</span><span><b>Stop.</b> No money, no codes.</span></li><li><span class="num">2</span><span><b>Call them yourself</b> on the number on your card.</span></li></ol>
+        <button class="family"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Ask my family</button></div>
+    </div>
+  </div>
+  <div class="phone res">
+    <div class="res-grid">
+      <div class="verdict careful"><div class="bang">!</div><div><h2>Be careful</h2><p>Some warning signs. Check another way first.</p></div></div>
+      <div class="card"><h3>Before you reply</h3>
+        <ol class="steps"><li><span class="num">1</span><span><b>Ask something only the real one would know.</b> They said: <span class="mark">"it's me, Grandma"</span></span></li><li><span class="num">2</span><span><b>Call them back</b> on the number you already have.</span></li></ol>
+        <button class="family"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Ask my family</button></div>
+    </div>
+  </div>
+</div>
+<p class="note" style="margin-bottom:60px">Kept from before: the full-screen red/yellow alarm plays first, then settles into the verdict card shown here. Chinese and Spanish use the same layout. Static mock: nothing is clickable.</p>
+</body>
+</html>
