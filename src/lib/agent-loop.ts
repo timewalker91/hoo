@@ -33,6 +33,8 @@ export const UNCLEAR_AFTER_MS = 10_000;
 /** "end" this soon after (re)starting counts as an interruption. */
 export const QUICK_END_MS = 1500;
 export const QUICK_ENDS_FOR_INTERRUPTION = 3;
+/** If the browser never reports the end of a spoken line, move on after this. */
+export const SPEECH_WATCHDOG_MS = 8000;
 
 const FATAL_MIC_ERRORS = new Set(["not-allowed", "service-not-allowed", "audio-capture", "aborted"]);
 
@@ -182,13 +184,17 @@ export function createAgentLoop(lang: Lang, deps: AgentLoopDeps, handlers: Agent
       if (voice) u.voice = voice;
       u.rate = 0.95;
       let done = false;
+      let watchdog: unknown = null;
       const finish = () => {
         if (done) return;
         done = true;
+        clearTimer(watchdog);
         next(i + 1);
       };
       u.onend = finish;
       u.onerror = finish;
+      // Some browsers never fire onend (no voice installed): don't stall.
+      watchdog = setTimer(finish, SPEECH_WATCHDOG_MS);
       synth.speak(u);
     };
     next(0);

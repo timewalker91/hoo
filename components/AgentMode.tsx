@@ -214,11 +214,10 @@ export function AgentMode({
             {ui.agentCallCardButton}
           </button>
           <p className="callcard-note">{ui.agentCallCardNote}</p>
-          <p className="callcard-links">
+          <div className="callcard-links">
             <button type="button" className="link-btn" onClick={tapScreen}>
               {ui.agentChipTap}
             </button>
-            <span aria-hidden="true"> · </span>
             <button
               type="button"
               className="link-btn"
@@ -229,7 +228,7 @@ export function AgentMode({
             >
               {ui.agentCallCardTalk}
             </button>
-          </p>
+          </div>
         </div>
       ) : (
         <ol className="callscreen-captions" aria-live="polite">
