@@ -17,6 +17,8 @@ import { MarkedMessage, type MarkNote } from "./MarkedMessage.tsx";
 import { ScriptTracker } from "./ScriptTracker.tsx";
 import { PaidHelpPanel } from "./PaidHelpPanel.tsx";
 import { ActionText } from "./ActionText.tsx";
+import { SpeakerIcon } from "./Icons.tsx";
+import { speakLine, verdictSpeech } from "../src/lib/speak.ts";
 
 function statusLabel(lang: Lang, status: "flag" | "ok" | "unknown"): string {
   const ui = getDict(lang).ui;
@@ -114,6 +116,16 @@ export function ResultView({
           <Stamp level={result.verdict.level} title={result.verdict.title} stampKey={stampKey} />
         )}
         <p className="verdict-explanation">{result.verdict.explanation}</p>
+        {/* 12h: Hoo never speaks on its own — one tap reads the verdict, the
+            sentence and step 1 out loud. */}
+        <button
+          type="button"
+          className="read-aloud read-aloud--result"
+          onClick={() => speakLine(verdictSpeech(result, lang), lang)}
+        >
+          <SpeakerIcon />
+          {ui.readAloud}
+        </button>
         {/* Hoo in its state, small, in the result header. */}
         <span className="verdict-owl">
           <Owl

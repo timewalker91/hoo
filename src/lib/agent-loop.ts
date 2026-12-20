@@ -1,22 +1,29 @@
 import type { Lang } from "./i18n.ts";
 import { SPEECH_LANGS, type SpeechRecognitionCtor, type SpeechRecognitionLike } from "./speech.ts";
 import type { AgentTurn } from "./agent.ts";
+import { liveCallAnnouncement, type AnnouncementLine } from "./call-entry.ts";
 
 /**
- * "Talk to Hoo" — the client turn loop (12b), pure and injectable.
+ * "Check with Hoo" — the client turn loop (12b, final policy 12h), pure and
+ * injectable.
  *
  * After the tap the agent LISTENS SILENTLY. Each turn (a final result plus
  * ~1.2 s of silence) goes to /api/agent, and detection decides the mode:
- *  a) context "talking_to_me" → the voice conversation; only now does the
- *     agent speak (speechSynthesis), pausing recognition while it speaks so
- *     it doesn't hear itself, then listening again;
- *  b) context "live_call" → silent; switch to on-a-call mode. The agent
- *     NEVER speaks while context is live_call;
+ *  a) context "talking_to_me" → the voice conversation. Hoo NEVER speaks on
+ *     its own: replies show as text captions, each with a "Read aloud"
+ *     button (readAloud pauses recognition while it plays, then resumes);
+ *  b) context "live_call" → a two-person call. Immediately stop sending
+ *     anything, discard the pre-detection transcript, pause recognition and
+ *     ask the UI to show the "Sounds like you're on a call." card. Only when
+ *     the person taps "I'm on a call — let Hoo listen" (acceptLiveCall) does
+ *     Hoo say the notice out loud (page language, then English if needed),
+ *     with recognition still paused; then listening resumes in silent
+ *     on-a-call mode (onCallTold → ListenMode);
  *  c) the mic can't start, or gets interrupted while listening (fatal
- *     errors, or repeated unexpected "end" right after a restart) → the phone
- *     is probably in a call → Call Guard (tap screen);
+ *     errors other than permission denied, or repeated unexpected "end"
+ *     right after a restart) → the phone is probably in a call → Call Guard;
  *  d) still unclear after ~10 s of speech → stay silent, show two chips
- *     ("I'm on a call" / "I want to talk to you").
+ *     ("I'm on a call" / "Talk to me").
  * When the agent says the account is complete, onComplete hands the account
  * to /api/check (code decides the verdict as always).
  */
@@ -35,6 +42,7 @@ export type AgentPhase =
   | "thinking"
   | "speaking"
   | "live_call"
+  | "on_call"
   | "mic_fail"
   | "complete"
   | "stopped";
@@ -75,7 +83,10 @@ export type AgentLoopHandlers = {
   onPhase?: (phase: AgentPhase) => void;
   /** Live captions: the turns so far plus what is being heard right now. */
   onCaptions?: (turns: AgentTurn[], interim: string) => void;
-  onLiveCall?: () => void;
+  /** Detection heard a call ("detected") or the person said so ("manual"). */
+  onLiveCall?: (source: "detected" | "manual") => void;
+  /** The notice was spoken; on-a-call mode can take over now. */
+  onCallTold?: () => void;
   onMicFail?: (reason: string) => void;
   onUnclear?: () => void;
   onComplete?: (account: string, kind: AgentApiReply["kind"]) => void;
@@ -87,10 +98,14 @@ export type AgentLoop = {
   stop(): void;
   /** Typed fallback ("or type here"): the person is clearly talking to me. */
   submitText(text: string): void;
-  /** "Talk to me" chip: treat the conversation as talking_to_me. */
+  /** "Talk to me" / "No, I'm talking to Hoo": back to the voice conversation. */
   forceTalk(): void;
-  /** "I'm on a call" chip. */
+  /** "I'm on a call" chip/menu: treat this as a call (manual, no card). */
   forceLiveCall(): void;
+  /** The person tapped "I'm on a call — let Hoo listen": say the notice, then listen silently. */
+  acceptLiveCall(): void;
+  /** "Read aloud" on one of Hoo's captions: speaks it once, pausing recognition. */
+  readAloud(text: string): void;
   phase(): AgentPhase;
   turns(): AgentTurn[];
 };
@@ -113,6 +128,7 @@ export function createAgentLoop(lang: Lang, deps: AgentLoopDeps, handlers: Agent
   let firstSpeechAt: number | null = null;
   let unclearShown = false;
   let inFlight = false;
+  let speechGen = 0;
   const turns: AgentTurn[] = [];
 
   function setPhase(p: AgentPhase) {
@@ -123,7 +139,59 @@ export function createAgentLoop(lang: Lang, deps: AgentLoopDeps, handlers: Agent
     handlers.onCaptions?.([...turns], interim);
   }
   function finished() {
-    return !active || phase === "live_call" || phase === "mic_fail" || phase === "complete" || phase === "stopped";
+    return (
+      !active ||
+      phase === "live_call" ||
+      phase === "on_call" ||
+      phase === "mic_fail" ||
+      phase === "complete" ||
+      phase === "stopped"
+    );
+  }
+
+  /** Stop whatever speech is playing (and any queued lines). */
+  function cancelSpeech() {
+    speechGen++;
+    deps.synth?.cancel();
+  }
+
+  /**
+   * Speak lines in order with the browser's voice. Runs only when the person
+   * tapped a button (never on its own). `after` runs once the last line ends.
+   */
+  function speakLines(lines: AnnouncementLine[], after: () => void) {
+    const synth = deps.synth;
+    if (!synth || lines.length === 0) {
+      after();
+      return;
+    }
+    const gen = ++speechGen;
+    synth.cancel();
+    const next = (i: number) => {
+      if (gen !== speechGen) return;
+      if (i >= lines.length) {
+        after();
+        return;
+      }
+      const line = lines[i];
+      const u = deps.makeUtterance(line.text);
+      u.lang = SPEECH_LANGS[line.lang];
+      const voices = synth.getVoices?.() ?? [];
+      const prefix = SPEECH_LANGS[line.lang].slice(0, 2).toLowerCase();
+      const voice = voices.find((v) => v.lang?.toLowerCase().startsWith(prefix));
+      if (voice) u.voice = voice;
+      u.rate = 0.95;
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        next(i + 1);
+      };
+      u.onend = finish;
+      u.onerror = finish;
+      synth.speak(u);
+    };
+    next(0);
   }
 
   function micFail(reason: string) {
@@ -137,7 +205,7 @@ export function createAgentLoop(lang: Lang, deps: AgentLoopDeps, handlers: Agent
       // already stopped
     }
     rec = null;
-    deps.synth?.cancel();
+    cancelSpeech();
     setPhase("mic_fail");
     handlers.onMicFail?.(reason);
   }
@@ -178,8 +246,8 @@ export function createAgentLoop(lang: Lang, deps: AgentLoopDeps, handlers: Agent
       if (FATAL_MIC_ERRORS.has(err)) micFail(err);
     };
     r.onend = () => {
-      rec = null;
-      if (finished() || !listening) return;
+      if (rec === r) rec = null;
+      if (finished() || !listening || rec) return;
       // Ended right after (re)starting, again and again: the mic is being
       // taken away — most likely a phone call on this same phone.
       quickEnds = now() - startedAt < QUICK_END_MS ? quickEnds + 1 : 0;
@@ -205,6 +273,7 @@ export function createAgentLoop(lang: Lang, deps: AgentLoopDeps, handlers: Agent
     } catch {
       // already stopped
     }
+    rec = null;
   }
 
   function resumeListening() {
@@ -214,30 +283,17 @@ export function createAgentLoop(lang: Lang, deps: AgentLoopDeps, handlers: Agent
     if (!rec) openRecognition();
   }
 
-  /** Speak only when someone is talking to me, and never on a live call. */
-  function speak(text: string, after: () => void) {
-    if (!talking || finished() || !text.trim() || !deps.synth) {
-      after();
-      return;
-    }
+  /** Stop sending, throw away what was heard before detection, pause the mic. */
+  function enterLiveCall(source: "detected" | "manual") {
+    buffer = "";
+    interim = "";
+    turns.length = 0;
+    clearTimer(silenceTimer);
     pauseListening();
-    setPhase("speaking");
-    const u = deps.makeUtterance(text);
-    u.lang = SPEECH_LANGS[lang];
-    const voices = deps.synth.getVoices?.() ?? [];
-    const prefix = SPEECH_LANGS[lang].slice(0, 2).toLowerCase();
-    const voice = voices.find((v) => v.lang?.toLowerCase().startsWith(prefix));
-    if (voice) u.voice = voice;
-    u.rate = 0.95;
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      after();
-    };
-    u.onend = finish;
-    u.onerror = finish;
-    deps.synth.speak(u);
+    cancelSpeech();
+    setPhase("live_call");
+    handlers.onCaptions?.([], "");
+    handlers.onLiveCall?.(source);
   }
 
   async function sendTurn() {
@@ -256,12 +312,8 @@ export function createAgentLoop(lang: Lang, deps: AgentLoopDeps, handlers: Agent
       return;
     }
     if (reply.context === "live_call" && !talking) {
-      // (b) a two-person conversation: go silent and hand over to on-a-call mode.
-      active = false;
-      pauseListening();
-      deps.synth?.cancel();
-      setPhase("live_call");
-      handlers.onLiveCall?.();
+      // (b) a two-person conversation: go silent and show the card.
+      enterLiveCall("detected");
       return;
     }
     if (reply.context === "talking_to_me") talking = true;
@@ -274,23 +326,20 @@ export function createAgentLoop(lang: Lang, deps: AgentLoopDeps, handlers: Agent
       if (buffer) silenceTimer = setTimer(endOfTurn, END_OF_TURN_SILENCE_MS);
       return;
     }
-    // (a) talking to me: speak the reply (≤2 sentences), then listen again.
+    // (a) talking to me: the reply is TEXT only (never spoken on its own).
     if (reply.say.trim()) {
       turns.push({ role: "agent", text: reply.say.trim() });
       captions();
     }
     if (reply.account_complete) {
       const account = reply.account.trim() || turns.filter((t) => t.role === "user").map((t) => t.text).join(" ");
-      speak(reply.say, () => {
-        if (!active) return;
-        active = false;
-        pauseListening();
-        setPhase("complete");
-        handlers.onComplete?.(account, reply.kind);
-      });
+      active = false;
+      pauseListening();
+      setPhase("complete");
+      handlers.onComplete?.(account, reply.kind);
       return;
     }
-    speak(reply.say, resumeListening);
+    resumeListening();
   }
 
   function endOfTurn() {
@@ -322,7 +371,7 @@ export function createAgentLoop(lang: Lang, deps: AgentLoopDeps, handlers: Agent
         // already stopped
       }
       rec = null;
-      deps.synth?.cancel();
+      cancelSpeech();
       setPhase("stopped");
     },
     submitText(text: string) {
@@ -337,17 +386,41 @@ export function createAgentLoop(lang: Lang, deps: AgentLoopDeps, handlers: Agent
       if (!inFlight) void sendTurn();
     },
     forceTalk() {
-      if (finished()) return;
+      if (phase === "stopped" || phase === "mic_fail" || phase === "complete" || phase === "on_call") return;
       talking = true;
-      setPhase(phase === "detecting" ? "listening" : phase);
+      cancelSpeech();
+      clearTimer(silenceTimer);
+      listening = true;
+      setPhase("listening");
+      if (!rec) openRecognition();
     },
     forceLiveCall() {
-      if (finished()) return;
-      active = false;
+      if (phase === "stopped" || phase === "mic_fail" || phase === "complete" || phase === "on_call") return;
+      enterLiveCall("manual");
+    },
+    acceptLiveCall() {
+      if (phase !== "live_call") return;
+      // Recognition stays paused while the notice plays.
+      speakLines(liveCallAnnouncement(lang), () => {
+        if (!active || phase !== "live_call") return;
+        handlers.onCallTold?.();
+        if (!active || phase !== "live_call") return;
+        // Resume listening in silent on-a-call mode (audio is ignored here;
+        // the on-a-call screen takes over and runs its own listener).
+        listening = true;
+        setPhase("on_call");
+        if (!rec) openRecognition();
+      });
+    },
+    readAloud(text: string) {
+      const t = text.trim();
+      if (!t || finished()) return;
       pauseListening();
-      deps.synth?.cancel();
-      setPhase("live_call");
-      handlers.onLiveCall?.();
+      setPhase("speaking");
+      speakLines([{ text: t, lang }], () => {
+        if (finished()) return;
+        resumeListening();
+      });
     },
     phase: () => phase,
     turns: () => [...turns],

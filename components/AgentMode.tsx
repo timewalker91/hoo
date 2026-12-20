@@ -12,39 +12,73 @@ import {
   type UtteranceLike,
 } from "../src/lib/agent-loop.ts";
 import type { AgentTurn } from "../src/lib/agent.ts";
+import { isMicDenied } from "../src/lib/call-entry.ts";
 import { Owl, type OwlState } from "./Owl.tsx";
+import { HangUpIcon, KeyboardIcon, MoreIcon, SpeakerIcon } from "./Icons.tsx";
+
+function formatTimer(totalSec: number): string {
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
 
 /**
- * "Talk to Hoo": the agent listens silently first and detection
- * decides the mode (see src/lib/agent-loop.ts). It speaks only once someone
- * is talking to it, never on a call. Live captions of both sides, a big Stop,
- * override chips, and a typed fallback.
+ * "Check with Hoo" — laid out like a phone call with an assistant (12g/12h):
+ * a big owl in its live state with "Hoo" and a status ("Listening · 0:12"),
+ * live captions in the middle (newest at the bottom), and a call bar at the
+ * bottom: keyboard (type instead), a round red End, and an options menu
+ * ("I'm on a call" / "Talk to me" / "Tap screen instead").
+ *
+ * Hoo NEVER speaks on its own. Talk-mode replies are text captions, each with
+ * a "Read aloud" button. When detection hears a live call, the captions are
+ * cleared and a card offers [I'm on a call — let Hoo listen] (only then does
+ * Hoo say the notice, once, and on-a-call mode takes over).
  */
 export function AgentMode({
   lang,
-  onLiveCall,
+  onCallTold,
+  onTapScreen,
   onMicFail,
   onComplete,
   onTypeInstead,
   onBack,
 }: {
   lang: Lang;
-  onLiveCall: () => void;
-  onMicFail: () => void;
+  /** The notice was spoken: hand over to silent on-a-call mode. */
+  onCallTold: () => void;
+  /** "Tap screen instead": Call Guard. */
+  onTapScreen: () => void;
+  /** Mic failed and it wasn't a permission denial → Call Guard. */
+  onMicFail: (reason: string) => void;
   onComplete: (account: string, kind: AgentApiReply["kind"]) => void;
   onTypeInstead: () => void;
   onBack: () => void;
 }) {
   const ui = getDict(lang).ui;
   const [phase, setPhase] = useState<AgentPhase>("detecting");
+  const [liveSource, setLiveSource] = useState<"detected" | "manual" | null>(null);
   const [turns, setTurns] = useState<AgentTurn[]>([]);
   const [interim, setInterim] = useState("");
   const [unclear, setUnclear] = useState(false);
   const [error, setError] = useState<"error" | "off" | null>(null);
+  const [denied, setDenied] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [typed, setTyped] = useState("");
+  const [seconds, setSeconds] = useState(0);
   const loop = useRef<AgentLoop | null>(null);
-  const handlersRef = useRef({ onLiveCall, onMicFail, onComplete });
-  handlersRef.current = { onLiveCall, onMicFail, onComplete };
+  const captionsEnd = useRef<HTMLLIElement | null>(null);
+  const handlersRef = useRef({ onCallTold, onTapScreen, onMicFail, onComplete });
+  handlersRef.current = { onCallTold, onTapScreen, onMicFail, onComplete };
+
+  useEffect(() => {
+    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    captionsEnd.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+  }, [turns, interim]);
 
   useEffect(() => {
     const ctor = getSpeechRecognitionCtor(window);
@@ -63,8 +97,7 @@ export function AgentMode({
         });
         if (res.status === 503) {
           const body = (await res.json().catch(() => null)) as { code?: string } | null;
-          if (body?.code === "model_off") setError("off");
-          else setError("error");
+          setError(body?.code === "model_off" ? "off" : "error");
           return null;
         }
         if (!res.ok) {
@@ -82,13 +115,26 @@ export function AgentMode({
       lang,
       { ctor, synth, makeUtterance, callAgent },
       {
-        onPhase: setPhase,
+        onPhase: (p) => {
+          setPhase(p);
+          if (p === "detecting" || p === "listening" || p === "thinking") setLiveSource(null);
+        },
         onCaptions: (t, i) => {
           setTurns(t);
           setInterim(i);
         },
-        onLiveCall: () => handlersRef.current.onLiveCall(),
-        onMicFail: () => handlersRef.current.onMicFail(),
+        onLiveCall: (source) => {
+          setLiveSource(source);
+          // Chosen from the menu / chips: the person already said it's a call,
+          // so say the notice right away (the card is only for detection).
+          if (source === "manual") loop.current?.acceptLiveCall();
+        },
+        onCallTold: () => handlersRef.current.onCallTold(),
+        onMicFail: (reason) => {
+          // Permission denied is not "on a call": say so, offer tap / type.
+          if (isMicDenied(reason)) setDenied(true);
+          else handlersRef.current.onMicFail(reason);
+        },
         onUnclear: () => setUnclear(true),
         onComplete: (account, kind) => handlersRef.current.onComplete(account, kind),
       },
@@ -100,56 +146,139 @@ export function AgentMode({
   }, [lang]);
 
   const owl: OwlState =
-    phase === "thinking" || phase === "complete" ? "thinking" : phase === "speaking" ? "speaking" : "listening";
+    phase === "thinking" || phase === "complete"
+      ? "thinking"
+      : phase === "speaking"
+        ? "speaking"
+        : phase === "live_call"
+          ? "calm"
+          : "listening";
   const status =
-    phase === "thinking" ? ui.agentThinking : phase === "speaking" ? ui.agentSpeaking : phase === "complete" ? ui.agentChecking : null;
+    phase === "thinking"
+      ? ui.agentThinking
+      : phase === "speaking"
+        ? ui.agentSpeaking
+        : phase === "complete"
+          ? ui.agentChecking
+          : phase === "live_call"
+            ? ui.agentStatusPaused
+            : `${ui.agentStatusListening} · ${formatTimer(seconds)}`;
+  const showCallCard = phase === "live_call" && liveSource === "detected";
 
-  function stop() {
+  function end() {
     loop.current?.stop();
     onBack();
   }
 
-  return (
-    <section className="agent" aria-label={ui.homeTalk}>
-      <div className="agent-head">
-        <Owl state={owl} size="md" label={ui.eyesLabel} />
-        <div className="agent-head-text">
-          <h1 className="agent-title">{ui.agentListening}</h1>
-          <p className="agent-hint">{ui.agentListeningHint}</p>
-          {status && (
-            <p className="agent-status" role="status">
-              {status}
-            </p>
-          )}
+  function tapScreen() {
+    loop.current?.stop();
+    handlersRef.current.onTapScreen();
+  }
+
+  if (denied) {
+    return (
+      <section className="callscreen callscreen--denied" aria-label={ui.homeTalk}>
+        <div className="callscreen-top">
+          <Owl state="calm" size="lg" label={ui.eyesLabel} />
+          <p className="callscreen-name">Hoo</p>
         </div>
+        <p className="callscreen-denied" role="alert">
+          {ui.agentMicDenied}
+        </p>
+        <div className="callscreen-denied-actions">
+          <button type="button" className="pill pill--ink" onClick={tapScreen}>
+            {ui.agentTapInstead}
+          </button>
+          <button type="button" className="pill pill--call" onClick={onTypeInstead}>
+            {ui.agentTypeInstead}
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="callscreen" aria-label={ui.homeTalk}>
+      <div className="callscreen-top">
+        <Owl state={owl} size="lg" label={ui.eyesLabel} />
+        <p className="callscreen-name">Hoo</p>
+        <p className="callscreen-status" role="status">
+          {status}
+        </p>
       </div>
 
-      {unclear && <p className="agent-unclear">{ui.agentUnclear}</p>}
-      <div className={`agent-chips${unclear ? " agent-chips--prompt" : ""}`}>
-        <button type="button" className="chip-pill" onClick={() => loop.current?.forceLiveCall()}>
-          {ui.agentChipCall}
-        </button>
-        <button
-          type="button"
-          className="chip-pill"
-          onClick={() => {
-            setUnclear(false);
-            loop.current?.forceTalk();
-          }}
-        >
-          {ui.agentChipTalk}
-        </button>
-        <button
-          type="button"
-          className="chip-pill chip-pill--quiet"
-          onClick={() => {
-            loop.current?.stop();
-            onMicFail();
-          }}
-        >
-          {ui.agentChipTap}
-        </button>
-      </div>
+      {showCallCard ? (
+        <div className="callcard" role="region" aria-label={ui.agentCallCardTitle}>
+          <p className="callcard-title">{ui.agentCallCardTitle}</p>
+          <button type="button" className="pill pill--ink callcard-primary" onClick={() => loop.current?.acceptLiveCall()}>
+            {ui.agentCallCardButton}
+          </button>
+          <p className="callcard-note">{ui.agentCallCardNote}</p>
+          <p className="callcard-links">
+            <button type="button" className="link-btn" onClick={tapScreen}>
+              {ui.agentChipTap}
+            </button>
+            <span aria-hidden="true"> · </span>
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => {
+                setLiveSource(null);
+                loop.current?.forceTalk();
+              }}
+            >
+              {ui.agentCallCardTalk}
+            </button>
+          </p>
+        </div>
+      ) : (
+        <ol className="callscreen-captions" aria-live="polite">
+          {turns.length === 0 && !interim && (
+            <li className="callscreen-start">
+              <span className="callscreen-start-main">{ui.agentListening}</span>
+              <span className="callscreen-start-sub">{ui.agentListeningHint}</span>
+            </li>
+          )}
+          {turns.map((t, i) => (
+            <li key={i} className={`bubble bubble--${t.role}`}>
+              <span className="bubble-text">{t.text}</span>
+              {t.role === "agent" && (
+                <button
+                  type="button"
+                  className="read-aloud"
+                  onClick={() => loop.current?.readAloud(t.text)}
+                >
+                  <SpeakerIcon />
+                  {ui.readAloud}
+                </button>
+              )}
+            </li>
+          ))}
+          {interim && <li className="bubble bubble--user bubble--interim">{interim}</li>}
+          <li ref={captionsEnd} className="callscreen-anchor" aria-hidden="true" />
+        </ol>
+      )}
+
+      {unclear && !showCallCard && (
+        <div className="callscreen-unclear">
+          <p>{ui.agentUnclear}</p>
+          <div className="callscreen-unclear-chips">
+            <button type="button" className="chip-pill" onClick={() => loop.current?.forceLiveCall()}>
+              {ui.agentChipCall}
+            </button>
+            <button
+              type="button"
+              className="chip-pill"
+              onClick={() => {
+                setUnclear(false);
+                loop.current?.forceTalk();
+              }}
+            >
+              {ui.agentChipTalk}
+            </button>
+          </div>
+        </div>
+      )}
 
       {error && (
         <p className="error" role="alert">
@@ -160,51 +289,102 @@ export function AgentMode({
         </p>
       )}
 
-      <ol className="captions" aria-live="polite">
-        {turns.map((t, i) => (
-          <li key={i} className={`caption caption--${t.role}`}>
-            <span className="caption-who">{t.role === "agent" ? ui.agentMe : ui.agentYou}</span>
-            <span className="caption-text">{t.text}</span>
-          </li>
-        ))}
-        {interim && (
-          <li className="caption caption--user caption--interim">
-            <span className="caption-who">{ui.agentYou}</span>
-            <span className="caption-text">{interim}</span>
-          </li>
-        )}
-      </ol>
+      {typing && !showCallCard && (
+        <form
+          className="callscreen-type"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!typed.trim()) return;
+            loop.current?.submitText(typed);
+            setTyped("");
+          }}
+        >
+          <label htmlFor="agent-typed" className="sr-only">
+            {ui.agentTypeHere}
+          </label>
+          <input
+            id="agent-typed"
+            className="agent-type-input"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            placeholder={ui.agentTypeHere}
+            autoComplete="off"
+            autoFocus
+          />
+          <button type="submit" className="pill pill--ink pill--send">
+            {ui.agentSend}
+          </button>
+        </form>
+      )}
 
-      <form
-        className="agent-type"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!typed.trim()) return;
-          loop.current?.submitText(typed);
-          setTyped("");
-        }}
-      >
-        <label htmlFor="agent-typed" className="sr-only">
-          {ui.agentTypeHere}
-        </label>
-        <input
-          id="agent-typed"
-          className="agent-type-input"
-          value={typed}
-          onChange={(e) => setTyped(e.target.value)}
-          placeholder={ui.agentTypeHere}
-          autoComplete="off"
-        />
-        <button type="submit" className="pill pill--ink pill--send">
-          {ui.agentSend}
+      <div className="callbar">
+        <button
+          type="button"
+          className="callbar-btn"
+          aria-pressed={typing}
+          aria-label={ui.agentKeyboard}
+          onClick={() => setTyping((t) => !t)}
+        >
+          <KeyboardIcon />
         </button>
-      </form>
-
-      <button type="button" className="pill pill--stop" onClick={stop}>
-        <span className="stop-square" aria-hidden="true" />
-        {ui.agentStop}
-      </button>
-      <p className="home-footer">{ui.homeNothingSaved}</p>
+        <div className="callbar-end-wrap">
+          <button type="button" className="callbar-end" aria-label={ui.agentEnd} onClick={end}>
+            <HangUpIcon />
+          </button>
+          <span className="callbar-end-label" aria-hidden="true">
+            {ui.agentEnd}
+          </span>
+        </div>
+        <div className="callbar-menu-wrap">
+          <button
+            type="button"
+            className="callbar-btn"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            aria-label={ui.agentModes}
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            <MoreIcon />
+          </button>
+          {menuOpen && (
+            <div className="callbar-menu" role="menu">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false);
+                  loop.current?.forceLiveCall();
+                }}
+              >
+                {ui.agentChipCall}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setUnclear(false);
+                  setLiveSource(null);
+                  loop.current?.forceTalk();
+                }}
+              >
+                {ui.agentChipTalk}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false);
+                  tapScreen();
+                }}
+              >
+                {ui.agentChipTap}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+      <p className="callscreen-saved">{ui.homeNothingSaved}</p>
     </section>
   );
 }

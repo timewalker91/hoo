@@ -182,7 +182,6 @@ export type UiKey =
   | "agentSend"
   | "agentYou"
   | "agentMe"
-  | "agentLiveCallBanner"
   | "agentMicFail"
   | "agentChipCall"
   | "agentChipTalk"
@@ -191,6 +190,20 @@ export type UiKey =
   | "agentError"
   | "agentOff"
   | "agentChecking"
+  | "agentStatusListening"
+  | "agentEnd"
+  | "agentKeyboard"
+  | "agentModes"
+  | "agentMicDenied"
+  | "agentTapInstead"
+  | "agentTypeInstead"
+  | "agentStatusPaused"
+  | "agentCallCardTitle"
+  | "agentCallCardButton"
+  | "agentCallCardNote"
+  | "agentCallCardTalk"
+  | "agentCallToldBadge"
+  | "readAloud"
   | "guardTitle"
   | "guardIntro"
   | "guardMoney"
@@ -230,7 +243,7 @@ export type Dict = {
   tracker: { heading: string; current: string; next: string };
   scriptNames: Record<string, string>;
   trackerStages: Record<string, TrackerStageText>;
-  share: { heading: string; verdict: string; quotes: string; actions: string; footer: string };
+  share: { heading: string; checkedIt: string; verdict: string; quotes: string; actions: string; footer: string };
   ui: Record<UiKey, string>;
 };
 
@@ -325,6 +338,7 @@ const EN: Dict = {
   trackerStages: EN_STAGES,
   share: {
     heading: "Hoo summary",
+    checkedIt: "I checked it with Hoo",
     verdict: "Verdict",
     quotes: "Red flags found in the message",
     actions: "What to do now",
@@ -337,15 +351,15 @@ const EN: Dict = {
       "Paste a text, chat or email. Or add a screenshot, or tell us what a caller said.",
     callPlaceholder:
       "Tell us what the caller said: who they said they were, what they wanted, how they wanted to be paid, and anything they told you to keep secret.",
-    homeHeadlineA: "Who's",
-    homeHeadlineB: "really",
-    homeHeadlinePost: "calling?",
-    homeLine: "Ask Hoo before you pay.",
+    homeHeadlineA: "Scam",
+    homeHeadlineB: "or not?",
+    homeHeadlinePost: "",
+    homeLine: "Hoo tells you in seconds.",
     homeLede: "A call, a text or an email you're not sure about. I'll help you look at it before any money moves.",
     homeCall: "I'm on a call right now",
     homeCallNote: "Put it on speaker. I'll stay quiet and warn you on screen.",
     homeTell: "Tell me what happened",
-    homeTalk: "Ask Hoo",
+    homeTalk: "Check with Hoo",
     homeType: "Type or paste",
     homeShot: "Add a screenshot",
     homeNothingSaved: "Nothing is saved.",
@@ -361,7 +375,6 @@ const EN: Dict = {
     agentSend: "Send",
     agentYou: "You",
     agentMe: "Hoo",
-    agentLiveCallBanner: "Sounds like you're on a call. I'll stay quiet and warn you on screen.",
     agentMicFail: "Looks like your phone is on a call. Tap what they're asking for.",
     agentChipCall: "I'm on a call",
     agentChipTalk: "Talk to me",
@@ -370,6 +383,21 @@ const EN: Dict = {
     agentError: "I couldn't reach the assistant just now. You can type instead.",
     agentOff: "Voice help is paused right now. Type what happened instead.",
     agentChecking: "Checking what you told me…",
+    agentStatusListening: "Listening",
+    agentEnd: "End",
+    agentKeyboard: "Type instead",
+    agentModes: "More options",
+    agentMicDenied: "Hoo needs your microphone. Allow it in your browser settings, or tap instead / type instead.",
+    agentTapInstead: "Tap instead",
+    agentTypeInstead: "Type instead",
+    agentStatusPaused: "Paused",
+    agentCallCardTitle: "Sounds like you're on a call.",
+    agentCallCardButton: "I'm on a call — let Hoo listen",
+    agentCallCardNote:
+      "When you tap this, Hoo will say out loud: 'An AI assistant is listening and writing down this call.' Put your call on speaker so the other person hears it.",
+    agentCallCardTalk: "No, I'm talking to Hoo",
+    agentCallToldBadge: "Hoo is listening · the call was told.",
+    readAloud: "Read aloud",
     guardTitle: "What are they asking for?",
     guardIntro: "Your phone's microphone is busy with the call, so this screen works by tapping. Tap anything they asked for.",
     guardMoney: "Money · gift cards · crypto",
@@ -670,6 +698,7 @@ const ZH: Dict = {
   },
   share: {
     heading: "Hoo 检查结果",
+    checkedIt: "我用 Hoo 查过了",
     verdict: "结论",
     quotes: "消息中发现的危险信号",
     actions: "现在该怎么做",
@@ -681,10 +710,10 @@ const ZH: Dict = {
     placeholder: "粘贴短信、聊天记录或邮件。也可以添加截图，或者告诉我们来电的人说了什么。",
     callPlaceholder:
       "告诉我们来电的人说了什么：他说自己是谁、想让您做什么、想让您怎么付款，以及有没有让您保密。",
-    homeHeadlineA: "到底",
-    homeHeadlineB: "是谁",
+    homeHeadlineA: "是不是",
+    homeHeadlineB: "诈骗",
     homeHeadlinePost: "？",
-    homeLine: "付钱前，问问 Hoo。",
+    homeLine: "Hoo 几秒钟告诉你。",
     homeLede: "一通电话、一条短信或一封邮件，您拿不准？在钱转出去之前，我陪您一起看看。",
     homeCall: "我正在通话",
     homeCallNote: "把电话开免提。我不出声，有问题会在屏幕上提醒您。",
@@ -705,7 +734,6 @@ const ZH: Dict = {
     agentSend: "发送",
     agentYou: "您",
     agentMe: "Hoo",
-    agentLiveCallBanner: "听起来您正在通话。我不出声，有问题会在屏幕上提醒您。",
     agentMicFail: "看起来您的手机正在通话。点一下对方在要什么。",
     agentChipCall: "我在通话",
     agentChipTalk: "跟我说",
@@ -714,6 +742,20 @@ const ZH: Dict = {
     agentError: "暂时连不上助手。您可以改为打字。",
     agentOff: "语音帮助暂时停用。请改为打字说明发生了什么。",
     agentChecking: "正在检查您说的情况…",
+    agentStatusListening: "正在听",
+    agentEnd: "结束",
+    agentKeyboard: "改为打字",
+    agentModes: "更多选项",
+    agentMicDenied: "Hoo 需要使用麦克风。请在浏览器设置里允许，或者改用点按，或者改为打字。",
+    agentTapInstead: "改用点按",
+    agentTypeInstead: "改为打字",
+    agentStatusPaused: "已暂停",
+    agentCallCardTitle: "听起来您正在通话。",
+    agentCallCardButton: "我在通话——让 Hoo 听",
+    agentCallCardNote: "点按后，Hoo 会大声说：“AI 助手正在收听并记录这通电话。”请把电话开成免提，让对方也能听到。",
+    agentCallCardTalk: "不，我在跟 Hoo 说话",
+    agentCallToldBadge: "Hoo 正在听 · 已告知对方。",
+    readAloud: "朗读",
     guardTitle: "对方在要什么？",
     guardIntro: "手机的麦克风正在通话中使用，所以这个页面靠点按。对方要了什么，就点什么。",
     guardMoney: "钱 · 礼品卡 · 加密货币",
@@ -1006,6 +1048,7 @@ const ES: Dict = {
   },
   share: {
     heading: "Resumen de Hoo",
+    checkedIt: "Lo revisé con Hoo",
     verdict: "Veredicto",
     quotes: "Señales de alerta encontradas en el mensaje",
     actions: "Qué hacer ahora",
@@ -1018,15 +1061,15 @@ const ES: Dict = {
       "Pegue un mensaje de texto, chat o correo. O agregue una captura de pantalla, o cuéntenos qué le dijo quien llamó.",
     callPlaceholder:
       "Cuéntenos qué le dijo quien llamó: quién dijo ser, qué quería, cómo quería que le pagara y si le pidió guardar algo en secreto.",
-    homeHeadlineA: "¿Quién",
-    homeHeadlineB: "llama",
-    homeHeadlinePost: "de verdad?",
-    homeLine: "Pregúntale a Hoo antes de pagar.",
+    homeHeadlineA: "¿Estafa",
+    homeHeadlineB: "o no?",
+    homeHeadlinePost: "",
+    homeLine: "Hoo te lo dice en segundos.",
     homeLede: "Una llamada, un mensaje o un correo que le genera dudas. Lo vemos juntos antes de que se mueva el dinero.",
     homeCall: "Estoy en una llamada ahora",
     homeCallNote: "Ponga el altavoz. Me quedo en silencio y le aviso en la pantalla.",
     homeTell: "Cuénteme qué pasó",
-    homeTalk: "Pregunta a Hoo",
+    homeTalk: "Consulta a Hoo",
     homeType: "Escribir o pegar",
     homeShot: "Agregar una captura",
     homeNothingSaved: "No se guarda nada.",
@@ -1042,7 +1085,6 @@ const ES: Dict = {
     agentSend: "Enviar",
     agentYou: "Usted",
     agentMe: "Hoo",
-    agentLiveCallBanner: "Parece que está en una llamada. Me quedo en silencio y le aviso en la pantalla.",
     agentMicFail: "Parece que su teléfono está en una llamada. Toque lo que le están pidiendo.",
     agentChipCall: "Estoy en una llamada",
     agentChipTalk: "Hábleme",
@@ -1051,6 +1093,20 @@ const ES: Dict = {
     agentError: "No pude conectar con el asistente. Puede escribir en su lugar.",
     agentOff: "La ayuda por voz está en pausa. Escriba lo que pasó.",
     agentChecking: "Revisando lo que me contó…",
+    agentStatusListening: "Escuchando",
+    agentEnd: "Terminar",
+    agentKeyboard: "Escribir",
+    agentModes: "Más opciones",
+    agentMicDenied: "Hoo necesita su micrófono. Permítalo en la configuración del navegador, o use la pantalla táctil, o escriba.",
+    agentTapInstead: "Usar la pantalla",
+    agentTypeInstead: "Escribir",
+    agentStatusPaused: "En pausa",
+    agentCallCardTitle: "Parece que está en una llamada.",
+    agentCallCardButton: "Estoy en una llamada — que Hoo escuche",
+    agentCallCardNote: "Al tocar esto, Hoo dirá en voz alta: «Un asistente de IA está escuchando y anotando esta llamada.» Ponga su llamada en altavoz para que la otra persona lo escuche.",
+    agentCallCardTalk: "No, le estoy hablando a Hoo",
+    agentCallToldBadge: "Hoo está escuchando · se avisó en la llamada.",
+    readAloud: "Leer en voz alta",
     guardTitle: "¿Qué le están pidiendo?",
     guardIntro: "El micrófono del teléfono está ocupado con la llamada, así que esta pantalla funciona tocando. Toque lo que le pidieron.",
     guardMoney: "Dinero · tarjetas de regalo · cripto",

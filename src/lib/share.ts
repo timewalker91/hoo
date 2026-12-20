@@ -18,9 +18,7 @@ export function buildShareText(input: ShareInput): string {
   const d = getDict(input.lang);
   const v = d.verdict[input.level];
   const lines: string[] = [];
-  lines.push(`${d.share.heading}`);
-  lines.push("");
-  lines.push(`${d.share.verdict}: ${v.title}`);
+  lines.push(`${d.share.checkedIt}: ${v.title}`);
   lines.push(v.explanation);
   if (input.quotes.length > 0) {
     lines.push("");

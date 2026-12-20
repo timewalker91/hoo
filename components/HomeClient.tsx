@@ -30,7 +30,6 @@ import { ListenMode } from "./ListenMode.tsx";
 import { AgentMode } from "./AgentMode.tsx";
 import { CallGuard } from "./CallGuard.tsx";
 import { buildGuardSummary, type CallGuardReason } from "../src/lib/call-guard.ts";
-import { speakLine, verdictSpeech } from "../src/lib/speak.ts";
 
 const MAX_TEXT_LENGTH = 8000;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -66,8 +65,6 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
   const error = check.error ? getDict(lang).ui[check.error] : null;
   const [lastPayload, setLastPayload] = useState<CheckPayload | null>(null);
   const [stampKey, setStampKey] = useState(0);
-  // How the on-a-call screen was reached: auto-detected (start at once) or not.
-  const [callAuto, setCallAuto] = useState(false);
   const [guardIntro, setGuardIntro] = useState<string | undefined>(undefined);
   const topRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -160,29 +157,30 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
 
   function goHome() {
     setView("home");
-    setCallAuto(false);
     setGuardIntro(undefined);
     dispatch({ type: "reset" });
   }
 
-  /** The agent heard a two-person conversation: go silent, on-a-call mode. */
-  function agentHeardCall() {
-    setCallAuto(true);
+  /**
+   * 12h: the person tapped "I'm on a call — let Hoo listen" and Hoo has
+   * spoken the notice. On-a-call mode now opens listening silently (warnings
+   * on screen only); the pre-detection transcript was already discarded.
+   */
+  function callTold() {
     setView("call");
   }
 
   /** The mic can't start or was taken away: the phone is probably on a call. */
-  function micUnavailable() {
-    setGuardIntro(ui.agentMicFail);
+  function micUnavailable(reason?: string) {
+    setGuardIntro(reason === "tap" ? undefined : ui.agentMicFail);
     setView("guard");
   }
 
-  /** The agent says the account is complete: code checks it; then speak the result. */
+  /** The agent says the account is complete: code checks it. Hoo never speaks on its own. */
   async function agentComplete(account: string, kind: "call" | "message" | "email") {
     const payload: CheckPayload =
       kind === "call" ? { text: account, mode: "call" } : { text: account, mode: kind === "email" ? "email" : "text" };
-    const outcome = await postCheck(payload, lang);
-    if (outcome?.type === "success") speakLine(verdictSpeech(outcome.result, lang), lang);
+    await postCheck(payload, lang);
   }
 
   function guardHungUp(reasons: CallGuardReason[], onlyUsFailed: boolean) {
@@ -317,7 +315,6 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
             {ui.homeHeadlineA}
             {lang === "zh" ? "" : " "}
             <span className="hl-mark">{ui.homeHeadlineB}</span>
-            {lang === "zh" ? "" : " "}
             {ui.homeHeadlinePost}
           </h1>
           <p className="home-lede">{ui.homeLine}</p>
@@ -345,7 +342,8 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
         <section className="panel">
           <AgentMode
             lang={lang}
-            onLiveCall={agentHeardCall}
+            onCallTold={callTold}
+            onTapScreen={() => micUnavailable("tap")}
             onMicFail={micUnavailable}
             onComplete={(account, kind) => void agentComplete(account, kind)}
             onTypeInstead={() => setView("compose")}
@@ -364,9 +362,7 @@ export function HomeClient({ hasKey }: { hasKey: boolean }) {
             busy={loading}
             onCheck={onCallCheck}
             onBack={goHome}
-            autoStart={callAuto}
-            banner={callAuto ? ui.agentLiveCallBanner : undefined}
-            onMicFail={micUnavailable}
+            onMicFail={() => micUnavailable()}
           />
         </section>
       )}

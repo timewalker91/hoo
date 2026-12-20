@@ -106,6 +106,7 @@ function setup(replies: (AgentApiReply | null)[]) {
   const calls: AgentTurn[][] = [];
   const queue = [...replies];
   const events: string[] = [];
+  const captions: { turns: AgentTurn[]; interim: string }[] = [];
   let complete: { account: string; kind: string } | null = null;
   const loop = createAgentLoop(
     "en",
@@ -123,7 +124,9 @@ function setup(replies: (AgentApiReply | null)[]) {
     },
     {
       onPhase: (p) => events.push(`phase:${p}`),
-      onLiveCall: () => events.push("live_call"),
+      onLiveCall: (source) => events.push(`live_call:${source}`),
+      onCallTold: () => events.push("call_told"),
+      onCaptions: (t, i) => captions.push({ turns: t, interim: i }),
       onMicFail: (r) => events.push(`mic_fail:${r}`),
       onUnclear: () => events.push("unclear"),
       onComplete: (account, kind) => {
@@ -131,7 +134,7 @@ function setup(replies: (AgentApiReply | null)[]) {
       },
     },
   );
-  return { loop, c, synth, calls, events, getComplete: () => complete };
+  return { loop, c, synth, calls, events, captions, getComplete: () => complete };
 }
 
 // ---------- the turn loop ----------
@@ -150,38 +153,120 @@ describe("12b agent loop: listens silently first, detection decides", () => {
     expect(calls[0]).toEqual([{ role: "user", text: "Someone called me about my bank account" }]);
   });
 
-  it("(a) talking_to_me: speaks the reply, pausing recognition while speaking, then listens again", async () => {
+  it("(a) talking_to_me: the reply is TEXT only — Hoo never speaks on its own — and listening continues", async () => {
     const { loop, c, synth } = setup([reply({ say: "Who did they say they were?" })]);
     loop.start();
     const first = lastRec();
     first.say("I got a strange call");
     c.advance(END_OF_TURN_SILENCE_MS + 10);
     await flush();
+    expect(synth.spoken).toEqual([]); // no speechSynthesis without a tap
+    expect(loop.phase()).toBe("listening");
+    expect(first.stopped).toBe(false); // recognition kept running
+    expect(loop.turns()).toEqual([
+      { role: "user", text: "I got a strange call" },
+      { role: "agent", text: "Who did they say they were?" },
+    ]);
+  });
+
+  it("(a) Read aloud: speaks the caption once on tap, pausing recognition while it plays, then resumes", async () => {
+    const { loop, c, synth } = setup([reply({ say: "Who did they say they were?" })]);
+    loop.start();
+    lastRec().say("I got a strange call");
+    c.advance(END_OF_TURN_SILENCE_MS + 10);
+    await flush();
+    const rec = lastRec();
+    loop.readAloud("Who did they say they were?");
     expect(synth.spoken).toEqual(["Who did they say they were?"]);
+    expect(synth.last?.lang).toBe("en-US");
     expect(loop.phase()).toBe("speaking");
-    expect(first.stopped).toBe(true); // paused while speaking (doesn't hear itself)
+    expect(rec.stopped).toBe(true); // paused while the read-aloud plays
     const before = FakeRec.all.length;
     synth.finishLast();
     expect(loop.phase()).toBe("listening");
-    expect(FakeRec.all.length).toBe(before + 1);
-    expect(lastRec().lang).toBe("en-US");
-    expect(loop.turns().map((t) => t.role)).toEqual(["user", "agent"]);
+    expect(FakeRec.all.length).toBe(before + 1); // recognition resumed
   });
 
-  it("(b) live_call: goes silent immediately and hands over to on-a-call mode — never speaks", async () => {
-    const { loop, c, synth, events } = setup([reply({ context: "live_call", say: "should never be spoken" })]);
+  it("(b) live_call: stops at once, discards the transcript, pauses the mic, never speaks", async () => {
+    const { loop, c, synth, events, calls, captions } = setup([
+      reply({ context: "live_call", say: "should never be spoken" }),
+    ]);
     loop.start();
-    lastRec().say("This is officer Daniels, you need to pay the fine today. — Okay, how much?");
+    const rec = lastRec();
+    rec.say("This is officer Daniels, you need to pay the fine today. — Okay, how much?");
     c.advance(END_OF_TURN_SILENCE_MS + 10);
     await flush();
-    expect(events).toContain("live_call");
+    expect(events).toContain("live_call:detected");
     expect(loop.phase()).toBe("live_call");
     expect(synth.spoken).toEqual([]);
+    expect(rec.stopped).toBe(true); // recognition paused
+    expect(loop.turns()).toEqual([]); // pre-detection transcript discarded
+    expect(captions[captions.length - 1]).toEqual({ turns: [], interim: "" });
     // Nothing more is spoken or sent afterwards.
-    lastRec()?.say("more call audio");
+    rec.say("more call audio");
     c.advance(5000);
     await flush();
     expect(synth.spoken).toEqual([]);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("(b) the card's tap: speaks the notice in the page language (then English), recognition paused until it ends", async () => {
+    for (const [lang, expected] of [
+      ["en", ["An AI assistant is listening and writing down this call."]],
+      ["zh", ["AI 助手正在收听并记录这通电话。", "An AI assistant is listening and writing down this call."]],
+      ["es", ["Un asistente de IA está escuchando y anotando esta llamada.", "An AI assistant is listening and writing down this call."]],
+    ] as const) {
+      FakeRec.all = [];
+      const c = clock();
+      const synth = fakeSynth();
+      const events: string[] = [];
+      const loop = createAgentLoop(
+        lang,
+        {
+          ctor: FakeRec,
+          synth,
+          makeUtterance,
+          callAgent: async () => reply({ context: "live_call" }),
+          now: c.now,
+          setTimer: c.setTimer,
+          clearTimer: c.clearTimer,
+        },
+        { onLiveCall: (s) => events.push(`live_call:${s}`), onCallTold: () => events.push("call_told") },
+      );
+      loop.start();
+      lastRec().say("Hello, this is the bank fraud department. — Oh no, what should I do?");
+      c.advance(END_OF_TURN_SILENCE_MS + 10);
+      await flush();
+      expect(loop.phase(), lang).toBe("live_call");
+      expect(synth.spoken, lang).toEqual([]); // nothing until the tap
+      const before = FakeRec.all.length;
+      loop.acceptLiveCall();
+      expect(synth.spoken, lang).toEqual([expected[0]]);
+      expect(synth.last?.lang, lang).toBe(lang === "zh" ? "zh-CN" : lang === "es" ? "es-US" : "en-US");
+      expect(FakeRec.all.length, lang).toBe(before); // recognition stays paused during the notice
+      for (let i = 1; i < expected.length; i++) {
+        synth.finishLast(); // the previous line ended: the next one starts
+        expect(FakeRec.all.length, lang).toBe(before); // still paused between lines
+        expect(synth.spoken, lang).toEqual(expected.slice(0, i + 1));
+        expect(synth.last?.lang, lang).toBe("en-US"); // the English line comes last
+      }
+      expect(events, lang).not.toContain("call_told");
+      synth.finishLast();
+      expect(events, lang).toContain("call_told");
+      expect(loop.phase(), lang).toBe("on_call");
+      expect(FakeRec.all.length, lang).toBe(before + 1); // recognition resumes
+      expect(lastRec().lang, lang).toBe(lang === "zh" ? "zh-CN" : lang === "es" ? "es-US" : "en-US");
+    }
+  });
+
+  it("(b) the card's tap speaks nothing when there was no live_call (talking mode)", async () => {
+    const { loop, synth } = setup([reply({ say: "Who called?" })]);
+    loop.start();
+    loop.submitText("someone called about my bank");
+    await flush();
+    loop.acceptLiveCall(); // not on live_call: ignored
+    expect(synth.spoken).toEqual([]);
+    expect(loop.phase()).toBe("listening");
   });
 
   it("(c) mic can't start → Call Guard", () => {
@@ -245,25 +330,29 @@ describe("12b agent loop: listens silently first, detection decides", () => {
     expect(synth.spoken).toEqual([]);
   });
 
-  it("chips: 'Talk to me' lets the agent speak; 'I'm on a call' switches to on-a-call mode", async () => {
+  it("chips: 'Talk to me' keeps replies as text; 'I'm on a call' is a manual call (no card, no speech yet)", async () => {
     const a = setup([reply({ context: "unclear", say: "" }), reply({ say: "Tell me more." })]);
     a.loop.start();
     a.loop.forceTalk();
     a.loop.submitText("I want to tell you about an email");
     await flush();
-    // After "Talk to me", an unclear-context reply is not spoken (server sends say ""), the next is.
+    // After "Talk to me", an unclear-context reply has no say; the next one is a text caption.
     a.loop.submitText("It says call to cancel");
     await flush();
-    expect(a.synth.spoken).toEqual(["Tell me more."]);
+    expect(a.synth.spoken).toEqual([]); // never spoken on its own
+    expect(a.loop.turns().some((t) => t.role === "agent" && t.text === "Tell me more.")).toBe(true);
 
     const b = setup([]);
     b.loop.start();
     b.loop.forceLiveCall();
-    expect(b.events).toContain("live_call");
+    expect(b.events).toContain("live_call:manual");
     expect(b.loop.phase()).toBe("live_call");
+    expect(b.synth.spoken).toEqual([]); // the notice waits for the tap
+    b.loop.acceptLiveCall();
+    expect(b.synth.spoken).toEqual(["An AI assistant is listening and writing down this call."]);
   });
 
-  it("account complete → hands the account and kind to /api/check after speaking", async () => {
+  it("account complete → hands the account and kind straight to /api/check (no speech)", async () => {
     const { loop, synth, getComplete } = setup([
       reply({
         say: "Thank you. Let me check that for you.",
@@ -275,9 +364,7 @@ describe("12b agent loop: listens silently first, detection decides", () => {
     loop.start();
     loop.submitText("An email says call this number to cancel my $499 renewal");
     await flush();
-    expect(synth.spoken).toEqual(["Thank you. Let me check that for you."]);
-    expect(getComplete()).toBeNull(); // waits until the sentence is spoken
-    synth.finishLast();
+    expect(synth.spoken).toEqual([]); // the reply is a caption; nothing is spoken on its own
     expect(getComplete()).toEqual({
       account: "I got an email saying my subscription renews for $499 and to call a number to cancel.",
       kind: "email",

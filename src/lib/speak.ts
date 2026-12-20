@@ -5,9 +5,9 @@ import { planSteps } from "./result-steps.ts";
 import { getDict } from "./i18n.ts";
 
 /**
- * What the agent says out loud when the result appears (12b): the verdict
- * word, the one sentence, and step 1. Never "safe" (the verdict texts never
- * contain it). Only used after a voice conversation, never on a call.
+ * What "Read aloud" says on the result screen (12h): the verdict word, the
+ * one sentence, and step 1. Never "safe" (the verdict texts never contain
+ * it). Only spoken when the person taps the button — never on its own.
  */
 export function verdictSpeech(result: CheckResponse, lang: Lang): string {
   const ui = getDict(lang).ui;
@@ -24,7 +24,7 @@ export function verdictSpeech(result: CheckResponse, lang: Lang): string {
   return [`${result.verdict.title}.`, result.verdict.explanation, step1].filter(Boolean).join(" ");
 }
 
-/** Speak a line with the browser's voice for the page language (no-op without one). */
+/** Speak a line with the browser's voice for the given language (no-op without one). */
 export function speakLine(text: string, lang: Lang): void {
   if (typeof window === "undefined" || !("speechSynthesis" in window) || !text.trim()) return;
   const synth = window.speechSynthesis;

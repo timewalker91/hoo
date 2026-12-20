@@ -3484,3 +3484,95 @@ main.app--result {
   align-items: center;
   gap: 12px;
 }
+
+/* ===========================================================================
+   12h: Hoo never speaks on its own — "Read aloud" buttons, the
+   "Sounds like you're on a call." card, and the on-a-call badge.
+   =========================================================================== */
+.read-aloud {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: max(0.82rem, 15px);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.read-aloud .ico {
+  width: 18px;
+  height: 18px;
+}
+.read-aloud:hover {
+  border-color: var(--ink);
+}
+.read-aloud:focus-visible {
+  outline: var(--focus-width) solid var(--ink);
+  outline-offset: 2px;
+}
+.read-aloud--result {
+  position: relative;
+  margin-top: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  border-color: transparent;
+  color: var(--ink);
+}
+.verdict-card--no_signs .read-aloud--result {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.callcard {
+  display: grid;
+  gap: 14px;
+  padding: 22px 20px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--line);
+}
+.callcard-title {
+  margin: 0;
+  font-weight: 800;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.callcard-primary {
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 22px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+}
+.callcard-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: max(0.9rem, 16px);
+  line-height: 1.45;
+}
+.callcard-links {
+  margin: 0;
+  color: var(--muted);
+}
+
+.listen-told-badge {
+  margin: 0;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: max(0.8rem, 15px);
+  line-height: 1.3;
+}

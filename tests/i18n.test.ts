@@ -68,6 +68,8 @@ describe("i18n", () => {
     for (const lang of LANGS) {
       expect(Object.keys(DICTS[lang].ui).sort(), lang).toEqual(enKeys);
       for (const [k, v] of Object.entries(DICTS[lang].ui)) {
+        // The headline's tail ("？" in Chinese) is empty in English and Spanish.
+        if (k === "homeHeadlinePost") continue;
         expect(v.trim().length, `${lang}.ui.${k}`).toBeGreaterThan(0);
       }
     }

@@ -64,3 +64,37 @@ export function ShareIcon() {
     </svg>
   );
 }
+
+export function SpeakerIcon() {
+  return (
+    <svg {...base}>
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.4a8 8 0 0 1 0 11.2" />
+    </svg>
+  );
+}
+
+export function HangUpIcon() {
+  return (
+    <svg {...base} viewBox="0 0 24 24">
+      <path d="M3.5 14.5c4.7-4.7 12.3-4.7 17 0l-2.2 2.2a1.5 1.5 0 0 1-1.9.2l-2-1.3a1.5 1.5 0 0 1-.7-1.3v-1.5a10 10 0 0 0-3.4 0v1.5a1.5 1.5 0 0 1-.7 1.3l-2 1.3a1.5 1.5 0 0 1-1.9-.2z" />
+    </svg>
+  );
+}
+
+export function KeyboardIcon() {
+  return (
+    <svg {...base}>
+      <rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+      <path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7 14h10" />
+    </svg>
+  );
+}
+
+export function MoreIcon() {
+  return (
+    <svg {...base}>
+      <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth={3.2} />
+    </svg>
+  );
+}

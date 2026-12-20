@@ -16,6 +16,7 @@ import { OnlyUsCard } from "./OnlyUsCard.tsx";
 import { AlarmVerdict } from "./AlarmLight.tsx";
 import { alarmVibrate } from "../src/lib/vibrate.ts";
 import { Owl } from "./Owl.tsx";
+import { isMicDenied } from "../src/lib/call-entry.ts";
 import { getSpeechRecognitionCtor } from "../src/lib/speech.ts";
 import { formatSeconds } from "../src/lib/format.ts";
 import {
@@ -36,19 +37,20 @@ import {
   type ModelFindings,
 } from "../src/lib/live-ai.ts";
 
-type Stage = "consent" | "listening" | "stopped";
+type Stage = "listening" | "stopped";
 
 /**
- * Listen to a call on speaker from a second device. Transcript and warnings
- * live only in this component's memory; leaving the mode clears them.
+ * Silent on-a-call mode (12h): reached only after the person tapped
+ * "I'm on a call — let Hoo listen" and Hoo has spoken the notice out loud.
+ * Listens at once; live warnings, the only-us card, the alarm and vibration
+ * appear on screen only. Transcript and warnings live only in this
+ * component's memory; leaving the mode clears them.
  */
 export function ListenMode({
   lang,
   busy,
   onCheck,
   onBack,
-  autoStart,
-  banner,
   onMicFail,
 }: {
   lang: Lang;
@@ -56,18 +58,11 @@ export function ListenMode({
   /** Send the transcript once through the normal pipeline. */
   onCheck: (transcript: string, onlyUsFailed: boolean) => void;
   onBack: () => void;
-  /**
-   * 12c: detection already heard a call (the agent switched here), so start
-   * listening at once; the consent line stays on screen as a reminder.
-   */
-  autoStart?: boolean;
-  /** e.g. "Sounds like you're on a call. I'll stay quiet and warn you on screen." */
-  banner?: string;
   /** The mic can't start or was taken away → the Call Guard tap screen. */
   onMicFail?: () => void;
 }) {
   const ui = getDict(lang).ui;
-  const [stage, setStage] = useState<Stage>("consent");
+  const [stage, setStage] = useState<Stage>("listening");
   const [listening, setListening] = useState(false);
   const [finalText, setFinalText] = useState("");
   const [interim, setInterim] = useState("");
@@ -80,7 +75,7 @@ export function ListenMode({
   const [modelFindings, setModelFindings] = useState<ModelFindings | null>(null);
   const [aiStatus, setAiStatus] = useState<{ at: number; totalMs: number; model: string } | null>(null);
   const [tick, setTick] = useState(0);
-  const stageRef = useRef<Stage>("consent");
+  const stageRef = useRef<Stage>("listening");
   const listeningRef = useRef(false);
   const lastSentAtRef = useRef(0);
   const lastSentLenRef = useRef(0);
@@ -191,17 +186,18 @@ export function ListenMode({
         listeningRef.current = v;
         setListening(v);
       },
-      onFatalError: () => {
-        if (onMicFail) onMicFail();
+      onFatalError: (err) => {
+        // Permission denied: say so here (not "on a call"); otherwise Call Guard.
+        if (onMicFail && !isMicDenied(err)) onMicFail();
         else setFatal(true);
       },
     });
     listener.current.start();
   }
 
-  // 12c: auto-start when detection switched here from the agent.
+  // Start listening at once: the notice was already spoken (12h).
   useEffect(() => {
-    if (autoStart) start();
+    start();
     // Start once on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -228,7 +224,7 @@ export function ListenMode({
   }
 
   function back() {
-    stageRef.current = "consent";
+    stageRef.current = "stopped";
     latestSeqRef.current = seqRef.current + 1;
     listener.current?.stop();
     finalRef.current = "";
@@ -245,46 +241,11 @@ export function ListenMode({
   const stops = warnings.filter((w) => w.level === "stop");
   const cautions = warnings.filter((w) => w.level === "caution");
 
-  if (stage === "consent") {
-    return (
-      <section className="listen" aria-labelledby="listen-consent">
-        <p className="field-hint">{ui.listenWhat}</p>
-        <p className="field-label" id="listen-consent">
-          {ui.listenConsentIntro}
-        </p>
-        <p className="listen-consent-line" lang={lang}>
-          “{ui.listenConsentLine}”
-        </p>
-        <div className="form-row">
-          <button type="button" className="btn btn-primary" onClick={start}>
-            {ui.listenConsentButton}
-          </button>
-          <button type="button" className="btn btn-secondary" onClick={back}>
-            {ui.listenBack}
-          </button>
-        </div>
-        {fatal && (
-          <p className="error" role="alert">
-            {ui.listenError}
-          </p>
-        )}
-        <p className="field-hint mic-privacy">{ui.listenPrivacy}</p>
-      </section>
-    );
-  }
-
   return (
     <section className="listen" aria-label={ui.listenTranscriptLabel}>
-      {banner && (
-        <p className="listen-banner" role="status">
-          {banner}
-        </p>
-      )}
-      {autoStart && (
-        <p className="listen-consent-reminder">
-          {ui.listenConsentIntro} <strong lang={lang}>“{ui.listenConsentLine}”</strong>
-        </p>
-      )}
+      <p className="listen-told-badge" role="status">
+        {ui.agentCallToldBadge}
+      </p>
       <div aria-live="assertive">
         {stops.map((w) => (
           <p key={w.rule} className="live-banner live-banner--stop" role="alert">

@@ -9,9 +9,9 @@ describe("buildShareText", () => {
     actions: ["Stop all payments and replies.", "Call your bank."],
   };
 
-  it("includes verdict, top 3 quotes, actions, and footer", () => {
+  it("starts with 'I checked it with Hoo: <level>' and includes top 3 quotes, actions, and footer", () => {
     const text = buildShareText(input);
-    expect(text).toContain("Hoo summary");
+    expect(text.startsWith("I checked it with Hoo: High risk")).toBe(true);
     expect(text).toContain("High risk");
     expect(text).toContain('"q1 quote"');
     expect(text).toContain('"q3 quote"');
@@ -23,11 +23,9 @@ describe("buildShareText", () => {
 
   it("works in Chinese and Spanish", () => {
     const zh = buildShareText({ ...input, lang: "zh" });
-    expect(zh).toContain("Hoo 检查结果");
-    expect(zh).toContain("高风险");
+    expect(zh.startsWith("我用 Hoo 查过了: 高风险")).toBe(true);
     const es = buildShareText({ ...input, lang: "es" });
-    expect(es).toContain("Resumen de Hoo");
-    expect(es).toContain("Riesgo alto");
+    expect(es.startsWith("Lo revisé con Hoo: Riesgo alto")).toBe(true);
   });
 
   it("omits the quotes section when there are no verified quotes", () => {

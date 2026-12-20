@@ -19,8 +19,9 @@ import { Owl } from "./Owl.tsx";
  * Call Guard (12d): for when the call is on this same phone and the mic is
  * busy. "What are they asking for?" Any tap shows the full-screen red alarm
  * at once ("Hang up now" + one line of why per choice + "Call them back on a
- * number you trust"). The generic only-us card sits above the buttons.
- * [I hung up] sends the taps as code-side evidence to /api/check.
+ * number you trust"). The big "What are they asking for?" buttons come
+ * FIRST; the generic only-us card sits below them (12h). [I hung up] sends
+ * the taps as code-side evidence to /api/check.
  */
 export function CallGuard({
   lang,
@@ -73,18 +74,6 @@ export function CallGuard({
         {ui.guardTitle}
       </h1>
       <p className="guard-intro">{ui.guardIntro}</p>
-      <OnlyUsCard
-        lang={lang}
-        identity="family_or_friend"
-        interactive={answer === null}
-        onAnswer={setAnswer}
-        compact
-      />
-      {answer === "yes" && (
-        <p className="only-us-good" role="status">
-          {ui.onlyUsGoodNote}
-        </p>
-      )}
       <div className="guard-buttons">
         {CALL_GUARD_REASONS.map((r) => (
           <button
@@ -98,6 +87,18 @@ export function CallGuard({
           </button>
         ))}
       </div>
+      <OnlyUsCard
+        lang={lang}
+        identity="family_or_friend"
+        interactive={answer === null}
+        onAnswer={setAnswer}
+        compact
+      />
+      {answer === "yes" && (
+        <p className="only-us-good" role="status">
+          {ui.onlyUsGoodNote}
+        </p>
+      )}
 
       <button
         type="button"

@@ -1,0 +1,135 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { getDict, LANGS } from "../src/lib/i18n.ts";
+import { isMicDenied, liveCallAnnouncement, LIVE_CALL_ANNOUNCEMENTS } from "../src/lib/call-entry.ts";
+
+const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+
+describe("12h interaction policy: Hoo never speaks on its own", () => {
+  it("no speechSynthesis in HomeClient (no auto-speak of the verdict) and none in the agent loop", () => {
+    const home = read("components/HomeClient.tsx");
+    expect(home).not.toContain("speechSynthesis");
+    expect(home).not.toContain("speakLine");
+    const loop = read("src/lib/agent-loop.ts");
+    expect(loop).not.toContain("speechSynthesis");
+    // speech only happens inside speakLines, which is reached from the two tap methods.
+    expect(loop).toContain("acceptLiveCall()");
+    expect(loop).toContain("readAloud(text: string)");
+  });
+
+  it("the result screen has one Read aloud button that speaks the verdict, sentence and step 1 on tap", () => {
+    const rv = read("components/ResultView.tsx");
+    const count = rv.match(/speakLine\(verdictSpeech\(result, lang\), lang\)/g) ?? [];
+    expect(count).toHaveLength(1);
+    expect(rv).toContain("ui.readAloud");
+    expect(rv).toContain("<SpeakerIcon />");
+  });
+
+  it("every Hoo caption in the agent screen gets a Read aloud button", () => {
+    const am = read("components/AgentMode.tsx");
+    expect(am).toContain('t.role === "agent"');
+    expect(am).toContain("loop.current?.readAloud(t.text)");
+    expect(am).toContain("ui.readAloud");
+  });
+
+  it("the 'Sounds like you're on a call.' card appears only after live_call detection, never otherwise", () => {
+    const am = read("components/AgentMode.tsx");
+    expect(am).toContain('phase === "live_call" && liveSource === "detected"');
+    expect(am).toContain("ui.agentCallCardTitle");
+    expect(am).toContain("ui.agentCallCardButton");
+    expect(am).toContain("ui.agentCallCardNote");
+    expect(am).toContain("ui.agentChipTap");
+    expect(am).toContain("ui.agentCallCardTalk");
+    // The old "say this line yourself" gate is gone.
+    expect(am).not.toContain("consentSayFirst");
+    expect(am).not.toContain("listenKeepListening");
+    expect(read("components/ListenMode.tsx")).not.toContain("listenConsentLine");
+  });
+
+  it("the card copy is exact in English and present in all three languages", () => {
+    const en = getDict("en").ui;
+    expect(en.agentCallCardTitle).toBe("Sounds like you're on a call.");
+    expect(en.agentCallCardButton).toBe("I'm on a call — let Hoo listen");
+    expect(en.agentCallCardNote).toBe(
+      "When you tap this, Hoo will say out loud: 'An AI assistant is listening and writing down this call.' Put your call on speaker so the other person hears it.",
+    );
+    expect(en.agentChipTap).toBe("Tap screen instead");
+    expect(en.agentCallCardTalk).toBe("No, I'm talking to Hoo");
+    expect(en.agentCallToldBadge).toBe("Hoo is listening · the call was told.");
+    for (const lang of LANGS) {
+      const ui = getDict(lang).ui;
+      for (const k of [
+        "agentCallCardTitle",
+        "agentCallCardButton",
+        "agentCallCardNote",
+        "agentCallCardTalk",
+        "agentCallToldBadge",
+        "readAloud",
+        "agentMicDenied",
+      ] as const) {
+        expect(ui[k].trim().length, `${lang}.${k}`).toBeGreaterThan(0);
+      }
+    }
+    expect(getDict("en").ui.readAloud).toBe("Read aloud");
+  });
+
+  it("the notice: page language first, then English when the page isn't English", () => {
+    expect(LIVE_CALL_ANNOUNCEMENTS.en).toBe("An AI assistant is listening and writing down this call.");
+    expect(LIVE_CALL_ANNOUNCEMENTS.zh).toBe("AI 助手正在收听并记录这通电话。");
+    expect(LIVE_CALL_ANNOUNCEMENTS.es).toBe("Un asistente de IA está escuchando y anotando esta llamada.");
+    expect(liveCallAnnouncement("en")).toEqual([
+      { text: "An AI assistant is listening and writing down this call.", lang: "en" },
+    ]);
+    expect(liveCallAnnouncement("zh")).toEqual([
+      { text: "AI 助手正在收听并记录这通电话。", lang: "zh" },
+      { text: "An AI assistant is listening and writing down this call.", lang: "en" },
+    ]);
+    expect(liveCallAnnouncement("es")).toEqual([
+      { text: "Un asistente de IA está escuchando y anotando esta llamada.", lang: "es" },
+      { text: "An AI assistant is listening and writing down this call.", lang: "en" },
+    ]);
+  });
+
+  it("mic failures: permission denied is its own message (no call); other failures go to Call Guard", () => {
+    expect(isMicDenied("not-allowed")).toBe(true);
+    expect(isMicDenied("service-not-allowed")).toBe(true);
+    for (const r of ["audio-capture", "aborted", "interrupted", "no_recognition", "start_failed", "tap"]) {
+      expect(isMicDenied(r), r).toBe(false);
+    }
+    expect(getDict("en").ui.agentMicDenied).toMatch(/microphone/i);
+    expect(getDict("en").ui.agentMicDenied).not.toMatch(/\bcall\b/i);
+    expect(getDict("en").ui.agentMicFail).toMatch(/call/i);
+  });
+
+  it("Call Guard: the 'What are they asking for?' buttons come FIRST, then the only-us card", () => {
+    const cg = read("components/CallGuard.tsx");
+    const buttons = cg.indexOf('className="guard-buttons"');
+    const onlyUs = cg.indexOf("<OnlyUsCard");
+    expect(buttons).toBeGreaterThan(-1);
+    expect(onlyUs).toBeGreaterThan(-1);
+    expect(buttons).toBeLessThan(onlyUs);
+  });
+});
+
+describe("12h direct copy (en / zh / es)", () => {
+  it("headline, line and main button", () => {
+    const en = getDict("en").ui;
+    expect(`${en.homeHeadlineA} ${en.homeHeadlineB}${en.homeHeadlinePost}`).toBe("Scam or not?");
+    expect(en.homeLine).toBe("Hoo tells you in seconds.");
+    expect(en.homeTalk).toBe("Check with Hoo");
+    const zh = getDict("zh").ui;
+    expect(`${zh.homeHeadlineA}${zh.homeHeadlineB}${zh.homeHeadlinePost}`).toBe("是不是诈骗？");
+    expect(zh.homeLine).toBe("Hoo 几秒钟告诉你。");
+    expect(zh.homeTalk).toBe("问问 Hoo");
+    const es = getDict("es").ui;
+    expect(`${es.homeHeadlineA} ${es.homeHeadlineB}${es.homeHeadlinePost}`).toBe("¿Estafa o no?");
+    expect(es.homeLine).toBe("Hoo te lo dice en segundos.");
+    expect(es.homeTalk).toBe("Consulta a Hoo");
+  });
+
+  it("share text starts 'I checked it with Hoo: <level>'", () => {
+    expect(getDict("en").share.checkedIt).toBe("I checked it with Hoo");
+    expect(getDict("zh").share.checkedIt).toBe("我用 Hoo 查过了");
+    expect(getDict("es").share.checkedIt).toBe("Lo revisé con Hoo");
+  });
+});
