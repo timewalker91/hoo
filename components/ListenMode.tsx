@@ -14,6 +14,7 @@ import {
 } from "../src/lib/only-us.ts";
 import { OnlyUsCard } from "./OnlyUsCard.tsx";
 import { AlarmVerdict } from "./AlarmLight.tsx";
+import { alarmVibrate } from "../src/lib/vibrate.ts";
 import { getSpeechRecognitionCtor } from "../src/lib/speech.ts";
 import { formatSeconds } from "../src/lib/format.ts";
 import {
@@ -45,12 +46,24 @@ export function ListenMode({
   busy,
   onCheck,
   onBack,
+  autoStart,
+  banner,
+  onMicFail,
 }: {
   lang: Lang;
   busy: boolean;
   /** Send the transcript once through the normal pipeline. */
   onCheck: (transcript: string, onlyUsFailed: boolean) => void;
   onBack: () => void;
+  /**
+   * 12c: detection already heard a call (the agent switched here), so start
+   * listening at once; the consent line stays on screen as a reminder.
+   */
+  autoStart?: boolean;
+  /** e.g. "Sounds like you're on a call. I'll stay quiet and warn you on screen." */
+  banner?: string;
+  /** The mic can't start or was taken away → the Call Guard tap screen. */
+  onMicFail?: () => void;
 }) {
   const ui = getDict(lang).ui;
   const [stage, setStage] = useState<Stage>("consent");
@@ -150,7 +163,8 @@ export function ListenMode({
   function start() {
     const ctor = getSpeechRecognitionCtor(window);
     if (!ctor) {
-      setFatal(true);
+      if (onMicFail) onMicFail();
+      else setFatal(true);
       return;
     }
     setFatal(false);
@@ -176,10 +190,28 @@ export function ListenMode({
         listeningRef.current = v;
         setListening(v);
       },
-      onFatalError: () => setFatal(true),
+      onFatalError: () => {
+        if (onMicFail) onMicFail();
+        else setFatal(true);
+      },
     });
     listener.current.start();
   }
+
+  // 12c: auto-start when detection switched here from the agent.
+  useEffect(() => {
+    if (autoStart) start();
+    // Start once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // A red alarm vibrates once where supported (always silent: no speech here).
+  const redCount = warnings.filter((w) => w.level === "stop").length + (onlyUs.answer === "no" ? 1 : 0);
+  const lastRed = useRef(0);
+  useEffect(() => {
+    if (redCount > lastRed.current) alarmVibrate();
+    lastRed.current = redCount;
+  }, [redCount]);
 
   function stopAndCheck() {
     stageRef.current = "stopped";
@@ -242,6 +274,16 @@ export function ListenMode({
 
   return (
     <section className="listen" aria-label={ui.listenTranscriptLabel}>
+      {banner && (
+        <p className="listen-banner" role="status">
+          {banner}
+        </p>
+      )}
+      {autoStart && (
+        <p className="listen-consent-reminder">
+          {ui.listenConsentIntro} <strong lang={lang}>“{ui.listenConsentLine}”</strong>
+        </p>
+      )}
       <div aria-live="assertive">
         {stops.map((w) => (
           <p key={w.rule} className="live-banner live-banner--stop" role="alert">
