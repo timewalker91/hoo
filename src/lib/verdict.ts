@@ -51,6 +51,7 @@ export const VERDICT_RULES = [
   "authority_with_ask",
   "flags_with_ask",
   "failed_only_us_check",
+  "call_guard_red_flag",
   "two_or_more_red_flags",
   "new_domain_with_scam_type",
   "email_sender_with_scam_type",
@@ -103,6 +104,15 @@ function isOnlyUsFailed(e: EvidenceResult): boolean {
   return e.check === "only_us_check:failed" && e.status === "flag";
 }
 
+/**
+ * Call Guard (12d): during a call the person tapped what the caller asked
+ * for (money, a code, an app, secrecy, personal details). Their own report,
+ * recorded in code — like failed_only_us_check, never raised by the model.
+ */
+function isCallGuardFlag(e: EvidenceResult): boolean {
+  return e.check.startsWith("call_guard:") && e.status === "flag";
+}
+
 function isDfpiMatch(e: EvidenceResult): boolean {
   return e.check.startsWith("dfpi_tracker:") && e.status === "flag";
 }
@@ -139,6 +149,7 @@ export function decide(
   const newDomains = evidence.filter(isNewDomainFlag);
   const emailFlags = evidence.filter(isEmailFlag);
   const onlyUsFailed = evidence.filter(isOnlyUsFailed);
+  const callGuard = evidence.filter(isCallGuardFlag);
 
   // 1. Reported scam: a DFPI snapshot match.
   if (dfpi.length > 0) {
@@ -155,8 +166,9 @@ export function decide(
   // The person's own check: they asked something only the real one would
   // know, and the caller couldn't answer or pushed back. That counts as
   // evidence and raises high risk at once (code-side rule).
-  if (onlyUsFailed.length > 0) {
-    add("failed_only_us_check", onlyUsFailed[0].detail);
+  if (onlyUsFailed.length > 0 || callGuard.length > 0) {
+    if (onlyUsFailed.length > 0) add("failed_only_us_check", onlyUsFailed[0].detail);
+    if (callGuard.length > 0) add("call_guard_red_flag", callGuard.map((e) => e.detail).join("; "));
     for (const e of highPatterns) add(`pattern:${patternRuleOf(e)}` as VerdictRule, e.detail);
     if (hasScamType && verifiedFlags >= 2) {
       add("two_or_more_red_flags", `${verifiedFlags} verified red flags`);

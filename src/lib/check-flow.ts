@@ -5,6 +5,7 @@ import type { Reading } from "./schema.ts";
 import { verifyQuotes, verifyShortQuote } from "./quotes.ts";
 import type { ClaimedIdentity } from "./schema.ts";
 import { ONLY_US_FAILED_CHECK, ONLY_US_FAILED_DETAIL, ONLY_US_FAILED_SOURCE } from "./only-us.ts";
+import { CALL_GUARD_REASONS, callGuardEvidence } from "./call-guard.ts";
 import { gatherEvidence, type EvidenceResult } from "./evidence/index.ts";
 import { checkDomains, collectDomains, type FetchLike } from "./evidence/domain.ts";
 import type { DfpiEntry } from "./evidence/dfpi.ts";
@@ -63,6 +64,11 @@ export const CheckRequestSchema = z
      * reason failed_only_us_check (call and call_transcript modes).
      */
     only_us_failed: z.boolean().optional(),
+    /**
+     * Call Guard (12d): what the person tapped during a call — each becomes
+     * code-side evidence call_guard:<reason> (verdict rule call_guard_red_flag).
+     */
+    call_guard: z.array(z.enum(CALL_GUARD_REASONS)).max(5).optional(),
     /** call_transcript mode: words written down live by the browser (Listen mode). */
     transcript: z
       .string()
@@ -336,7 +342,14 @@ export async function runCheck(rawBody: unknown, deps: CheckDeps = {}): Promise<
           },
         ]
       : [];
-  const evidence: EvidenceResult[] = [...evidenceResult.results, ...emailEvidence, ...onlyUsEvidence];
+  const guardEvidence: EvidenceResult[] =
+    mode === "call" || mode === "call_transcript" ? callGuardEvidence(parsed.data.call_guard ?? []) : [];
+  const evidence: EvidenceResult[] = [
+    ...evidenceResult.results,
+    ...emailEvidence,
+    ...onlyUsEvidence,
+    ...guardEvidence,
+  ];
   const known = new Set(collectDomains(text, []));
   const extraDomains = collectDomains("", reading.urls).filter((d) => !known.has(d));
   let extraDomainsMs = 0;
