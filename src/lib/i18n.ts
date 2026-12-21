@@ -146,6 +146,7 @@ export type UiKey =
   | "askFamilyByText"
   | "askFamilyByWhatsapp"
   | "onlyUsTitle"
+  | "onlyUsTitleOfficial"
   | "onlyUsFamilyBody"
   | "onlyUsFamilyYes"
   | "onlyUsFamilyNo"
@@ -153,6 +154,7 @@ export type UiKey =
   | "onlyUsOfficialYes"
   | "onlyUsOfficialNo"
   | "onlyUsSmall"
+  | "onlyUsSmallOfficial"
   | "onlyUsFailedBanner"
   | "onlyUsGoodNote"
   | "onlyUsDodge"
@@ -566,6 +568,7 @@ const EN: Dict = {
     askFamilyByText: "by text message",
     askFamilyByWhatsapp: "on WhatsApp",
     onlyUsTitle: "Ask something only the real one would know",
+    onlyUsTitleOfficial: "Check with them directly",
     onlyUsFamilyBody:
       "They say they're a relative or a friend. Ask about something only the two of you know, that isn't online. For example: \u201cWhat did we eat the last time you visited?\u201d Don't say their name first; let them say it.",
     onlyUsFamilyYes: "They answered",
@@ -575,6 +578,7 @@ const EN: Dict = {
     onlyUsOfficialYes: "They agreed",
     onlyUsOfficialNo: "They pushed back",
     onlyUsSmall: "AI can copy a voice. It can't copy what only you two know.",
+    onlyUsSmallOfficial: "Scammers can copy a name or a number. Use the official number or website.",
     onlyUsFailedBanner: "Hang up. Call them back on the number you already have.",
     onlyUsGoodNote: "Good. Still don't send money or codes until you've called back on a number you trust.",
     onlyUsDodge: "It sounds like they didn't answer your question",
@@ -905,6 +909,7 @@ const ZH: Dict = {
     askFamilyByText: "用短信发送",
     askFamilyByWhatsapp: "用 WhatsApp 发送",
     onlyUsTitle: "问一件只有你们知道、骗子不知道的事",
+    onlyUsTitleOfficial: "直接向对方核实",
     onlyUsFamilyBody:
       "对方自称是您的亲戚或朋友。问一件只有你们两个人知道、网上查不到的事。比如：“我上次去看你的时候，咱们吃的是什么？”先别说对方的名字，让对方自己说出来。",
     onlyUsFamilyYes: "对方答上来了",
@@ -914,6 +919,7 @@ const ZH: Dict = {
     onlyUsOfficialYes: "对方同意了",
     onlyUsOfficialNo: "对方推脱了",
     onlyUsSmall: "AI 可以模仿声音，但模仿不了只有你们俩知道的事。",
+    onlyUsSmallOfficial: "骗子能冒用名字和号码，请用官方电话或官网。",
     onlyUsFailedBanner: "请挂断。用您本来就有的号码打回去。",
     onlyUsGoodNote: "很好。在您用信得过的号码打回去核实之前，还是不要汇钱，也不要给验证码。",
     onlyUsDodge: "听起来对方没有回答您的问题",
@@ -1272,6 +1278,7 @@ const ES: Dict = {
     askFamilyByText: "por mensaje de texto",
     askFamilyByWhatsapp: "por WhatsApp",
     onlyUsTitle: "Pregunte algo que solo la persona real sabría",
+    onlyUsTitleOfficial: "Verifica directamente con ellos",
     onlyUsFamilyBody:
       "Dice ser un familiar o un amigo. Pregúntele algo que solo ustedes dos sepan y que no esté en internet. Por ejemplo: «¿Qué comimos la última vez que nos vimos?». No diga su nombre primero; deje que lo diga la otra persona.",
     onlyUsFamilyYes: "Respondió",
@@ -1281,6 +1288,7 @@ const ES: Dict = {
     onlyUsOfficialYes: "Aceptó",
     onlyUsOfficialNo: "Se puso a la defensiva",
     onlyUsSmall: "La IA puede imitar una voz, pero no puede imitar lo que solo ustedes dos saben.",
+    onlyUsSmallOfficial: "Los estafadores pueden copiar un nombre o un número. Usa el número o la web oficial.",
     onlyUsFailedBanner: "Cuelgue. Llame de vuelta al número que ya tiene.",
     onlyUsGoodNote: "Bien. Aun así, no envíe dinero ni códigos hasta haber llamado de vuelta a un número de confianza.",
     onlyUsDodge: "Parece que no respondió su pregunta",

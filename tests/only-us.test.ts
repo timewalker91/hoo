@@ -160,11 +160,12 @@ describe("10b: the card content per identity", () => {
     for (const id of ["bank_or_card", "government_or_police", "company_or_tech"] as const) {
       const c = onlyUsCardFor("en", id)!;
       expect(c.kind, id).toBe("official");
+      expect(c.title, id).toBe("Check with them directly");
       expect(c.body).toContain("I'll call you back at the number on my card");
       expect(c.body).toContain("A real bank, agency or company says yes");
       expect(c.yesLabel).toBe("They agreed");
       expect(c.noLabel).toBe("They pushed back");
-      expect(c.small).toBe("AI can copy a voice. It can't copy what only you two know.");
+      expect(c.small).toBe("Scammers can copy a name or a number. Use the official number or website.");
     }
     expect(onlyUsCardFor("en", "none")).toBeNull();
   });
@@ -173,7 +174,14 @@ describe("10b: the card content per identity", () => {
     const { onlyUsCardFor } = await import("../src/lib/only-us.ts");
     expect(onlyUsCardFor("zh", "family_or_friend")!.title).toBe("问一件只有你们知道、骗子不知道的事");
     expect(onlyUsCardFor("zh", "bank_or_card")!.noLabel).toBe("对方推脱了");
+    expect(onlyUsCardFor("zh", "bank_or_card")!.title).toBe("直接向对方核实");
+    expect(onlyUsCardFor("zh", "bank_or_card")!.small).toBe("骗子能冒用名字和号码，请用官方电话或官网。");
+    expect(onlyUsCardFor("zh", "family_or_friend")!.small).toBe("AI 可以模仿声音，但模仿不了只有你们俩知道的事。");
     expect(onlyUsCardFor("es", "family_or_friend")!.title).toBe("Pregunte algo que solo la persona real sabría");
+    expect(onlyUsCardFor("es", "government_or_police")!.title).toBe("Verifica directamente con ellos");
+    expect(onlyUsCardFor("es", "government_or_police")!.small).toBe(
+      "Los estafadores pueden copiar un nombre o un número. Usa el número o la web oficial.",
+    );
     expect(onlyUsCardFor("es", "government_or_police")!.yesLabel).toBe("Aceptó");
   });
 });

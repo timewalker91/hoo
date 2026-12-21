@@ -49,12 +49,15 @@ export function onlyUsCardFor(lang: Lang, identity: ClaimedIdentity): OnlyUsCard
       kind: "family",
     };
   }
+  // Bank / government / company: "Ask something only the real one would know"
+  // looks wrong on a fake bank or USPS text — here the ask is to check with
+  // them directly (the official number or website).
   return {
-    title,
+    title: ui.onlyUsTitleOfficial,
     body: ui.onlyUsOfficialBody,
     yesLabel: ui.onlyUsOfficialYes,
     noLabel: ui.onlyUsOfficialNo,
-    small,
+    small: ui.onlyUsSmallOfficial,
     kind: "official",
   };
 }

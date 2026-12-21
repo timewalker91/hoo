@@ -20,7 +20,13 @@ export function verdictSpeech(result: CheckResponse, lang: Lang): string {
     isCall: result.mode === "call" || result.mode === "call_transcript",
   });
   const first = steps[0];
-  const step1 = first ? (first.kind === "text" ? first.text : ui.onlyUsTitle) : "";
+  const step1 = first
+    ? first.kind === "text"
+      ? first.text
+      : first.identity === "family_or_friend"
+        ? ui.onlyUsTitle
+        : ui.onlyUsTitleOfficial
+    : "";
   return [`${result.verdict.title}.`, result.verdict.explanation, step1].filter(Boolean).join(" ");
 }
 
