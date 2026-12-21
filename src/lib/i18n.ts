@@ -568,7 +568,7 @@ const EN: Dict = {
     askFamilyByText: "by text message",
     askFamilyByWhatsapp: "on WhatsApp",
     onlyUsTitle: "Ask something only the real one would know",
-    onlyUsTitleOfficial: "Check with them directly",
+    onlyUsTitleOfficial: "Check through their official website or number",
     onlyUsFamilyBody:
       "They say they're a relative or a friend. Ask about something only the two of you know, that isn't online. For example: \u201cWhat did we eat the last time you visited?\u201d Don't say their name first; let them say it.",
     onlyUsFamilyYes: "They answered",
@@ -909,7 +909,7 @@ const ZH: Dict = {
     askFamilyByText: "用短信发送",
     askFamilyByWhatsapp: "用 WhatsApp 发送",
     onlyUsTitle: "问一件只有你们知道、骗子不知道的事",
-    onlyUsTitleOfficial: "直接向对方核实",
+    onlyUsTitleOfficial: "通过官网或官方电话核实",
     onlyUsFamilyBody:
       "对方自称是您的亲戚或朋友。问一件只有你们两个人知道、网上查不到的事。比如：“我上次去看你的时候，咱们吃的是什么？”先别说对方的名字，让对方自己说出来。",
     onlyUsFamilyYes: "对方答上来了",
@@ -1278,7 +1278,7 @@ const ES: Dict = {
     askFamilyByText: "por mensaje de texto",
     askFamilyByWhatsapp: "por WhatsApp",
     onlyUsTitle: "Pregunte algo que solo la persona real sabría",
-    onlyUsTitleOfficial: "Verifica directamente con ellos",
+    onlyUsTitleOfficial: "Verifica en su web o número oficial",
     onlyUsFamilyBody:
       "Dice ser un familiar o un amigo. Pregúntele algo que solo ustedes dos sepan y que no esté en internet. Por ejemplo: «¿Qué comimos la última vez que nos vimos?». No diga su nombre primero; deje que lo diga la otra persona.",
     onlyUsFamilyYes: "Respondió",
